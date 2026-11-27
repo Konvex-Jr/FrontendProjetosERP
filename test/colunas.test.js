@@ -8,9 +8,12 @@ import {
   efeitoNaConclusao,
   erroDoRascunho,
   excluidasComTarefas,
+  fixa,
   marcar,
   mover,
   novoRascunho,
+  podeMover,
+  posicaoDaNova,
 } from '../src/lib/colunas.js'
 
 const cols = [
@@ -80,14 +83,16 @@ test('marcar mantém uma entrada e uma concluída', () => {
   assert.deepEqual(marcar(r, 'a', 'entrada'), r)
 })
 
+const comAnalise = [...cols.slice(0, 3), { id: 'r', nome: 'Em análise', cor: 'amarelo', papel: 'analise' }, cols[3]]
+
 test('erroDoRascunho aponta o primeiro problema', () => {
-  const r = novoRascunho(cols)
+  const r = novoRascunho(comAnalise)
   assert.equal(erroDoRascunho(r), null)
   assert.equal(erroDoRascunho(r.map((c, i) => (i === 1 ? { ...c, nome: '  ' } : c))), 'Dê um nome à coluna 2.')
   const longo = 'x'.repeat(41)
   assert.equal(erroDoRascunho(r.map((c, i) => (i === 1 ? { ...c, nome: longo } : c))), `O nome "${longo}" passa de 40 caracteres.`)
   assert.equal(erroDoRascunho(r.map((c, i) => (i === 1 ? { ...c, nome: 'a fazer' } : c))), 'Há duas colunas chamadas "a fazer".')
-  assert.equal(erroDoRascunho(r.slice(0, 1)), 'O quadro precisa de pelo menos 2 colunas.')
+  assert.equal(erroDoRascunho(r.slice(0, 2)), 'O quadro precisa de pelo menos 3 colunas.')
   const treze = Array.from({ length: 13 }, (_, i) => ({ id: 'n' + i, nome: 'C' + i, cor: 'cinza', papel: 'meio', nova: true }))
   assert.equal(erroDoRascunho(treze), 'O quadro aceita no máximo 12 colunas.')
 })
@@ -128,4 +133,24 @@ test('colunaDeEntrada: a de papel entrada, senão a primeira, senão null', () =
   assert.equal(colunaDeEntrada([a]), a)
   assert.equal(colunaDeEntrada([]), null)
   assert.equal(colunaDeEntrada(undefined), null)
+})
+
+test('erroDoRascunho exige uma Em análise logo antes da concluída', () => {
+  assert.equal(erroDoRascunho(novoRascunho(cols)), 'O quadro precisa de uma coluna Em análise.')
+  const fora = mover(novoRascunho(comAnalise), 3, -1)
+  assert.equal(erroDoRascunho(fora), 'A coluna "Em análise" (em análise) precisa ficar logo antes da concluída.')
+})
+
+test('fixas não se movem nem deixam passar por cima; coluna nova entra antes de Em análise', () => {
+  const r = novoRascunho(comAnalise)
+  assert.equal(fixa(r[3]), true)
+  assert.equal(fixa(r[4]), true)
+  assert.equal(fixa(r[0]), false)
+  assert.equal(podeMover(r, 1, 1), true)
+  assert.equal(podeMover(r, 2, 1), false)
+  assert.equal(podeMover(r, 3, -1), false)
+  assert.equal(podeMover(r, 0, -1), false)
+  assert.equal(posicaoDaNova(r), 3)
+  assert.equal(posicaoDaNova(novoRascunho(cols)), 3)
+  assert.equal(posicaoDaNova([{ id: 'x', papel: 'meio' }]), 1)
 })

@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { atrasada, destinoReal, moverNoQuadro, permitido } from '../src/lib/quadro.js'
+
+const cols = [
+  { id: 'a', nome: 'A fazer', papel: 'entrada' },
+  { id: 'b', nome: 'Fazendo', papel: 'meio' },
+  { id: 'r', nome: 'Em análise', papel: 'analise' },
+  { id: 'c', nome: 'Concluído', papel: 'concluida' },
+]
+const col = id => cols.find(c => c.id === id)
+const MEMBRO = { editar: false, mudarStatus: true, reordenar: true, aprovar: false, concluiDireto: false, comentar: true }
+const GESTAO = { editar: true, mudarStatus: true, reordenar: true, aprovar: true, concluiDireto: true, comentar: true }
+const LEITOR = { editar: false, mudarStatus: false, reordenar: false, aprovar: false, concluiDireto: false, comentar: false }
+const t = (id, colunaId, pode = MEMBRO, extra = {}) => ({ id, coluna: col(colunaId), status: 'andamento', pode, ...extra })
+const ids = l => l.map(x => x.id)
+
+test('moverNoQuadro reordena na mesma coluna sem mexer no original', () => {
+  const quadro = { a: [t('1', 'a'), t('2', 'a'), t('3', 'a')], b: [] }
+  const novo = moverNoQuadro(quadro, '3', 'a', '1')
+  assert.deepEqual(ids(novo.a), ['3', '1', '2'])
+  assert.deepEqual(ids(quadro.a), ['1', '2', '3'])
+})
+
+test('moverNoQuadro leva para o fim de outra coluna e antesDe inexistente cai no fim', () => {
+  const quadro = { a: [t('1', 'a'), t('2', 'a')], b: [t('9', 'b')] }
+  assert.deepEqual(ids(moverNoQuadro(quadro, '1', 'b', null).b), ['9', '1'])
+  assert.deepEqual(ids(moverNoQuadro(quadro, '1', 'b', 'sumiu').b), ['9', '1'])
+  assert.deepEqual(ids(moverNoQuadro(quadro, '1', 'b', '9').b), ['1', '9'])
+  assert.deepEqual(ids(moverNoQuadro(quadro, '1', 'b', null).a), ['2'])
+})
+
+test('moverNoQuadro cria a coluna de destino vazia e ignora tarefa desconhecida', () => {
+  const quadro = { a: [t('1', 'a')] }
+  assert.deepEqual(ids(moverNoQuadro(quadro, '1', 'c', null).c), ['1'])
+  assert.equal(moverNoQuadro(quadro, 'x', 'c', null), quadro)
+})
+
+test('destinoReal: membro solta em Concluído e cai em Em análise; gestão conclui direto', () => {
+  assert.equal(destinoReal(t('1', 'b'), 'c', cols), 'r')
+  assert.equal(destinoReal(t('1', 'b', GESTAO), 'c', cols), 'c')
+  assert.equal(destinoReal(t('1', 'b', GESTAO), 'r', cols), 'r')
+  assert.equal(destinoReal(t('1', 'a'), 'b', cols), 'b')
+})
+
+test('destinoReal: saindo de Em análise ou Concluído vale a coluna pedida', () => {
+  assert.equal(destinoReal(t('1', 'r', GESTAO, { status: 'analise' }), 'c', cols), 'c')
+  assert.equal(destinoReal(t('1', 'c', GESTAO, { status: 'concluida' }), 'a', cols), 'a')
+  // quadro sem coluna de análise (antigo): a pedida
+  assert.equal(
+    destinoReal(
+      t('1', 'b'),
+      'c',
+      cols.filter(c => c.papel !== 'analise'),
+    ),
+    'c',
+  )
+})
+
+test('permitido segue a tabela do quadro', () => {
+  // mesma coluna: reordenar
+  assert.equal(permitido(t('1', 'a'), col('a'), col('a')), true)
+  assert.equal(permitido(t('1', 'a', LEITOR), col('a'), col('a')), false)
+  // comum para comum, análise ou concluída: mudar a situação
+  assert.equal(permitido(t('1', 'a'), col('a'), col('b')), true)
+  assert.equal(permitido(t('1', 'a'), col('a'), col('c')), true)
+  assert.equal(permitido(t('1', 'a', LEITOR), col('a'), col('b')), false)
+  // análise para concluída: só quem aprova
+  assert.equal(permitido(t('1', 'r', MEMBRO, { status: 'analise' }), col('r'), col('c')), false)
+  assert.equal(permitido(t('1', 'r', GESTAO, { status: 'analise' }), col('r'), col('c')), true)
+  // análise para comum: quem aprova devolve, o responsável retira
+  assert.equal(permitido(t('1', 'r', MEMBRO, { status: 'analise' }), col('r'), col('b')), true)
+  assert.equal(permitido(t('1', 'r', LEITOR, { status: 'analise' }), col('r'), col('b')), false)
+  // concluída para qualquer outra: só quem aprova
+  assert.equal(permitido(t('1', 'c', MEMBRO, { status: 'concluida' }), col('c'), col('a')), false)
+  assert.equal(permitido(t('1', 'c', GESTAO, { status: 'concluida' }), col('c'), col('a')), true)
+  // sem `pode`: a API decide
+  assert.equal(permitido({ id: '1', coluna: col('a') }, col('a'), col('c')), true)
+})
+
+test('atrasada: prazo antes de hoje, fora de concluída e em análise', () => {
+  assert.equal(atrasada({ fim: '2026-11-25', status: 'andamento' }, '2026-11-27'), true)
+  assert.equal(atrasada({ fim: '2026-11-27', status: 'andamento' }, '2026-11-27'), false)
+  assert.equal(atrasada({ fim: '2026-11-25', status: 'analise' }, '2026-11-27'), false)
+  assert.equal(atrasada({ fim: '2026-11-25', status: 'concluida' }, '2026-11-27'), false)
+  assert.equal(atrasada({ fim: '', status: 'pendente' }, '2026-11-27'), false)
+})

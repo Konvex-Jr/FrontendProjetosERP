@@ -1,7 +1,7 @@
 /** Colunas do quadro por projeto: cálculos puros (sem tela nem chamadas). */
 
 export const CORES = ['cinza', 'azul', 'verde', 'amarelo', 'laranja', 'vermelho', 'roxo', 'rosa']
-const MIN_COLUNAS = 2
+const MIN_COLUNAS = 3
 const MAX_COLUNAS = 12
 const MAX_NOME = 40
 
@@ -24,6 +24,19 @@ export function agrupar(colunas, tarefas) {
   }
   for (const g of grupos) g.tarefas.sort(ordem)
   return grupos
+}
+
+/** Colunas fixas da aprovação (sessão 32a): Em análise e Concluído não saem nem mudam de lugar. */
+export const fixa = c => c?.papel === 'analise' || c?.papel === 'concluida'
+
+/** A coluna `indice` pode andar `delta` posições? Só as não fixas, e sem pular por cima de uma fixa. */
+export const podeMover = (rascunho, indice, delta) =>
+  !fixa(rascunho[indice]) && indice + delta >= 0 && indice + delta < rascunho.length && !fixa(rascunho[indice + delta])
+
+/** Onde entra uma coluna nova: logo antes de Em análise (ou da concluída, em quadro sem análise; senão no fim). */
+export function posicaoDaNova(rascunho) {
+  const i = rascunho.findIndex(fixa)
+  return i < 0 ? rascunho.length : i
 }
 
 /** Cópia editável das colunas do projeto. */
@@ -78,6 +91,10 @@ export function erroDoRascunho(rascunho) {
   }
   if (rascunho.filter(c => c.papel === 'entrada').length !== 1) return 'O quadro precisa de uma coluna de entrada.'
   if (rascunho.filter(c => c.papel === 'concluida').length !== 1) return 'O quadro precisa de uma coluna de concluída.'
+  const analises = rascunho.filter(c => c.papel === 'analise')
+  if (analises.length !== 1) return 'O quadro precisa de uma coluna Em análise.'
+  if (rascunho[rascunho.findIndex(c => c.papel === 'concluida') - 1] !== analises[0])
+    return `A coluna "${analises[0].nome.trim()}" (em análise) precisa ficar logo antes da concluída.`
   return null
 }
 
