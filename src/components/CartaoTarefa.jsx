@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { chip, d, fm, hj, PC } from '../lib/utils'
+import { chip, fm, PC } from '../lib/utils'
+import { atrasada, permitido } from '../lib/quadro'
 import { origemTarefa } from '../services/tarefas'
 import Clipe from './Clipe'
 import SeloEtapa from './SeloEtapa'
@@ -10,43 +11,104 @@ import { Av } from './Ui'
 
 /**
  * Cartão de tarefa dos quadros (por semana e por etapa).
- * `papel` diz o que a pessoa pode nesta tarefa; `acoes` vem de `acoesTarefa`.
- * `origem`: mostra o projeto. `etapa`: mostra o selo da etapa (só tarefa de projeto). `colunas`: liga o item "Mover para…" (quadro por etapa).
- * `aoArrastar(t)` e `aoSoltar()` avisam o quadro do início e do fim do arrasto.
+ * `papel` diz o que a pessoa pode nesta tarefa (usa o `pode` da API); `acoes` vem de `acoesTarefa`.
+ * `origem`: mostra o projeto. `etapa`: mostra o selo da etapa (só tarefa de projeto). `colunas`: liga o item "Mover para…"
+ * (quadro por etapa); `aoMover(t, colunaId)` troca a chamada direta pelo movimento do quadro (otimista).
+ * `arrastar` (do `Arrastar.jsx`): ref, estilo, atributos e ouvintes do dnd-kit; sem ele o cartão é estático
+ * (ex.: o que segue o ponteiro no DragOverlay, com `fantasma`).
  */
-export default function CartaoTarefa({ D, t, papel, acoes, abrir, origem = false, etapa = false, colunas, aoArrastar, aoSoltar }) {
+export default function CartaoTarefa({
+  D,
+  t,
+  papel,
+  acoes,
+  abrir,
+  origem = false,
+  etapa = false,
+  colunas,
+  aoMover,
+  arrastar,
+  fantasma = false,
+}) {
   const [movendo, setMovendo] = useState(false)
-  const lt = t.status != 'concluida' && d(t.fim) < hj(D),
-    dn = t.status == 'concluida'
-  const destinos = (colunas || []).filter(c => c.id !== t.coluna?.id)
+  const dn = t.status == 'concluida',
+    analise = t.status == 'analise',
+    lt = atrasada(t, D.c.hoje)
+  const destinos = (colunas || []).filter(c => c.id !== t.coluna?.id && permitido(t, t.coluna, c))
+  const mover = aoMover || acoes.mover
+  const aprova = papel.podeAprovar?.(t)
+  const situacao = dn
+    ? aprova
+      ? [['undo', 'Reabrir', () => acoes.tog(t)]]
+      : []
+    : analise
+      ? aprova
+        ? [
+            ['check', 'Aprovar', () => acoes.aprovar(t)],
+            ['undo', 'Devolver', () => acoes.devolver(t)],
+          ]
+        : []
+      : papel.podeStatus(t)
+        ? [['check', 'Concluir', () => acoes.tog(t)]]
+        : []
+  const itens = [
+    ...situacao,
+    ...(destinos.length ? [['move', 'Mover para…', () => setMovendo(true)]] : []),
+    ...(papel.podeEditar(t)
+      ? [
+          [
+            'trash',
+            'Excluir',
+            async () => {
+              if (
+                await alerts.confirm({
+                  title: 'Excluir tarefa?',
+                  text: t.titulo,
+                  confirmText: 'Excluir tarefa',
+                  danger: true,
+                })
+              )
+                acoes.del(t.id)
+            },
+            1,
+          ],
+        ]
+      : []),
+  ]
+  const { ref, style, attributes, listeners, arrastando } = arrastar || {}
   return (
     <div
-      draggable={papel.organiza || papel.podeStatus(t)}
-      className="tk"
+      ref={ref}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={'tk' + (arrastando ? ' tk-arrastando' : '') + (fantasma ? ' tk-fantasma' : '') + (arrastar?.desligado ? ' tk-parado' : '')}
+      aria-label={t.titulo}
       onClick={() => abrir(t.id)}
-      // A tarefa arrastada fica no quadro (ref): o dataTransfer só leva texto.
-      onDragStart={e => {
-        aoArrastar(t)
-        e.dataTransfer.effectAllowed = 'move'
-        e.dataTransfer.setData('text/plain', String(t.id))
+      // Enter abre a ficha (Espaço começa o arrasto pelo teclado).
+      onKeyDown={e => {
+        listeners?.onKeyDown?.(e)
+        if (e.key == 'Enter' && e.target === e.currentTarget && !arrastando) abrir(t.id)
       }}
-      onDragEnd={aoSoltar}
     >
-      <span className={chip(PC[t.prioridade])}>{t.prioridade}</span>
-      {origem && (
-        <span className={chip('ms-1 kb-or')} title={'Projeto: ' + origemTarefa(t)}>
-          {origemTarefa(t)}
-        </span>
-      )}
-      {etapa && (
-        <span className="ms-1">
-          <SeloEtapa coluna={t.coluna} />
-        </span>
-      )}
+      <span className="d-flex flex-wrap gap-1 align-items-center">
+        <span className={chip(PC[t.prioridade])}>{t.prioridade}</span>
+        {lt && (
+          <span className="selo-atraso" title={'Prazo: ' + fm(t.fim)}>
+            Atrasada · venceu {fm(t.fim)}
+          </span>
+        )}
+        {origem && (
+          <span className={chip('kb-or')} title={'Projeto: ' + origemTarefa(t)}>
+            {origemTarefa(t)}
+          </span>
+        )}
+        {etapa && <SeloEtapa coluna={t.coluna} />}
+      </span>
       <b>{t.titulo}</b>
       <div className="tkf">
         <span className="bds">
-          <span className={'bd ' + (dn ? 'ok' : lt ? 'er' : '')} title={dn ? 'Concluída' : lt ? 'Atrasada' : 'Prazo'}>
+          <span className={'bd ' + (dn ? 'ok' : '')} title={dn ? 'Concluída' : 'Prazo'}>
             <Ic k="clock" />
             {fm(dn && t.conclusao ? t.conclusao : t.fim)}
           </span>
@@ -70,34 +132,9 @@ export default function CartaoTarefa({ D, t, papel, acoes, abrir, origem = false
         </span>
         <Av D={D} ids={t.responsaveis} />
       </div>
-      {papel.podeStatus(t) && (
+      {!fantasma && itens.length > 0 && (
         <span className="cm t">
-          <ActionMenu
-            items={[
-              [dn ? 'undo' : 'check', dn ? 'Reabrir' : 'Concluir', () => acoes.tog(t)],
-              ...(destinos.length ? [['move', 'Mover para…', () => setMovendo(true)]] : []),
-              ...(papel.organiza
-                ? [
-                    [
-                      'trash',
-                      'Excluir',
-                      async () => {
-                        if (
-                          await alerts.confirm({
-                            title: 'Excluir tarefa?',
-                            text: t.titulo,
-                            confirmText: 'Excluir tarefa',
-                            danger: true,
-                          })
-                        )
-                          acoes.del(t.id)
-                      },
-                      1,
-                    ],
-                  ]
-                : []),
-            ]}
-          />
+          <ActionMenu items={itens} />
         </span>
       )}
       {movendo && (
@@ -106,7 +143,10 @@ export default function CartaoTarefa({ D, t, papel, acoes, abrir, origem = false
           role="menu"
           aria-label="Mover para"
           onClick={e => e.stopPropagation()}
-          onKeyDown={e => e.key == 'Escape' && setMovendo(false)}
+          onKeyDown={e => {
+            e.stopPropagation()
+            if (e.key == 'Escape') setMovendo(false)
+          }}
         >
           <div className="mv-t">
             Mover para
@@ -122,7 +162,7 @@ export default function CartaoTarefa({ D, t, papel, acoes, abrir, origem = false
               autoFocus={c === destinos[0]}
               onClick={() => {
                 setMovendo(false)
-                acoes.mover(t, c.id)
+                mover(t, c.id)
               }}
             >
               <i className="kc-ponto" aria-hidden="true" />

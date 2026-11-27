@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { atrasada, destinoReal, moverNoQuadro, permitido } from '../src/lib/quadro.js'
+import { atrasada, destinoReal, motivoProibido, moverNoQuadro, permitido } from '../src/lib/quadro.js'
 
 const cols = [
   { id: 'a', nome: 'A fazer', papel: 'entrada' },
@@ -84,4 +84,17 @@ test('atrasada: prazo antes de hoje, fora de concluída e em análise', () => {
   assert.equal(atrasada({ fim: '2026-11-25', status: 'analise' }, '2026-11-27'), false)
   assert.equal(atrasada({ fim: '2026-11-25', status: 'concluida' }, '2026-11-27'), false)
   assert.equal(atrasada({ fim: '', status: 'pendente' }, '2026-11-27'), false)
+})
+
+test('motivoProibido explica a recusa', () => {
+  assert.equal(motivoProibido(t('1', 'a', LEITOR), col('a'), col('a')), 'Você não pode mudar a ordem desta tarefa.')
+  assert.equal(
+    motivoProibido(t('1', 'c', MEMBRO, { status: 'concluida' }), col('c'), col('a')),
+    'Só quem aprova reabre uma tarefa concluída.',
+  )
+  assert.equal(
+    motivoProibido(t('1', 'r', MEMBRO, { status: 'analise' }), col('r'), col('c')),
+    'Só quem aprova conclui uma tarefa em análise.',
+  )
+  assert.equal(motivoProibido(t('1', 'a', LEITOR), col('a'), col('b')), 'Você não pode mudar esta tarefa de coluna.')
 })

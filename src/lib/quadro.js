@@ -66,6 +66,15 @@ export function permitido(tarefa, colunaOrigem, colunaDestino) {
   return Boolean(pode.mudarStatus)
 }
 
+/** Por que `permitido` recusou (texto do aviso da tela). */
+export function motivoProibido(tarefa, colunaOrigem, colunaDestino) {
+  const origem = papelDeOrigem(tarefa, colunaOrigem)
+  if ((colunaOrigem?.id ?? tarefa.coluna?.id) === colunaDestino?.id) return 'Você não pode mudar a ordem desta tarefa.'
+  if (origem === 'concluida') return 'Só quem aprova reabre uma tarefa concluída.'
+  if (origem === 'analise' && colunaDestino?.papel === 'concluida') return 'Só quem aprova conclui uma tarefa em análise.'
+  return 'Você não pode mudar esta tarefa de coluna.'
+}
+
 /** Prazo ('AAAA-MM-DD') antes de `hoje` ('AAAA-MM-DD') e a tarefa nem concluída nem em análise (trabalho entregue). */
 export const atrasada = (tarefa, hoje) =>
   Boolean(tarefa.fim) && Boolean(hoje) && !FIXAS.includes(tarefa.status) && String(tarefa.fim).slice(0, 10) < String(hoje).slice(0, 10)

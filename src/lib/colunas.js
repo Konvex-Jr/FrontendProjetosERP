@@ -8,13 +8,13 @@ const MAX_NOME = 40
 /** Coluna da API (`codigo`) no formato da tela (`id`). */
 export const adaptColuna = c => ({ id: c.codigo, nome: c.nome, cor: c.cor, papel: c.papel })
 
-// Ordem dentro da coluna: prioridade (P1 primeiro) e depois prazo (mesma regra do KanbanTarefas).
-const ordem = (a, b) => (a.prioridade > b.prioridade ? 1 : a.prioridade < b.prioridade ? -1 : a.fim > b.fim ? 1 : a.fim < b.fim ? -1 : 0)
-
 /** Coluna de entrada do quadro (papel `entrada`; sem ela, a primeira); quadro vazio = null. */
 export const colunaDeEntrada = colunas => colunas?.find(c => c.papel === 'entrada') || colunas?.[0] || null
 
-/** [{ coluna, tarefas }] na ordem das colunas; tarefa sem coluna conhecida vai para a de entrada. */
+/**
+ * [{ coluna, tarefas }] na ordem das colunas; tarefa sem coluna conhecida vai para a de entrada.
+ * Dentro da coluna, a ordem é a recebida: a API já manda as tarefas na ordem manual do quadro (32a).
+ */
 export function agrupar(colunas, tarefas) {
   const entrada = colunaDeEntrada(colunas)
   const grupos = colunas.map(coluna => ({ coluna, tarefas: [] }))
@@ -22,7 +22,6 @@ export function agrupar(colunas, tarefas) {
     const grupo = grupos.find(g => g.coluna.id === t.coluna?.id) || grupos.find(g => g.coluna === entrada)
     if (grupo) grupo.tarefas.push(t)
   }
-  for (const g of grupos) g.tarefas.sort(ordem)
   return grupos
 }
 

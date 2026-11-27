@@ -101,6 +101,8 @@ export function adaptTask(task) {
     responsaveis: (task.responsaveis || []).map(userCode),
     quantidadeAnexos: task.quantidadeAnexos ?? 0,
     coluna: task.coluna ? adaptColuna(task.coluna) : null,
+    // O que quem pediu pode fazer nesta tarefa (sessão 32a); a tela obedece.
+    ...(task.pode ? { pode: task.pode } : {}),
     checklist: (task.checklist || []).map(item => ({
       id: item.codigo ?? item.id,
       texto: item.texto,

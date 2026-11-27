@@ -34,7 +34,7 @@ test('adaptColuna troca codigo por id', () => {
   assert.deepEqual(adaptColuna({ codigo: 'x', nome: 'N', cor: 'rosa', papel: 'meio' }), { id: 'x', nome: 'N', cor: 'rosa', papel: 'meio' })
 })
 
-test('agrupar segue a ordem das colunas, manda órfã para a entrada e ordena dentro', () => {
+test('agrupar segue a ordem das colunas, manda órfã para a entrada e mantém a ordem recebida', () => {
   const g = agrupar(cols, [
     t('1', 'b', 'P3', '2026-11-01'),
     t('2', 'b', 'P1', '2026-11-20'),
@@ -49,7 +49,7 @@ test('agrupar segue a ordem das colunas, manda órfã para a entrada e ordena de
   )
   assert.deepEqual(
     g[1].tarefas.map(x => x.id),
-    ['3', '2', '1'],
+    ['1', '2', '3'],
   )
   assert.deepEqual(g[0].tarefas.map(x => x.id).sort(), ['4', '5'])
   assert.deepEqual(

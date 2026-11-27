@@ -606,6 +606,51 @@ svg.i {
     cursor: grabbing
 }
 
+/* Arrastar (32a): o toque longo começa o arrasto sem brigar com o zoom; o original fica apagado e o que segue o dedo se destaca. */
+.tk {
+    touch-action: manipulation
+}
+
+.tk.tk-parado {
+    cursor: pointer
+}
+
+.tk.tk-arrastando {
+    opacity: .35
+}
+
+.tk.tk-fantasma {
+    cursor: grabbing;
+    animation: none;
+    transform: rotate(2deg);
+    box-shadow: 0 10px 24px var(--sh)
+}
+
+.tk:focus-visible {
+    outline: 2px solid var(--t);
+    outline-offset: 2px
+}
+
+.col-k-lista {
+    min-height: 40px
+}
+
+/* Selo vermelho de atraso no cartão (prazo vencido; em análise e concluída não levam). */
+.selo-atraso {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--erb);
+    color: #a3302f
+}
+
+:root[data-theme=dark] .selo-atraso {
+    color: var(--er)
+}
+
 .tk:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px var(--sh)
