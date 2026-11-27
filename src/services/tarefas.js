@@ -199,7 +199,7 @@ export const papelNaTarefa = ({ me, gestao, projeto }) => papelNasTarefas({ me, 
 /** A API pode guardar como pedido de revisão (status `analise`) o que a pessoa mandou concluir: avisa. */
 const avisarSeFoiParaAnalise = (resposta, pedido) => {
   if (pedido === 'concluida' && resposta?.status === 'analise')
-    alerts.toastSuccess('Enviada para aprovação', 'A tarefa está em Em análise.')
+    alerts.toastSuccess('Enviada para aprovação', 'Ela fica em Em análise até alguém aprovar.')
   return resposta
 }
 
@@ -207,24 +207,25 @@ const avisarSeFoiParaAnalise = (resposta, pedido) => {
  * Ações comuns da tela (kanban, lista, modal). `salvarTarefa(chamada, mensagem)` é da tela:
  * chama a API, mostra o aviso e recarrega. Concluir pode virar pedido de revisão (32a); `tog` em tarefa em análise aprova.
  */
-export const acoesTarefa = salvarTarefa => ({
-  tog: t => {
-    const status = t.status == 'concluida' ? 'andamento' : 'concluida'
-    return salvarTarefa(async () => avisarSeFoiParaAnalise(await tarefas.alterarStatus(t.id, status), status))
-  },
-  aprovar: t => salvarTarefa(() => tarefas.alterarStatus(t.id, 'concluida'), 'Tarefa aprovada'),
-  devolver: t => salvarTarefa(() => tarefas.alterarStatus(t.id, 'andamento'), 'Tarefa devolvida'),
-  del: codigo => salvarTarefa(() => tarefas.excluir(codigo), 'Tarefa excluída'),
-  mover: (t, colunaId, antesDe = null) =>
-    salvarTarefa(async () => {
-      const resposta = await tarefas.mover(t.id, colunaId, antesDe)
-      if (resposta?.status === 'analise' && t.status !== 'analise' && resposta.coluna?.codigo !== colunaId)
-        alerts.toastSuccess('Enviada para aprovação', 'A tarefa está em Em análise.')
-      return resposta
-    }),
-  salvar: (antes, depois, ok) =>
-    salvarTarefa(
-      async () => avisarSeFoiParaAnalise(await tarefas.salvar(antes, depois), depois.status !== antes.status ? depois.status : null),
-      ok,
-    ),
-})
+export const acoesTarefa = salvarTarefa => {
+  const status = (t, novo, ok) => salvarTarefa(async () => avisarSeFoiParaAnalise(await tarefas.alterarStatus(t.id, novo), novo), ok)
+  return {
+    status,
+    tog: t => status(t, t.status == 'concluida' ? 'andamento' : 'concluida'),
+    aprovar: t => status(t, 'concluida', 'Tarefa aprovada'),
+    devolver: t => status(t, 'andamento', 'Tarefa devolvida'),
+    del: codigo => salvarTarefa(() => tarefas.excluir(codigo), 'Tarefa excluída'),
+    mover: (t, colunaId, antesDe = null) =>
+      salvarTarefa(async () => {
+        const resposta = await tarefas.mover(t.id, colunaId, antesDe)
+        if (resposta?.status === 'analise' && t.status !== 'analise' && resposta.coluna?.codigo !== colunaId)
+          alerts.toastSuccess('Enviada para aprovação', 'Ela fica em Em análise até alguém aprovar.')
+        return resposta
+      }),
+    salvar: (antes, depois, ok) =>
+      salvarTarefa(
+        async () => avisarSeFoiParaAnalise(await tarefas.salvar(antes, depois), depois.status !== antes.status ? depois.status : null),
+        ok,
+      ),
+  }
+}

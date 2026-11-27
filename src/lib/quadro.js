@@ -4,6 +4,8 @@
  * a API sempre confere de novo, e a tela desfaz o movimento se ela recusar.
  */
 
+import { DAY, d, iso } from './utils.js'
+
 const FIXAS = ['analise', 'concluida']
 
 /** Papel da coluna onde a tarefa está; sem coluna conhecida, pelo status (`analise`/`concluida`) ou `entrada`. */
@@ -78,3 +80,55 @@ export function motivoProibido(tarefa, colunaOrigem, colunaDestino) {
 /** Prazo ('AAAA-MM-DD') antes de `hoje` ('AAAA-MM-DD') e a tarefa nem concluída nem em análise (trabalho entregue). */
 export const atrasada = (tarefa, hoje) =>
   Boolean(tarefa.fim) && Boolean(hoje) && !FIXAS.includes(tarefa.status) && String(tarefa.fim).slice(0, 10) < String(hoje).slice(0, 10)
+
+/** Colunas do quadro da tela Tarefas: três semanas e as duas da aprovação. */
+export const COLUNAS_SEMANA = ['Essa semana', 'Semana que vem', 'Daqui a duas semanas', 'Em análise', 'Concluído']
+const ANALISE = 3,
+  CONCLUIDO = 4
+
+/**
+ * Segunda-feira da semana de `hoje` ('AAAA-MM-DD') e a coluna de cada tarefa: em análise na 3, concluída na 4;
+ * as demais pelo prazo (atrasadas em "Essa semana"; depois de duas semanas, em "Daqui a duas semanas").
+ */
+export function semanasDe(hoje) {
+  const h = d(hoje),
+    m = +h - ((h.getDay() + 6) % 7) * DAY
+  const col = t =>
+    t.status == 'concluida'
+      ? CONCLUIDO
+      : t.status == 'analise'
+        ? ANALISE
+        : Math.min(2, Math.max(0, Math.floor((+d(t.fim) - m) / (7 * DAY))))
+  return { h, m, col }
+}
+
+/**
+ * O que soltar a tarefa `t` na coluna `i` do quadro por semana faz. `pode` = { editar, mudarStatus, aprovar }.
+ * Devolve { tipo: 'nada' } | { tipo: 'proibido', motivo } | { tipo: 'status', status } | { tipo: 'prazo', fim, inicio? }.
+ * - Em Concluído: conclui (a API pode guardar como pedido); vinda de Em análise, aprova (só quem aprova).
+ * - Em Em análise: pede a revisão (quem muda a situação).
+ * - Numa semana, vinda de Em análise ou Concluído: devolve/reabre (o prazo fica); vinda de outra semana: o prazo vira
+ *   a sexta daquela semana (quem edita a tarefa) e o início recua para a segunda se ficaria depois do prazo.
+ */
+export function soltarNaSemana(t, i, { col, m }, pode) {
+  const de = col(t)
+  if (de === i) return { tipo: 'nada' }
+  const proibido = motivo => ({ tipo: 'proibido', motivo })
+  if (de === CONCLUIDO) {
+    if (i === ANALISE) return { tipo: 'nada' }
+    return pode.aprovar ? { tipo: 'status', status: 'andamento' } : proibido('Só quem aprova reabre uma tarefa concluída.')
+  }
+  if (de === ANALISE) {
+    if (i === CONCLUIDO)
+      return pode.aprovar ? { tipo: 'status', status: 'concluida' } : proibido('Só quem aprova conclui uma tarefa em análise.')
+    return pode.aprovar || pode.mudarStatus ? { tipo: 'status', status: 'andamento' } : proibido('Você não pode devolver esta tarefa.')
+  }
+  if (i === CONCLUIDO || i === ANALISE) {
+    if (!pode.mudarStatus) return proibido('Você não pode mudar a situação desta tarefa.')
+    return { tipo: 'status', status: i === CONCLUIDO ? 'concluida' : 'analise' }
+  }
+  if (!pode.editar) return proibido('Só quem pode editar a tarefa muda o prazo.')
+  const seg = m + 7 * i * DAY,
+    fim = iso(seg + 4 * DAY)
+  return t.inicio > fim ? { tipo: 'prazo', fim, inicio: iso(seg) } : { tipo: 'prazo', fim }
+}

@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { atrasada, destinoReal, motivoProibido, moverNoQuadro, permitido } from '../src/lib/quadro.js'
+import {
+  COLUNAS_SEMANA,
+  atrasada,
+  destinoReal,
+  motivoProibido,
+  moverNoQuadro,
+  permitido,
+  semanasDe,
+  soltarNaSemana,
+} from '../src/lib/quadro.js'
 
 const cols = [
   { id: 'a', nome: 'A fazer', papel: 'entrada' },
@@ -97,4 +106,46 @@ test('motivoProibido explica a recusa', () => {
     'Só quem aprova conclui uma tarefa em análise.',
   )
   assert.equal(motivoProibido(t('1', 'a', LEITOR), col('a'), col('b')), 'Você não pode mudar esta tarefa de coluna.')
+})
+
+// 27/11/2026 é sexta: a semana começa em 23/11.
+const sem = semanasDe('2026-11-27')
+const tudo = { editar: true, mudarStatus: true, aprovar: true }
+const responsavel = { editar: false, mudarStatus: true, aprovar: false }
+
+test('semanasDe: colunas pelo prazo, em análise na 3 e concluída na 4', () => {
+  assert.equal(COLUNAS_SEMANA[3], 'Em análise')
+  assert.equal(sem.col({ fim: '2026-11-10', status: 'andamento' }), 0)
+  assert.equal(sem.col({ fim: '2026-11-29', status: 'pendente' }), 0)
+  assert.equal(sem.col({ fim: '2026-11-30', status: 'pendente' }), 1)
+  assert.equal(sem.col({ fim: '2026-12-10', status: 'pendente' }), 2)
+  assert.equal(sem.col({ fim: '2027-03-01', status: 'pendente' }), 2)
+  assert.equal(sem.col({ fim: '2026-11-10', status: 'analise' }), 3)
+  assert.equal(sem.col({ fim: '2026-11-10', status: 'concluida' }), 4)
+})
+
+test('soltarNaSemana: semanas mudam o prazo, as fixas mudam a situação', () => {
+  const aberta = { fim: '2026-11-27', inicio: '2026-11-20', status: 'andamento' }
+  assert.deepEqual(soltarNaSemana(aberta, 0, sem, tudo), { tipo: 'nada' })
+  assert.deepEqual(soltarNaSemana(aberta, 1, sem, tudo), { tipo: 'prazo', fim: '2026-12-04' })
+  assert.deepEqual(soltarNaSemana({ ...aberta, inicio: '2026-12-20' }, 2, sem, tudo), {
+    tipo: 'prazo',
+    fim: '2026-12-11',
+    inicio: '2026-12-07',
+  })
+  assert.equal(soltarNaSemana(aberta, 1, sem, responsavel).tipo, 'proibido')
+  assert.deepEqual(soltarNaSemana(aberta, 4, sem, responsavel), { tipo: 'status', status: 'concluida' })
+  assert.deepEqual(soltarNaSemana(aberta, 3, sem, responsavel), { tipo: 'status', status: 'analise' })
+  assert.equal(soltarNaSemana(aberta, 4, sem, { editar: false, mudarStatus: false, aprovar: false }).tipo, 'proibido')
+})
+
+test('soltarNaSemana: aprovar, devolver e reabrir', () => {
+  const pedida = { fim: '2026-11-27', status: 'analise' },
+    feita = { fim: '2026-11-27', status: 'concluida' }
+  assert.deepEqual(soltarNaSemana(pedida, 4, sem, tudo), { tipo: 'status', status: 'concluida' })
+  assert.equal(soltarNaSemana(pedida, 4, sem, responsavel).tipo, 'proibido')
+  assert.deepEqual(soltarNaSemana(pedida, 1, sem, responsavel), { tipo: 'status', status: 'andamento' })
+  assert.deepEqual(soltarNaSemana(feita, 0, sem, tudo), { tipo: 'status', status: 'andamento' })
+  assert.equal(soltarNaSemana(feita, 0, sem, responsavel).tipo, 'proibido')
+  assert.deepEqual(soltarNaSemana(feita, 3, sem, tudo), { tipo: 'nada' })
 })
