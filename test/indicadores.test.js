@@ -47,6 +47,11 @@ test('indicadores: cartão entra nos grupos por situação, não nas tarefas', (
   assert.equal(n.semana, 1)
 })
 
+test('contagemTarefas: em análise vencida conta como aberta, não atrasada', () => {
+  const n = contagemTarefas({ t: [{ status: 'analise', fim: '2026-11-01' }] }, hoje)
+  assert.deepEqual(n, { total: 1, late: 0, and: 1, done: 0 })
+})
+
 test('contagemTarefas conta só as tarefas vistas: cartão não soma nada', () => {
   const D = {
     t: [

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { consumir } from '../lib/atalho'
 import { chip, fd, iso } from '../lib/utils'
+import { rotuloCargo } from '../lib/periodos'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
 import ActionMenu from '../components/ActionMenu'
@@ -257,8 +258,8 @@ export default function Pessoas() {
         ),
     },
     {
-      k: 'cg',
-      l: 'Cargo',
+      k: 'cga',
+      l: 'Cargo na área',
       get: p => (p.areas || []).map(a => a.cargo?.nome || '—').join(', ') || '—',
       render: p =>
         p.areas?.length ? (
@@ -273,7 +274,8 @@ export default function Pessoas() {
     },
     { k: 'cu', l: 'Curso', filter: 1, get: p => p.curso || 'Curso não informado' },
     { k: 'sn', l: 'Senioridade', filter: 1, get: p => p.senioridade?.nome || '—' },
-    { k: 'cg', l: 'Cargo', filter: 1, get: p => (p.areas || []).find(a => a.cargo)?.cargo?.nome || 'Sem cargo' },
+    // Cargo que aparece (32a): o mais alto, "Gerente · Pessoas".
+    { k: 'cg', l: 'Cargo', filter: 1, get: p => rotuloCargo(p.cargoExibido) || 'Sem cargo' },
     {
       k: 'st',
       l: 'Status',

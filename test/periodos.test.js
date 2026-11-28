@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { erroDatas, periodoTrainee, rotuloArea, rotuloMotivo, separarPeriodos } from '../src/lib/periodos.js'
+import { erroDatas, periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo, separarPeriodos } from '../src/lib/periodos.js'
 
 const periodo = (area, inicio, fim = null, cargo = null) => ({
   codigo: `${area}-${inicio}`,
@@ -62,4 +62,10 @@ test('rotuloMotivo', () => {
   assert.equal(rotuloMotivo({ status: 'inativo', motivoSaida: 'Mudou de cidade' }), 'Mudou de cidade')
   assert.equal(rotuloMotivo({ status: 'inativo' }), 'Não informado')
   assert.equal(rotuloMotivo({ status: 'ativo', motivoSaida: 'x' }), null)
+})
+
+test('rotuloCargo: "Gerente · Pessoas"; sem cargo, vazio', () => {
+  assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente · Pessoas')
+  assert.equal(rotuloCargo({ nome: 'Assessor', area: null }), 'Assessor')
+  assert.equal(rotuloCargo(null), '')
 })

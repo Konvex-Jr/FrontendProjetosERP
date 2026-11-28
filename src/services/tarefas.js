@@ -214,6 +214,7 @@ export const acoesTarefa = salvarTarefa => {
     tog: t => status(t, t.status == 'concluida' ? 'andamento' : 'concluida'),
     aprovar: t => status(t, 'concluida', 'Tarefa aprovada'),
     devolver: t => status(t, 'andamento', 'Tarefa devolvida'),
+    retirar: t => status(t, 'andamento', 'Pedido retirado'),
     del: codigo => salvarTarefa(() => tarefas.excluir(codigo), 'Tarefa excluída'),
     mover: (t, colunaId, antesDe = null) =>
       salvarTarefa(async () => {

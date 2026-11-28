@@ -425,6 +425,7 @@ export default function Projeto() {
           close={() => setTk(null)}
           del={acoes.del}
           tog={acoes.tog}
+          acoes={acoes}
           recarregar={aoSalvar}
         />
       )}

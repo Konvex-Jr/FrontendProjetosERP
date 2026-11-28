@@ -17,6 +17,8 @@ test('noPrazo: atrasadas = abertas com prazo antes de hoje', () => {
   assert.equal(noPrazo(tarefa('2026-11-18', 'pendente'), 'atrasadas', hoje), true)
   assert.equal(noPrazo(tarefa('2026-11-19'), 'atrasadas', hoje), false)
   assert.equal(noPrazo(tarefa('2026-11-30'), 'atrasadas', hoje), false)
+  // em análise (32a): entregue, fora das atrasadas
+  assert.equal(noPrazo(tarefa('2026-11-18', 'analise'), 'atrasadas', hoje), false)
 })
 
 test('noPrazo: concluída fica fora de atrasadas e da semana', () => {

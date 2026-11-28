@@ -7,6 +7,12 @@ export function textoAviso(item) {
   switch (item.tipo) {
     case 'tarefa_recebida':
       return `${item.autor ? `${item.autor.nome} te deu` : 'Você recebeu'} “${item.tarefa.titulo}”`
+    case 'tarefa_para_aprovar':
+      return `Tarefa para aprovar: “${item.tarefa.titulo}”${item.autor ? `, de ${item.autor.nome}` : ''}`
+    case 'tarefa_aprovada':
+      return `Tarefa aprovada: “${item.tarefa.titulo}”`
+    case 'tarefa_devolvida':
+      return `Tarefa devolvida: “${item.tarefa.titulo}”${item.autor ? `, por ${item.autor.nome}` : ''}`
     case 'capacitacao_nova':
       return `Nova capacitação: ${item.capacitacao.titulo}, ${fm(item.capacitacao.data)}`
     case 'capacitacao_proxima':
@@ -23,9 +29,16 @@ export function textoAviso(item) {
   }
 }
 
-/** Rota do aviso; null quando é um grupo (a tela abre a lista). */
+// Avisos de uma tarefa da própria pessoa (ela é responsável): abre em "Minhas tarefas".
+const DA_PESSOA = ['tarefa_recebida', 'tarefa_aprovada', 'tarefa_devolvida']
+
+/**
+ * Rota do aviso; null quando é um grupo (a tela abre a lista). "Tarefa para aprovar" é de outra pessoa:
+ * leva também o projeto, para a tela Tarefas procurar nele em vez de "Minhas tarefas".
+ */
 export function destinoAviso(item) {
-  if (item.tipo === 'tarefa_recebida') return `/tarefas?tarefa=${item.tarefa.codigo}`
+  if (DA_PESSOA.includes(item.tipo)) return `/tarefas?tarefa=${item.tarefa.codigo}`
+  if (item.tipo === 'tarefa_para_aprovar') return `/tarefas?tarefa=${item.tarefa.codigo}&projeto=${item.tarefa.projeto.codigo}`
   if (item.tipo === 'capacitacao_nova' || item.tipo === 'capacitacao_proxima') return `/capacitacoes/${item.capacitacao.codigo}`
   if (item.tipo === 'sobrecarga' && item.codigoUsuario) return `/perfil/${item.codigoUsuario}`
   return null

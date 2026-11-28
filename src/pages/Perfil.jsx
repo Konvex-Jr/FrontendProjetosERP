@@ -19,7 +19,7 @@ import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
 import { SeloTipo } from '../components/SeloProjeto'
 import AreasPessoa from '../components/AreasPessoa'
-import { periodoTrainee, rotuloArea, rotuloMotivo } from '../lib/periodos'
+import { periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo } from '../lib/periodos'
 import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } from '../lib/pessoaContato'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
@@ -430,6 +430,7 @@ export default function Perfil() {
               )}
               <div>
                 <h2 className="mb-0">{u.nomeExibicao || u.nome}</h2>
+                {rotuloCargo(u.cargoExibido) && <small className="d-block fw-semibold">{rotuloCargo(u.cargoExibido)}</small>}
                 <small className="d-block">{areasAtuais.length ? areasAtuais.join(' · ') : 'Sem área no momento'}</small>
                 {u.senioridade?.nome && <small className="d-block">{u.senioridade.nome}</small>}
               </div>

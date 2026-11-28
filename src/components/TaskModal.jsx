@@ -163,6 +163,7 @@ const comFeito = (lista, id, feito) => (lista || []).map(i => (i.id === id ? { .
  * `colunas` = etapas do projeto da tarefa (sem elas vale a Situação);
  * `mover(t, codigoColuna)` grava a etapa na hora para quem só conclui/reabre.
  * `T` = tarefas carregadas na tela (para as dependências); `p` = projeto no formato do contexto.
+ * `acoes` (de `acoesTarefa`) liga "Aprovar", "Devolver" e "Retirar pedido" da tarefa em análise (32a).
  * `recarregar` atualiza a tela por trás (anexos e marcação do checklist).
  *
  * Modo criação (`modo="criar"`, sessão 24b): `t` é o rascunho inicial (rascunhoNovo, sem `id`). Tudo fica na tela
@@ -189,6 +190,7 @@ export default function TaskModal({
   criar,
   projetos,
   projetoDe,
+  acoes,
 }) {
   const criando = modo === 'criar'
   const [inicial, setOriginal] = useState(() => ({ ...t })),
@@ -212,6 +214,9 @@ export default function TaskModal({
   const podeEditar = criando || papel.podeEditar(t),
     podeStatus = criando || papel.podeStatus(t),
     podeMarcar = criando || papel.podeMarcar(t)
+  // Aprovação (32a): tarefa em análise espera quem aprova; o responsável pode retirar o pedido.
+  const emAnalise = !criando && t.status == 'analise',
+    aprova = !criando && Boolean(papel.podeAprovar?.(t))
   // % do dia de cada dificuldade e % da semana do prazo; se falhar, a tela segue sem o complemento.
   const [horas, setHoras] = useState(null),
     [carga, setCarga] = useState({})
@@ -292,6 +297,12 @@ export default function TaskModal({
     }
     if (!mudou) return close()
     if ((await salvar(original, draft)) !== false) close()
+  }
+  // Aprovar, devolver ou retirar o pedido: com alteração não salva, confirma antes de descartar.
+  const agir = async acao => {
+    if (mudou && !(await alerts.confirm({ title: 'Descartar alterações?', confirmText: 'Descartar', danger: true }))) return
+    acao(t)
+    close()
   }
   const remove = async () => {
     const confirmed = await alerts.confirm({
@@ -443,6 +454,27 @@ export default function TaskModal({
                   ? ` · concluída em ${fm(t.conclusao)}${t.concluidaPor ? ' por ' + t.concluidaPor : ''}`
                   : ''}
               </small>
+              {emAnalise && (
+                <div className="aprovacao" role="status">
+                  <span>
+                    <Ic k="clock" />
+                    <b>Aguardando aprovação</b>
+                    {aprova ? <span className="d-block small">Você pode aprovar ou devolver esta tarefa.</span> : null}
+                  </span>
+                  {aprova && acoes && (
+                    <span className="d-flex flex-wrap gap-2">
+                      <button className="btn btn-g btn-sm" onClick={() => agir(acoes.devolver)}>
+                        <Ic k="undo" />
+                        Devolver
+                      </button>
+                      <button className="btn btn-primary btn-sm" onClick={() => agir(acoes.aprovar)}>
+                        <Ic k="check" />
+                        Aprovar
+                      </button>
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="row g-4 mt-1 tcols">
                 <div className="col-md-8">
                   <fieldset disabled={!podeEditar}>
@@ -672,8 +704,8 @@ export default function TaskModal({
                     <L l="Fim">
                       <input className="form-control mt-1" type="date" value={draft.fim} onChange={e => patch({ fim: e.target.value })} />
                     </L>
-                    {/* Responsáveis: só gestão e líder (quem criou edita o resto, mas não troca as pessoas). */}
-                    <fieldset className="mb-3" disabled={!papel.organiza}>
+                    {/* Responsáveis: quem edita a tarefa (32a: criar = toda a equipe, escolhendo gente da equipe). */}
+                    <fieldset className="mb-3">
                       <div className="form-label">Responsáveis</div>
                       <Multi opts={gente} value={draft.responsaveis || []} onChange={mudarResponsaveis} />
                     </fieldset>
@@ -773,7 +805,15 @@ export default function TaskModal({
                       Salvar data
                     </button>
                   )}
-                  {podeStatus && (
+                  {/* Em análise: o responsável retira o pedido (quem aprova usa a faixa de cima). */}
+                  {emAnalise && podeStatus && !aprova && acoes && (
+                    <button className="btn btn-g" onClick={() => agir(acoes.retirar)}>
+                      <Ic k="undo" />
+                      Retirar pedido
+                    </button>
+                  )}
+                  {/* Concluir (pode virar pedido de revisão); reabrir uma concluída é de quem aprova. */}
+                  {!emAnalise && (t.status == 'concluida' ? aprova : podeStatus) && (
                     <button
                       className="btn btn-primary"
                       onClick={() => {

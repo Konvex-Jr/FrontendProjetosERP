@@ -82,16 +82,19 @@ export default function Tarefas() {
   // Achada na lista (mesmo da memória), abre na hora; "não encontrada" só sai depois de uma lista buscada
   // com o parâmetro já na tela (a memória pode ser velha: tarefa recém-atribuída ainda não está nela).
   const [busca, setBusca] = useSearchParams()
-  const alvo = busca.get('tarefa')
+  const alvo = busca.get('tarefa'),
+    projetoAlvo = busca.get('projeto')
   const [conferido, setConferido] = useState(null)
-  // A tarefa do aviso é sempre da própria pessoa: a busca usa o filtro padrão, não o que ficou salvo na aba.
-  const chavePadrao = dadosDaTela({ me }).chave
+  // A busca usa o filtro do aviso, não o que ficou salvo na aba: "Minhas tarefas" ou, com `&projeto=`
+  // ("Tarefa para aprovar", 32a: tarefa de outra pessoa), tudo o que a pessoa vê daquele projeto.
+  const filtroDoAviso = projetoAlvo ? { pessoa: '', origem: 'proj:' + projetoAlvo, status: '' } : { pessoa: me, origem: '', status: '' }
+  const chavePadrao = dadosDaTela({ me }, filtroDoAviso).chave
   useEffect(() => {
     if (!alvo) return
     if (tela.chave !== chavePadrao) {
       // Reação ao endereço (sistema externo): o filtro precisa mudar aqui.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFiltro(f => ({ ...f, pessoa: me, origem: '', status: '' }))
+      setFiltro(f => ({ ...f, ...filtroDoAviso }))
       return
     }
     let vivo = true
@@ -115,6 +118,7 @@ export default function Tarefas() {
       b => {
         const n = new URLSearchParams(b)
         n.delete('tarefa')
+        n.delete('projeto')
         return n
       },
       { replace: true },
@@ -320,6 +324,7 @@ export default function Tarefas() {
           close={() => setTk(null)}
           del={acoes.del}
           tog={acoes.tog}
+          acoes={acoes}
           recarregar={async () => {
             await recarregar()
             refresh().catch(() => {})

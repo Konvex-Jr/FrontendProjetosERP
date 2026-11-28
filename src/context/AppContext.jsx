@@ -14,7 +14,7 @@ const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 // Dados sem login: u pessoas, p projetos, t tarefas, k capacitações.
 const VAZIO = { u: [], p: [], t: [], k: [] }
-const SEM_ACESSO = { permissoes: [], menu: [], cargo: null }
+const SEM_ACESSO = { permissoes: [], menu: [], cargo: null, cargoExibido: null }
 
 /**
  * Estado global do app logado. `useApp()` dá acesso a:
@@ -247,6 +247,8 @@ export function AppProvider({ children }) {
         refresh,
         pode,
         cargo: acesso.cargo,
+        // Cargo que aparece no topo (32a): { nome, area } ou null.
+        cargoExibido: acesso.cargoExibido || null,
         pendencias,
         setPendencias,
         recarregarCapacitacoes,

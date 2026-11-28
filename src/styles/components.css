@@ -635,6 +635,27 @@ svg.i {
     min-height: 40px
 }
 
+/* Faixa "Aguardando aprovação" da ficha da tarefa em análise (32a). */
+.aprovacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--rd);
+    background: var(--wab);
+    color: var(--tx)
+}
+
+.aprovacao .i {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: -3px
+}
+
 /* Selo vermelho de atraso no cartão (prazo vencido; em análise e concluída não levam). */
 .selo-atraso {
     display: inline-flex;
@@ -2109,6 +2130,10 @@ button.kc-tag {
     gap: 4px;
     font-size: 13px;
     white-space: nowrap
+}
+
+.cl-op.cl-fixa {
+    color: var(--mu)
 }
 
 .cl-excluida {

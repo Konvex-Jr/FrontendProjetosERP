@@ -18,6 +18,9 @@ export function separarPeriodos(periodos) {
 /** "Inovação · Gerente"; sem cargo, só a área. */
 export const rotuloArea = ({ area, cargo }) => (cargo ? `${area.nome} · ${cargo.nome}` : area.nome)
 
+/** Cargo que aparece (32a, `cargoExibido` da API: { nome, area }) → "Gerente · Pessoas"; sem cargo, ''. */
+export const rotuloCargo = c => (c?.nome ? (c.area ? `${c.nome} · ${c.area}` : c.nome) : '')
+
 /** Mensagem do primeiro problema nas datas (AAAA-MM-DD) ou null. */
 export function erroDatas({ inicio, fim }, hojeISO) {
   const i = dataISO(inicio)

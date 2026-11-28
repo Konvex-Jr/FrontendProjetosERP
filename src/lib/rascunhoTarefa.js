@@ -34,9 +34,13 @@ export function mudouRascunho(original, rascunho, anexosEscolhidos = []) {
 export const conclusaoDoStatus = (status, original, hoje) =>
   status === 'concluida' ? (original?.status === 'concluida' ? original.conclusao : hoje) : undefined
 
-// Participante cria e fica como responsável (a API faz igual); quem organiza escolhe, só gente da equipe atual.
-const responsaveisNoProjeto = (responsaveis, { organiza, membros, me }) =>
-  organiza ? (responsaveis || []).filter(id => (membros || []).includes(id)) : [me]
+// Só gente da equipe atual. Desde a 32a toda a equipe escolhe os responsáveis; quem não organiza começa com
+// ele mesmo quando não sobra ninguém (o caso comum: criar a própria tarefa).
+function responsaveisNoProjeto(responsaveis, { organiza, membros, me }) {
+  const daEquipe = (responsaveis || []).filter(id => (membros || []).includes(id))
+  if (organiza || daEquipe.length) return daEquipe
+  return (membros || []).includes(me) ? [me] : []
+}
 
 /**
  * Rascunho de uma tarefa nova (modo criação da janela): campos vazios, prioridade P3 e a coluna clicada
