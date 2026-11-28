@@ -36,6 +36,8 @@ export const pessoas = {
   criarPeriodo: (codigo, dados) => send('POST', `/usuarios/${codigo}/periodos`, vazioComoNull(dados)),
   editarPeriodo: (codigo, codigoPeriodo, dados) => send('PUT', `/usuarios/${codigo}/periodos/${codigoPeriodo}`, vazioComoNull(dados)),
   excluirPeriodo: (codigo, codigoPeriodo) => send('DELETE', `/usuarios/${codigo}/periodos/${codigoPeriodo}`),
+  // Promoção (32a): encerra o período em `data` e abre outro na mesma área com o cargo novo.
+  trocarCargo: (codigo, codigoPeriodo, dados) => send('POST', `/usuarios/${codigo}/periodos/${codigoPeriodo}/troca`, vazioComoNull(dados)),
 }
 
 export const minhaConta = {
