@@ -806,7 +806,7 @@ export default function TaskModal({
                     </button>
                   )}
                   {/* Em análise: o responsável retira o pedido (quem aprova usa a faixa de cima). */}
-                  {emAnalise && podeStatus && !aprova && acoes && (
+                  {emAnalise && !aprova && papel.podeRetirar?.(t) && acoes && (
                     <button className="btn btn-g" onClick={() => agir(acoes.retirar)}>
                       <Ic k="undo" />
                       Retirar pedido

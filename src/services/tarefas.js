@@ -2,6 +2,7 @@ import { request } from './api.js'
 import alerts from '../lib/alerts.js'
 import { textoAviso } from '../lib/ocupacao.js'
 import { enviarVarios, resumoFalhas } from './anexos.js'
+import { podeRetirar } from '../lib/quadro.js'
 
 /**
  * Chamadas diretas do módulo Tarefas.
@@ -188,6 +189,8 @@ export function papelNasTarefas({ me, gestao, projeto }) {
     podeEditar,
     podeMarcar: t => podeStatus(t) || podeEditar(t),
     podeAprovar: t => Boolean(t?.pode?.aprovar),
+    // Retirar o próprio pedido do Em análise (32a): o responsável; sem `pode`, quem muda a situação.
+    podeRetirar: t => (t?.pode ? podeRetirar(t.pode) : podeStatus(t)),
     podeReordenar: t => (t?.pode ? Boolean(t.pode.reordenar) : participa),
     podeApagarComentario: c => organiza || c.autor?.codigo === me,
   }

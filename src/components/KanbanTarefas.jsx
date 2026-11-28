@@ -16,7 +16,12 @@ export const semanas = D => semanasDe(D.c.hoje)
 const ordem = (a, b) => (a.prioridade > b.prioridade ? 1 : a.prioridade < b.prioridade ? -1 : a.fim > b.fim ? 1 : -1)
 
 /** O que a pessoa pode na tarefa, para o quadro por semana. */
-const podeNa = (t, papel) => ({ editar: papel.podeEditar(t), mudarStatus: papel.podeStatus(t), aprovar: Boolean(papel.podeAprovar?.(t)) })
+const podeNa = (t, papel) => ({
+  editar: papel.podeEditar(t),
+  mudarStatus: papel.podeStatus(t),
+  aprovar: Boolean(papel.podeAprovar?.(t)),
+  retirar: Boolean(papel.podeRetirar?.(t)),
+})
 
 /**
  * Kanban de tarefas por semana do painel global (sessão 8c; dnd-kit e Em análise na 32a).

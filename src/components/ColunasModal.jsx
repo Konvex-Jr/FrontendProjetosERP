@@ -257,11 +257,14 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                         onChange={e => setDestinos(d => ({ ...d, [coluna.id]: e.target.value }))}
                       >
                         <option value="">Escolha a coluna</option>
-                        {naoNovas.map(r => (
-                          <option key={r.id} value={r.id}>
-                            {r.nome}
-                          </option>
-                        ))}
+                        {/* Em análise e Concluído não recebem (concluir passa pela aprovação; a API recusa). */}
+                        {naoNovas
+                          .filter(r => !fixa(r))
+                          .map(r => (
+                            <option key={r.id} value={r.id}>
+                              {r.nome}
+                            </option>
+                          ))}
                       </select>
                     </label>
                     <button type="button" className="btn btn-g btn-sm" onClick={() => desfazer(coluna)}>

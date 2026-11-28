@@ -18,7 +18,9 @@ const cols = [
   { id: 'c', nome: 'Concluído', papel: 'concluida' },
 ]
 const col = id => cols.find(c => c.id === id)
-const MEMBRO = { editar: false, mudarStatus: true, reordenar: true, aprovar: false, concluiDireto: false, comentar: true }
+const MEMBRO = { editar: false, mudarStatus: true, reordenar: true, aprovar: false, concluiDireto: false, comentar: true, retirar: true }
+// Quem criou a tarefa de outra pessoa: edita e muda a situação, mas não é responsável (não retira o pedido).
+const EDITOR = { editar: true, mudarStatus: true, reordenar: true, aprovar: false, concluiDireto: false, comentar: true, retirar: false }
 const GESTAO = { editar: true, mudarStatus: true, reordenar: true, aprovar: true, concluiDireto: true, comentar: true }
 const LEITOR = { editar: false, mudarStatus: false, reordenar: false, aprovar: false, concluiDireto: false, comentar: false }
 const t = (id, colunaId, pode = MEMBRO, extra = {}) => ({ id, coluna: col(colunaId), status: 'andamento', pode, ...extra })
@@ -80,6 +82,7 @@ test('permitido segue a tabela do quadro', () => {
   // análise para comum: quem aprova devolve, o responsável retira
   assert.equal(permitido(t('1', 'r', MEMBRO, { status: 'analise' }), col('r'), col('b')), true)
   assert.equal(permitido(t('1', 'r', LEITOR, { status: 'analise' }), col('r'), col('b')), false)
+  assert.equal(permitido(t('1', 'r', EDITOR, { status: 'analise' }), col('r'), col('b')), false)
   // concluída para qualquer outra: só quem aprova
   assert.equal(permitido(t('1', 'c', MEMBRO, { status: 'concluida' }), col('c'), col('a')), false)
   assert.equal(permitido(t('1', 'c', GESTAO, { status: 'concluida' }), col('c'), col('a')), true)
@@ -145,6 +148,7 @@ test('soltarNaSemana: aprovar, devolver e reabrir', () => {
   assert.deepEqual(soltarNaSemana(pedida, 4, sem, tudo), { tipo: 'status', status: 'concluida' })
   assert.equal(soltarNaSemana(pedida, 4, sem, responsavel).tipo, 'proibido')
   assert.deepEqual(soltarNaSemana(pedida, 1, sem, responsavel), { tipo: 'status', status: 'andamento' })
+  assert.equal(soltarNaSemana(pedida, 1, sem, { editar: true, mudarStatus: true, aprovar: false, retirar: false }).tipo, 'proibido')
   assert.deepEqual(soltarNaSemana(feita, 0, sem, tudo), { tipo: 'status', status: 'andamento' })
   assert.equal(soltarNaSemana(feita, 0, sem, responsavel).tipo, 'proibido')
   assert.deepEqual(soltarNaSemana(feita, 3, sem, tudo), { tipo: 'nada' })

@@ -8,6 +8,12 @@ import { DAY, d, iso } from './utils.js'
 
 const FIXAS = ['analise', 'concluida']
 
+/**
+ * Tira do Em análise sem aprovar (o responsável retira o próprio pedido; quem só edita não tira).
+ * Resposta sem `retirar` (API antiga): vale `mudarStatus`.
+ */
+export const podeRetirar = pode => Boolean(pode && (pode.retirar ?? pode.mudarStatus))
+
 /** Papel da coluna onde a tarefa está; sem coluna conhecida, pelo status (`analise`/`concluida`) ou `entrada`. */
 const papelDeOrigem = (tarefa, colunaOrigem) =>
   colunaOrigem?.papel || tarefa.coluna?.papel || (FIXAS.includes(tarefa.status) ? tarefa.status : 'entrada')
@@ -53,7 +59,7 @@ export function destinoReal(tarefa, colunaDestino, colunas) {
 /**
  * A pessoa pode soltar a tarefa saindo de `colunaOrigem` em `colunaDestino` (colunas com `id` e `papel`)?
  * Mesma coluna = reordenar; saindo de Concluído = reabrir (quem aprova); de Em análise para Concluído = aprovar;
- * de Em análise para outra = devolver (quem aprova) ou retirar o pedido (quem muda a situação); o resto = mudar a situação.
+ * de Em análise para outra = devolver (quem aprova) ou retirar o pedido (o responsável); o resto = mudar a situação.
  * Tarefa sem `pode` (resposta antiga): a tela deixa e a API decide.
  */
 export function permitido(tarefa, colunaOrigem, colunaDestino) {
@@ -64,7 +70,7 @@ export function permitido(tarefa, colunaOrigem, colunaDestino) {
   if (origemId === colunaDestino.id) return Boolean(pode.reordenar)
   const origem = papelDeOrigem(tarefa, colunaOrigem)
   if (origem === 'concluida') return Boolean(pode.aprovar)
-  if (origem === 'analise') return colunaDestino.papel === 'concluida' ? Boolean(pode.aprovar) : Boolean(pode.aprovar || pode.mudarStatus)
+  if (origem === 'analise') return colunaDestino.papel === 'concluida' ? Boolean(pode.aprovar) : Boolean(pode.aprovar) || podeRetirar(pode)
   return Boolean(pode.mudarStatus)
 }
 
@@ -103,7 +109,7 @@ export function semanasDe(hoje) {
 }
 
 /**
- * O que soltar a tarefa `t` na coluna `i` do quadro por semana faz. `pode` = { editar, mudarStatus, aprovar }.
+ * O que soltar a tarefa `t` na coluna `i` do quadro por semana faz. `pode` = { editar, mudarStatus, aprovar, retirar }.
  * Devolve { tipo: 'nada' } | { tipo: 'proibido', motivo } | { tipo: 'status', status } | { tipo: 'prazo', fim, inicio? }.
  * - Em Concluído: conclui (a API pode guardar como pedido); vinda de Em análise, aprova (só quem aprova).
  * - Em Em análise: pede a revisão (quem muda a situação).
@@ -121,7 +127,7 @@ export function soltarNaSemana(t, i, { col, m }, pode) {
   if (de === ANALISE) {
     if (i === CONCLUIDO)
       return pode.aprovar ? { tipo: 'status', status: 'concluida' } : proibido('Só quem aprova conclui uma tarefa em análise.')
-    return pode.aprovar || pode.mudarStatus ? { tipo: 'status', status: 'andamento' } : proibido('Você não pode devolver esta tarefa.')
+    return pode.aprovar || podeRetirar(pode) ? { tipo: 'status', status: 'andamento' } : proibido('Você não pode devolver esta tarefa.')
   }
   if (i === CONCLUIDO || i === ANALISE) {
     if (!pode.mudarStatus) return proibido('Você não pode mudar a situação desta tarefa.')
