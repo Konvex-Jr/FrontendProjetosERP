@@ -13,7 +13,7 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
 import { projetos, rotuloPrioridade } from '../services/projetos'
-import { acoesTarefa, avisarOcupacao, criarDaJanela, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
+import { acoesTarefa, criarDaJanela, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
 import { rascunhoNovo } from '../lib/rascunhoTarefa'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import { gravarProjeto } from '../lib/gravarProjeto'
@@ -27,6 +27,7 @@ import { ListaClientes } from '../components/ClientesProjeto'
 import { erroDosClientes } from '../lib/clientesProjeto'
 import { ocupacao } from '../services/ocupacao'
 import ChipOcupacao from '../components/ChipOcupacao'
+import { contagemPorPessoa } from '../lib/ocupacao'
 
 const ABAS = [
   ['tarefas', 'Tarefas'],
@@ -92,7 +93,7 @@ function CartaoProjeto({ projeto, voltar }) {
  */
 function EquipeCalculada({ projeto }) {
   const { dados: ocupacoes } = useCarregar(() => ocupacao.todas().catch(() => null), [], { chave: 'ocupacao:todas' })
-  const percentuais = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const contagens = contagemPorPessoa(ocupacoes)
   const pessoas = projeto.participacoes.filter(x => !x.dataSaida).map(x => ({ ...x, id: x.codigo ?? x.usuario.codigo }))
   return (
     <>
@@ -105,9 +106,9 @@ function EquipeCalculada({ projeto }) {
           { k: 'p', l: 'Pessoa', get: x => x.usuario.nome },
           {
             k: 'ocupacao',
-            l: 'Ocupação na semana',
-            get: x => percentuais[x.usuario.codigo] ?? -1,
-            render: x => <ChipOcupacao percentual={percentuais[x.usuario.codigo]} />,
+            l: 'Abertas (semana)',
+            get: x => contagens[x.usuario.codigo]?.abertas ?? -1,
+            render: x => <ChipOcupacao contagem={contagens[x.usuario.codigo]} />,
           },
         ]}
       />
@@ -175,9 +176,8 @@ export default function Projeto() {
   // Toda alteração de tarefa vai direto para a API; depois recarrega a tela e o painel.
   const salvarTarefa = async (chamada, ok) => {
     try {
-      const resposta = await chamada()
+      await chamada()
       if (ok) alerts.toastSuccess(ok)
-      avisarOcupacao(resposta)
       await aoSalvar()
     } catch (error) {
       // Coluna apagada ou quadro mudado por outra pessoa: mostra o aviso da API e recarrega o quadro.

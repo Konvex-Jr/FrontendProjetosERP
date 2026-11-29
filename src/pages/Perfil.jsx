@@ -5,7 +5,7 @@ import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
 import Ic from '../components/Icon'
 import Avatar from '../components/Avatar'
 import FotoModal from '../components/FotoModal'
-import { PageBar, Prog } from '../components/Ui'
+import { PageBar } from '../components/Ui'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
@@ -23,7 +23,7 @@ import { periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo } from '../lib/pe
 import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } from '../lib/pessoaContato'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
-import { faixaOcupacao, formatarHoras, proximaSemana, rotuloSemana, semanaAnterior, semanaAtual } from '../lib/ocupacao'
+import SeletorPeriodo, { usePeriodo } from '../components/SeletorPeriodo'
 
 const COR_STATUS = { ativo: 'ok', trainee: '', inativo: 'er' }
 /** Links do perfil como cartões com logo; abrem em nova aba. */
@@ -43,75 +43,68 @@ function CartoesDeLinks({ cartoes }) {
   )
 }
 
-const COR_FAIXA = { ok: '', atencao: 'bg-warning', perigo: 'bg-danger' }
-const CHIP_FAIXA = { ok: 'ok', atencao: 'wa', perigo: 'er' }
-
 /** Uma linha do detalhe da ocupação: tarefa, projeto inteiro (sem tarefa visível) ou "outras". */
 function linhaOcupacao(i) {
   if (i.tipo === 'tarefa') return `${i.titulo} · ${i.projeto?.nome || 'Projeto restrito'}`
-  if (i.tipo === 'projeto') return i.projeto?.nome || 'Projeto restrito'
-  return 'Outras tarefas'
+  if (i.tipo === 'projeto') return `${i.projeto?.nome || 'Projeto restrito'} (${i.quantidade})`
+  return `Outras tarefas (${i.quantidade})`
 }
 
-/** Ocupação da semana (dificuldade das tarefas abertas = % do dia). `inicial` = semana atual, vinda do perfil. */
+const NUMEROS = [
+  ['abertas', 'Abertas'],
+  ['vencem', 'Vencem'],
+  ['atrasadas', 'Atrasadas'],
+  ['emAnalise', 'Em análise'],
+  ['projetos', 'Projetos'],
+]
+
+/** Tarefas do período (sessão 32b: contagem no lugar da %). `inicial` = semana atual, vinda do perfil. */
 function CartaoOcupacao({ codigo, inicial }) {
-  const [semana, setSemana] = useState(null)
-  // Perfil sem `ocupacao` (cache antigo ou resposta diferente): a semana atual é buscada à parte.
-  const atual = inicial?.semana ?? semanaAtual()
-  const buscar = semana || (inicial ? null : atual)
-  const { dados: outra, carregando } = useCarregar(
-    () => (buscar ? ocupacao.dePessoa(codigo, buscar) : Promise.resolve(null)),
-    [codigo, buscar],
-    { chave: buscar ? `ocupacao:${codigo}:${buscar}` : `ocupacao:${codigo}:atual` },
+  const [periodo, setPeriodo, intervalo] = usePeriodo('perfil')
+  // Semana atual com o perfil já carregado: usa o que veio; outro período (ou perfil sem `ocupacao`): busca à parte.
+  const usaInicial = periodo.tipo === 'semana' && inicial?.de === intervalo.de
+  const { dados: outro, carregando } = useCarregar(
+    () => (usaInicial ? Promise.resolve(null) : ocupacao.dePessoa(codigo, intervalo)),
+    [codigo, usaInicial, intervalo.de, intervalo.ate],
+    { chave: `ocupacao:${codigo}:${usaInicial ? 'atual' : `${intervalo.de}:${intervalo.ate}`}` },
   )
-  const o = buscar ? outra : inicial
-  const mostrada = semana || atual
-  const faixa = o ? faixaOcupacao(o.percentual) : 'ok'
-  const voltarPara = s => setSemana(s === atual ? null : s)
+  const o = usaInicial ? inicial : outro
 
   return (
     <div className="card card-body h-100">
-      <h2>Ocupação da semana</h2>
-      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-        <button className="btn btn-g btn-sm" aria-label="Semana anterior" onClick={() => voltarPara(semanaAnterior(mostrada))}>
-          ‹
-        </button>
-        <small className="text-center">
-          {rotuloSemana(mostrada)}
-          {semana && (
-            <button type="button" className="btn-nome ms-2" onClick={() => setSemana(null)}>
-              Esta semana
-            </button>
-          )}
-        </small>
-        <button className="btn btn-g btn-sm" aria-label="Próxima semana" onClick={() => voltarPara(proximaSemana(mostrada))}>
-          ›
-        </button>
+      <h2>Tarefas da semana</h2>
+      <div className="mb-2">
+        <SeletorPeriodo id="periodo-perfil" valor={periodo} onChange={setPeriodo} />
       </div>
       {!o ? (
-        <small>{carregando ? 'Carregando…' : 'Não foi possível carregar esta semana.'}</small>
+        <small>{carregando ? 'Carregando…' : 'Não foi possível carregar este período.'}</small>
       ) : (
         <>
-          <div className="d-flex justify-content-between mb-1">
-            <b>
-              {Math.round(o.percentual)}% · {formatarHoras(o.horas)} de {formatarHoras(o.teto)}
-            </b>
-            {faixa === 'perigo' && <span className={chip(CHIP_FAIXA[faixa])}>Acima de 100%</span>}
+          <div className="d-flex flex-wrap gap-2 mb-2 numeros-ocupacao">
+            {NUMEROS.map(([k, rotulo]) => (
+              <span key={k} className={chip(k === 'atrasadas' && o.contagem[k] > 0 ? 'er' : '')}>
+                {rotulo}: <b>{o.contagem[k]}</b>
+              </span>
+            ))}
           </div>
-          <Prog v={Math.min(o.percentual, 100)} cls={COR_FAIXA[faixa]} />
-          <div className="mt-3">
+          <div className="mt-2">
             {o.itens.length ? (
               o.itens.map((i, n) => (
                 <div key={`${i.tipo}-${i.codigo ?? i.projeto?.codigo ?? ''}-${n}`} className="d-flex justify-content-between gap-2">
                   <small>{linhaOcupacao(i)}</small>
-                  <small className="text-nowrap">{formatarHoras(i.horas)}</small>
+                  {i.tipo === 'tarefa' && (
+                    <small className={'text-nowrap' + (i.atrasada ? ' text-danger' : '')}>
+                      {i.atrasada ? 'Atrasada · ' : ''}
+                      {fd(i.dataFim)}
+                    </small>
+                  )}
                 </div>
               ))
             ) : (
-              <small>Sem tarefas abertas nesta semana.</small>
+              <small>Sem tarefas abertas neste período.</small>
             )}
           </div>
-          <small className="text-mu d-block mt-2">Mostra só tarefas abertas.</small>
+          <small className="text-mu d-block mt-2">Abertas: o intervalo do início ao prazo cruza o período. Atrasadas contam sempre.</small>
         </>
       )}
     </div>

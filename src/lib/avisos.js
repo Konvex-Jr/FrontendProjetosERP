@@ -21,9 +21,6 @@ export function textoAviso(item) {
       return plural(item.tarefas.length, 'tarefa atrasada', 'tarefas atrasadas')
     case 'tarefas_a_vencer':
       return plural(item.tarefas.length, 'tarefa a vencer', 'tarefas a vencer')
-    case 'sobrecarga':
-      if (item.pessoas) return plural(item.pessoas.length, 'pessoa acima do teto', 'pessoas acima do teto')
-      return `${item.nome}: ${Math.round(item.percentual)}%`
     default:
       return ''
   }
@@ -40,8 +37,7 @@ export function destinoAviso(item) {
   if (DA_PESSOA.includes(item.tipo)) return `/tarefas?tarefa=${item.tarefa.codigo}`
   if (item.tipo === 'tarefa_para_aprovar') return `/tarefas?tarefa=${item.tarefa.codigo}&projeto=${item.tarefa.projeto.codigo}`
   if (item.tipo === 'capacitacao_nova' || item.tipo === 'capacitacao_proxima') return `/capacitacoes/${item.capacitacao.codigo}`
-  if (item.tipo === 'sobrecarga' && item.codigoUsuario) return `/perfil/${item.codigoUsuario}`
   return null
 }
 
-export const temAlerta = situacao => (situacao || []).some(i => i.tipo === 'tarefas_atrasadas' || i.tipo === 'sobrecarga')
+export const temAlerta = situacao => (situacao || []).some(i => i.tipo === 'tarefas_atrasadas')

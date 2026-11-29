@@ -8,9 +8,8 @@ import { fm } from '../lib/utils'
 const INTERVALO = 120000
 const GRUPOS_DE_TAREFAS = ['tarefas_atrasadas', 'tarefas_a_vencer']
 
-// Sobrecarga vem em grupo; no painel vira uma linha por pessoa.
-const linhasDaSituacao = situacao =>
-  (situacao || []).flatMap(i => (i.tipo === 'sobrecarga' && i.pessoas ? i.pessoas.map(p => ({ tipo: 'sobrecarga', ...p })) : [i]))
+// A sobrecarga saiu na 32b (a 32c refaz o sininho): a situação vem pronta da API.
+const linhasDaSituacao = situacao => situacao || []
 
 /** Sininho da barra do topo: avisos gravados ("Novos") e situação de agora ("Agora"). */
 export default function Avisos({ me }) {

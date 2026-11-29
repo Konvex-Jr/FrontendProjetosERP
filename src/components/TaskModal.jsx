@@ -8,9 +8,8 @@ import Avatar from './Avatar'
 import ZonaEnvio from './ZonaEnvio'
 import { ST, chip, fm } from '../lib/utils'
 import { tarefas } from '../services/tarefas'
-import { configuracoes } from '../services/pessoas'
 import { ocupacao } from '../services/ocupacao'
-import { cargaPorPessoa, comCarga, opcoesDificuldade, segundaDaSemana } from '../lib/ocupacao'
+import { comContagem, contagemPorPessoa } from '../lib/ocupacao'
 import alerts from '../lib/alerts'
 import { conclusaoDoStatus, mudouRascunho, noProjeto } from '../lib/rascunhoTarefa'
 import { colunaDeEntrada } from '../lib/colunas'
@@ -217,30 +216,21 @@ export default function TaskModal({
   // Aprovação (32a): tarefa em análise espera quem aprova; o responsável pode retirar o pedido.
   const emAnalise = !criando && t.status == 'analise',
     aprova = !criando && Boolean(papel.podeAprovar?.(t))
-  // % do dia de cada dificuldade e % da semana do prazo; se falhar, a tela segue sem o complemento.
-  const [horas, setHoras] = useState(null),
-    [carga, setCarga] = useState({})
-  useEffect(() => {
-    let vivo = true
-    configuracoes
-      .horasDificuldade()
-      .then(h => vivo && setHoras(h))
-      .catch(() => {})
-    return () => {
-      vivo = false
-    }
-  }, [])
-  const semana = draft.fim ? segundaDaSemana(draft.fim) : undefined
+  // Tarefas abertas de cada pessoa no prazo desta tarefa (sessão 32b); se falhar, a tela segue sem o complemento.
+  const [contagens, setContagens] = useState({})
+  const prazoValido = /^\d{4}-\d{2}-\d{2}$/.test(draft.inicio || '') && /^\d{4}-\d{2}-\d{2}$/.test(draft.fim || '')
+  const de = prazoValido ? (draft.inicio <= draft.fim ? draft.inicio : draft.fim) : undefined,
+    ate = prazoValido ? (draft.inicio <= draft.fim ? draft.fim : draft.inicio) : undefined
   useEffect(() => {
     let vivo = true
     ocupacao
-      .todas(semana)
-      .then(l => vivo && setCarga(cargaPorPessoa(l)))
-      .catch(() => vivo && setCarga({}))
+      .todas(de ? { de, ate } : undefined)
+      .then(l => vivo && setContagens(contagemPorPessoa(l)))
+      .catch(() => vivo && setContagens({}))
     return () => {
       vivo = false
     }
-  }, [semana])
+  }, [de, ate])
   const cl = draft.checklist || [],
     dn = cl.filter(x => x.feito).length
   const patch = o => setDraft(current => ({ ...current, ...o })),
@@ -331,9 +321,9 @@ export default function TaskModal({
   const opts = doProjeto.filter(c => c.id != t.id && !chain(c.id).includes(t.id)),
     deps = doProjeto.filter(x => x.dependeDe == t.id)
   // Responsáveis: equipe atual do projeto.
-  const gente = comCarga(
+  const gente = comContagem(
     D.u.filter(u => (p?.membros || []).includes(u.id)),
-    carga,
+    contagens,
   )
   const origem = 'em ' + (p?.nome || t.projetoNome || 'projeto')
   // Criação em Tarefas: trocar o projeto refaz responsáveis e etapa pela regra do novo projeto.
@@ -677,19 +667,6 @@ export default function TaskModal({
                       <select className="form-select mt-1" value={draft.prioridade} onChange={e => patch({ prioridade: e.target.value })}>
                         {['P1', 'P2', 'P3', 'P4'].map(x => (
                           <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                    </L>
-                    <L l="Dificuldade">
-                      <select
-                        className="form-select mt-1"
-                        value={draft.dificuldade || ''}
-                        onChange={e => patch({ dificuldade: e.target.value })}
-                      >
-                        {opcoesDificuldade(horas).map(([v, r]) => (
-                          <option key={v} value={v}>
-                            {r}
-                          </option>
                         ))}
                       </select>
                     </L>

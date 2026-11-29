@@ -19,7 +19,7 @@ import SeloEtapa from '../components/SeloEtapa'
 import { STATUS_ATIVOS, projetos } from '../services/projetos'
 import { gruposDeProjetos } from '../lib/projetosInternos'
 import { rascunhoNovo } from '../lib/rascunhoTarefa'
-import { acoesTarefa, avisarOcupacao, criarDaJanela, origemTarefa, papelNaTarefa, quadroDesatualizado, tarefas } from '../services/tarefas'
+import { acoesTarefa, criarDaJanela, origemTarefa, papelNaTarefa, quadroDesatualizado, tarefas } from '../services/tarefas'
 
 const VISOES = [
   ['kanban', 'Kanban'],
@@ -131,9 +131,8 @@ export default function Tarefas() {
 
   const salvarTarefa = async (chamada, ok) => {
     try {
-      const resposta = await chamada()
+      await chamada()
       if (ok) alerts.toastSuccess(ok)
-      avisarOcupacao(resposta)
       await recarregar()
       refresh().catch(() => {})
     } catch (error) {

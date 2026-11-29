@@ -1,10 +1,8 @@
 import { chip } from '../lib/utils'
-import { faixaOcupacao } from '../lib/ocupacao'
+import { textoContagem } from '../lib/ocupacao'
 
-const CLASSE_FAIXA = { ok: '', atencao: 'wa', perigo: 'er' }
-
-/** Percentual da semana com a cor da faixa; "—" quando a ocupação não carregou. */
-export default function ChipOcupacao({ percentual }) {
-  if (percentual == null) return '—'
-  return <span className={chip(CLASSE_FAIXA[faixaOcupacao(percentual)])}>{Math.round(percentual)}%</span>
+/** Contagem da pessoa ("7 abertas · 1 atrasada"; vermelho com atrasada; "—" quando não carregou). */
+export default function ChipOcupacao({ contagem }) {
+  if (!contagem) return '—'
+  return <span className={chip(contagem.atrasadas > 0 ? 'er' : '')}>{textoContagem(contagem)}</span>
 }

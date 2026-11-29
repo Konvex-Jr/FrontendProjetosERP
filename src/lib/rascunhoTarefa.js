@@ -52,7 +52,6 @@ export function rascunhoNovo({ projetoId, organiza, membros, me, colunas, respon
     titulo: '',
     descricao: '',
     prioridade: 'P3',
-    dificuldade: '',
     inicio,
     fim,
     responsaveis: responsaveisNoProjeto(responsaveis, { organiza, membros, me }),

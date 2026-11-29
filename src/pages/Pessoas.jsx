@@ -24,6 +24,7 @@ import {
 import { mascararTelefone } from '../lib/pessoaContato'
 import { ocupacao } from '../services/ocupacao'
 import ChipOcupacao from '../components/ChipOcupacao'
+import { contagemPorPessoa } from '../lib/ocupacao'
 
 const COR_STATUS = { ativo: 'ok', trainee: '', inativo: 'er' }
 const SAIDA = ['inativo']
@@ -33,7 +34,7 @@ export function dadosDaTela() {
   return {
     chave: 'pessoas',
     carregar: async () => {
-      // Ocupação da semana atual é complemento: se falhar, a coluna mostra "—" e a tela abre igual.
+      // Contagem da semana atual (32b) é complemento: se falhar, a coluna mostra "—" e a tela abre igual.
       const [lista, senioridades, ocupacoes] = await Promise.all([
         pessoas.listar(),
         configuracoes.senioridades(),
@@ -61,7 +62,7 @@ export default function Pessoas() {
     )
 
   const { lista, senioridades, ocupacoes } = dados
-  const percentuais = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const contagens = contagemPorPessoa(ocupacoes)
   // Sessão 31a: a API diz por pessoa se quem olha pode geri-la (pessoas.gerir e cargo abaixo do seu).
   const podeMexer = p => p.podeGerir === true
   const podeConvidar = pode('pessoas.gerir')
@@ -290,9 +291,9 @@ export default function Pessoas() {
     },
     {
       k: 'oc',
-      l: 'Ocupação',
-      get: p => percentuais[p.codigo] ?? -1,
-      render: p => <ChipOcupacao percentual={percentuais[p.codigo]} />,
+      l: 'Abertas (semana)',
+      get: p => contagens[p.codigo]?.abertas ?? -1,
+      render: p => <ChipOcupacao contagem={contagens[p.codigo]} />,
     },
     { k: 'en', l: 'Entrada', get: p => p.dataEntrada || '', render: p => fd(p.dataEntrada) },
     {

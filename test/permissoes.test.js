@@ -36,12 +36,12 @@ test('mudou ignora a ordem; desligadas lista o que saiu', () => {
 test('abasConfiguracoes mostra só as abas que a pessoa pode usar', () => {
   const pode = lista => p => lista.includes(p)
   assert.deepEqual(
-    abasConfiguracoes(pode(['config.estrutura', 'config.dificuldade', 'permissoes.gerir'])).map(([k]) => k),
-    ['areas', 'cargos', 'senioridades', 'classes', 'dificuldade', 'permissoes'],
+    abasConfiguracoes(pode(['config.estrutura', 'permissoes.gerir'])).map(([k]) => k),
+    ['areas', 'cargos', 'senioridades', 'classes', 'permissoes'],
   )
   assert.deepEqual(
     abasConfiguracoes(pode(['config.dificuldade'])).map(([k]) => k),
-    ['dificuldade'],
+    [],
   )
   assert.deepEqual(abasConfiguracoes(pode([])), [])
 })

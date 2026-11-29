@@ -1,3 +1,4 @@
+import { textoContagem } from './ocupacao.js'
 /**
  * Visões da gestão em Projetos (sessão 28a): "Alocação" (por pessoa) e "Campinho" (por projeto).
  * Funções puras sobre o JSON cru de `projetos.listar()`: projeto completo traz `participacoes`;
@@ -33,12 +34,13 @@ export function projetosPorPessoa(lista) {
 }
 
 /**
- * Linhas da visão Alocação: pessoas na EJ com o percentual da semana (null se não veio) e os projetos.
- * Ordem: maior percentual primeiro; sem percentual no fim; empate pelo nome.
+ * Linhas da visão Alocação (sessão 32b: contagem no lugar da %): pessoas na EJ com a contagem do período (null se não
+ * veio) e os projetos. Ordem: da mais livre para a mais cheia; sem contagem no fim; empate pelo nome.
  */
 export function linhasAlocacao(pessoas, ocupacoes, lista) {
-  const pct = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const mapa = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o]))
   const proj = projetosPorPessoa(lista)
+  const peso = l => (l.contagem ? [l.contagem.abertas, l.contagem.vencem] : [Infinity, Infinity])
   return pessoas
     .filter(u => u.naEj)
     .map(u => ({
@@ -47,17 +49,18 @@ export function linhasAlocacao(pessoas, ocupacoes, lista) {
       nome: u.nome,
       foto: u.foto || null,
       trainee: u.status === 'trainee',
-      percentual: pct[u.codigo] ?? null,
+      contagem: mapa[u.codigo] ?? null,
       projetos: proj[u.codigo] || [],
     }))
-    .sort((a, b) => (b.percentual ?? -1) - (a.percentual ?? -1) || a.nome.localeCompare(b.nome))
+    .sort((a, b) => {
+      const [pa, pb] = [peso(a), peso(b)]
+      return pa[0] - pb[0] || pa[1] - pb[1] || a.nome.localeCompare(b.nome)
+    })
 }
 
-/** Rótulo da pessoa no "Adicionar à equipe": "Ana · 80%", "Ana · 120% (acima do teto)"; sem % fica o nome. */
-export function rotuloComCarga(nome, percentual) {
-  if (percentual == null) return nome
-  const p = Math.round(percentual)
-  return `${nome} · ${p}%${p > 100 ? ' (acima do teto)' : ''}`
+/** Rótulo da pessoa no "Adicionar à equipe": "Ana · 3 abertas · 1 atrasada", "Ana · Livre"; sem contagem fica o nome. */
+export function rotuloComContagem(nome, contagem) {
+  return contagem ? `${nome} · ${textoContagem(contagem)}` : nome
 }
 
 /**
