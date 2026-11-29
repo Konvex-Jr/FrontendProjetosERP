@@ -29,6 +29,28 @@ export function desligadas(antes, depois) {
   return antes.filter(p => !depois.includes(p))
 }
 
+/**
+ * Colunas que a pessoa altera e que mudaram no rascunho, na ordem da grade, com as permissões novas e as que saem
+ * (um botão só grava todas; 29/11).
+ */
+export function colunasAlteradas(colunas, original, rascunho) {
+  return colunas
+    .filter(c => c.podeAlterar && mudou(original[c.chave] || [], rascunho[c.chave] || []))
+    .map(c => ({
+      chave: c.chave,
+      nome: c.nome,
+      permissoes: rascunho[c.chave] || [],
+      saem: desligadas(original[c.chave] || [], rascunho[c.chave] || []),
+    }))
+}
+
+/** "Salvar alterações (2 cargos)"; enquanto grava, "Salvando…". */
+export function textoBotaoSalvar(quantos, salvando) {
+  if (salvando) return 'Salvando…'
+  if (!quantos) return 'Salvar alterações'
+  return `Salvar alterações (${quantos} ${quantos === 1 ? 'cargo' : 'cargos'})`
+}
+
 const ABAS = [
   ['areas', 'Áreas', 'config.estrutura'],
   ['cargos', 'Cargos', 'config.estrutura'],
