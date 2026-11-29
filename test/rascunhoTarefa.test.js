@@ -68,9 +68,14 @@ const colunas = [
   { id: 'c2', nome: 'Feito', papel: 'concluida' },
 ]
 
-test('rascunhoNovo: participante fica como responsável, na coluna de entrada', () => {
-  const r = rascunhoNovo({ projetoId: 'p1', organiza: false, membros: ['u1', 'u2'], me: 'u1', colunas, responsaveis: ['u2'] })
+test('rascunhoNovo: participante começa como responsável, na coluna de entrada', () => {
+  const r = rascunhoNovo({ projetoId: 'p1', organiza: false, membros: ['u1', 'u2'], me: 'u1', colunas })
   assert.deepEqual(r.responsaveis, ['u1'])
+  // 32a: o participante escolhe responsáveis da equipe; o padrão vindo da tela vale se for da equipe
+  assert.deepEqual(
+    rascunhoNovo({ projetoId: 'p1', organiza: false, membros: ['u1', 'u2'], me: 'u1', colunas, responsaveis: ['u2'] }).responsaveis,
+    ['u2'],
+  )
   assert.equal(r.coluna, colunas[0])
   assert.equal(r.projetoId, 'p1')
   assert.equal(r.prioridade, 'P3')

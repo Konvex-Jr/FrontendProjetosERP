@@ -4,7 +4,7 @@ import { ST, chip, d, fm, hj, un } from '../lib/utils'
 import Agenda from './Agenda'
 
 // Cor do selo de situação da tarefa (atrasada tem cor própria).
-const COR_SITUACAO = { pendente: '', andamento: 'p3' }
+const COR_SITUACAO = { pendente: '', andamento: 'p3', analise: 'wa' }
 
 /** Linha clicável das listas do Dashboard: título, detalhe, data e selo. */
 function Linha({ titulo, detalhe, data, dataAlerta, selo, seloCls, onClick }) {
@@ -45,7 +45,7 @@ export default function Dashboard() {
         <div className="dl-caixa">
           {tarefas.length ? (
             tarefas.map(t => {
-              const atrasada = d(t.fim) < h
+              const atrasada = t.status != 'analise' && d(t.fim) < h
               return (
                 <Linha
                   key={t.id}

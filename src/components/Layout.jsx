@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { fm, un, chip } from '../lib/utils'
+import { rotuloCargo } from '../lib/periodos'
 import Ic from './Icon'
 import alerts from '../lib/alerts'
 import Avatar from './Avatar'
@@ -15,7 +16,7 @@ import { anteciparDados, precarregarPaginas } from '../lib/antecipar'
 
 /** Barra do topo: data de hoje, troca de tema, avisos, pessoa logada (abre o perfil), Configurações (engrenagem) e Sair. */
 function Header() {
-  const { D, me, sair, nav, go, cargo } = useApp(),
+  const { D, me, sair, nav, go, cargoExibido } = useApp(),
     temConfig = nav.some(([k]) => k === 'configuracoes'),
     // Sair pede confirmação (27c): o botão fica perto do avatar e era fácil clicar sem querer.
     confirmarSaida = async () => {
@@ -67,7 +68,7 @@ function Header() {
           <Avisos me={me} />
           <span className="hu">
             <b>{un(D, me)}</b>
-            <small>{cargo?.nome}</small>
+            <small>{rotuloCargo(cargoExibido)}</small>
           </span>
           <Avatar
             pessoa={D.u.find(u => u.id == me) || { nome: un(D, me) }}

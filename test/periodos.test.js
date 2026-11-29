@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { erroDatas, periodoTrainee, rotuloArea, rotuloMotivo, separarPeriodos } from '../src/lib/periodos.js'
+import { erroDatas, erroTroca, periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo, separarPeriodos } from '../src/lib/periodos.js'
 
 const periodo = (area, inicio, fim = null, cargo = null) => ({
   codigo: `${area}-${inicio}`,
@@ -62,4 +62,24 @@ test('rotuloMotivo', () => {
   assert.equal(rotuloMotivo({ status: 'inativo', motivoSaida: 'Mudou de cidade' }), 'Mudou de cidade')
   assert.equal(rotuloMotivo({ status: 'inativo' }), 'Não informado')
   assert.equal(rotuloMotivo({ status: 'ativo', motivoSaida: 'x' }), null)
+})
+
+test('rotuloCargo: "Gerente · Pessoas"; sem cargo, vazio', () => {
+  assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente · Pessoas')
+  assert.equal(rotuloCargo({ nome: 'Assessor', area: null }), 'Assessor')
+  assert.equal(rotuloCargo(null), '')
+})
+
+test('erroTroca: cargo diferente e data entre o dia seguinte ao início e hoje', () => {
+  const p = { inicio: '2026-03-01T00:00:00.000Z', cargo: { codigo: 'c-ass' } }
+  assert.equal(erroTroca({ codigoCargo: 'c-ass', data: '2026-05-01' }, p, '2026-11-28'), 'Escolha um cargo diferente do atual.')
+  assert.equal(erroTroca({ codigoCargo: 'c-ger', data: '' }, p, '2026-11-28'), 'Informe a data da troca.')
+  assert.match(erroTroca({ codigoCargo: 'c-ger', data: '2026-03-01' }, p, '2026-11-28'), /depois do início/)
+  assert.match(erroTroca({ codigoCargo: 'c-ger', data: '2026-12-01' }, p, '2026-11-28'), /futuro/)
+  assert.equal(erroTroca({ codigoCargo: 'c-ger', data: '2026-03-02' }, p, '2026-11-28'), null)
+  assert.equal(erroTroca({ codigoCargo: '', data: '2026-05-01' }, p, '2026-11-28'), null)
+  assert.equal(
+    erroTroca({ codigoCargo: '', data: '2026-05-01' }, { ...p, cargo: null }, '2026-11-28'),
+    'Escolha um cargo diferente do atual.',
+  )
 })

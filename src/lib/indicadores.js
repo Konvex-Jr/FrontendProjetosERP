@@ -34,7 +34,7 @@ export function indicadores(D, hoje) {
   const abertas = tarefas.filter(t => t.status != 'concluida')
   const domingo = fimDaSemana(hoje),
     em30 = somarDias(hoje, 30)
-  const atrasadas = abertas.filter(t => dia(t.fim) < hoje).length
+  const atrasadas = abertas.filter(t => t.status != 'analise' && dia(t.fim) < hoje).length
   const semana = abertas.filter(t => dia(t.fim) >= hoje && dia(t.fim) <= domingo).length
   const proximas = caps.filter(c => dia(c.data) >= hoje && dia(c.data) <= em30).length
   const membros = pessoas.filter(u => (u.status ? u.status === 'ativo' : u.ativo !== false)).length
@@ -93,7 +93,8 @@ export function indicadores(D, hoje) {
  */
 export function contagemTarefas(D, hoje) {
   const tarefas = D.t || []
-  const atrasada = t => t.status != 'concluida' && dia(t.fim) < hoje
+  // Em análise (32a) não é atrasada: o trabalho foi entregue; conta como aberta.
+  const atrasada = t => t.status != 'concluida' && t.status != 'analise' && dia(t.fim) < hoje
   const total = tarefas.length
   const done = tarefas.filter(t => t.status == 'concluida').length
   const late = tarefas.filter(atrasada).length

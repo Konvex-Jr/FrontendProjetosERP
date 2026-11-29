@@ -18,6 +18,21 @@ export function separarPeriodos(periodos) {
 /** "Inovação · Gerente"; sem cargo, só a área. */
 export const rotuloArea = ({ area, cargo }) => (cargo ? `${area.nome} · ${cargo.nome}` : area.nome)
 
+/** Cargo que aparece (32a, `cargoExibido` da API: { nome, area }) → "Gerente · Pessoas"; sem cargo, ''. */
+export const rotuloCargo = c => (c?.nome ? (c.area ? `${c.nome} · ${c.area}` : c.nome) : '')
+
+/**
+ * Troca de cargo (32a): mensagem do primeiro problema ou null. `v` = { codigoCargo, data } (data AAAA-MM-DD);
+ * `periodo` = o período aberto (inicio da API). A data fica entre o dia seguinte ao início e hoje.
+ */
+export function erroTroca(v, periodo, hojeISO) {
+  if ((v.codigoCargo || '') === (periodo.cargo?.codigo || '')) return 'Escolha um cargo diferente do atual.'
+  if (!v.data) return 'Informe a data da troca.'
+  if (v.data <= dataISO(periodo.inicio)) return 'A troca precisa ser depois do início do período atual.'
+  if (v.data > hojeISO) return 'A data da troca não pode ser no futuro.'
+  return null
+}
+
 /** Mensagem do primeiro problema nas datas (AAAA-MM-DD) ou null. */
 export function erroDatas({ inicio, fim }, hojeISO) {
   const i = dataISO(inicio)

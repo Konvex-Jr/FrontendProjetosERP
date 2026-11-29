@@ -29,7 +29,7 @@ export default function Estrategia() {
     h = hj(D),
     ativos = D.u.filter(u => u.ativo),
     [tab, setTab] = useState('late')
-  const late = t => t.status != 'concluida' && d(t.fim) < h,
+  const late = t => t.status != 'concluida' && t.status != 'analise' && d(t.fim) < h,
     pn = id => D.p.find(p => p.id == id)?.nome || 'Projeto'
   const G = { late: T.filter(late), and: T.filter(t => t.status != 'concluida' && !late(t)), done: T.filter(t => t.status == 'concluida') }
   // Cartões e burndown contam só as tarefas vistas (projeto em cartão não manda tarefas).

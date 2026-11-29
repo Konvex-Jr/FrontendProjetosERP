@@ -2,6 +2,7 @@ import { request } from './api.js'
 import alerts from '../lib/alerts.js'
 import { textoAviso } from '../lib/ocupacao.js'
 import { enviarVarios, resumoFalhas } from './anexos.js'
+import { podeRetirar } from '../lib/quadro.js'
 
 /**
  * Chamadas diretas do módulo Tarefas.
@@ -109,7 +110,8 @@ export const tarefas = {
   criar: (codigoProjeto, t) => send('POST', '/tarefas', corpoNovaTarefa(codigoProjeto, t)),
   editar: (t, antes) => send('PUT', `/tarefas/${t.id}`, corpoTarefa(t, antes)),
   alterarStatus: (codigo, status) => send('PATCH', `/tarefas/${codigo}/status`, { status }),
-  mover: (codigo, codigoColuna) => send('PATCH', `/tarefas/${codigo}/coluna`, { codigoColuna }),
+  /** Coluna e posição (32a): `antesDe` = tarefa que fica logo depois; null = fim da coluna. */
+  mover: (codigo, codigoColuna, antesDe = null) => send('PATCH', `/tarefas/${codigo}/coluna`, { codigoColuna, antesDe: antesDe ?? null }),
   corrigirConclusao: (codigo, data) => send('PATCH', `/tarefas/${codigo}/conclusao`, { dataConclusao: dataApi(data) }),
   marcarItem: (codigo, item, feito) => send('PATCH', `/tarefas/${codigo}/checklist/${item}`, { feito: Boolean(feito) }),
   excluir: codigo => send('DELETE', `/tarefas/${codigo}`),
@@ -166,18 +168,19 @@ export async function criarDaJanela(rascunho, arquivos, { aoCriar, abrir }) {
 }
 
 /**
- * O que a pessoa pode fazer nas tarefas do projeto (mesmas regras da API, sessão 8b).
- * Gestão (tarefas.gerirTodas) e líder (ou líder da área, no projeto geral) organizam tudo; participante da equipe atual cria,
- * conclui/reabre só as suas e comenta; quem está fora só vê. Quem criou a tarefa e segue na equipe também edita
- * (`podeEditar`); `podeMarcar` vale para marcar item do checklist e corrigir a data de conclusão.
+ * O que a pessoa pode fazer nas tarefas do projeto. Desde a 32a cada tarefa traz `pode` da API
+ * (`editar`, `mudarStatus`, `reordenar`, `aprovar`, `concluiDireto`, `comentar`) e as funções por tarefa usam ele;
+ * o cálculo local (gestão e líder organizam; participante conclui as suas) só vale para tarefa sem `pode`.
+ * `organiza` segue valendo para o que é do projeto (editar colunas); `participa` = cria tarefas (toda a equipe atual,
+ * escolhendo responsáveis da equipe).
  */
 export function papelNasTarefas({ me, gestao, projeto }) {
   const membros = (projeto?.participacoes || []).filter(x => !x.dataSaida).map(x => x.usuario.codigo)
   const lider = Boolean(me) && (projeto?.lider?.codigo === me || (projeto?.lideresDaArea || []).includes(me))
   const organiza = Boolean(gestao) || lider
   const participa = organiza || membros.includes(me)
-  const podeStatus = t => organiza || (participa && (t.responsaveis || []).includes(me))
-  const podeEditar = t => organiza || (Boolean(me) && membros.includes(me) && t.criadaPorId === me)
+  const podeStatus = t => (t?.pode ? Boolean(t.pode.mudarStatus) : organiza || (participa && (t.responsaveis || []).includes(me)))
+  const podeEditar = t => (t?.pode ? Boolean(t.pode.editar) : organiza || (Boolean(me) && membros.includes(me) && t.criadaPorId === me))
   return {
     lider,
     organiza,
@@ -185,6 +188,10 @@ export function papelNasTarefas({ me, gestao, projeto }) {
     podeStatus,
     podeEditar,
     podeMarcar: t => podeStatus(t) || podeEditar(t),
+    podeAprovar: t => Boolean(t?.pode?.aprovar),
+    // Retirar o próprio pedido do Em análise (32a): o responsável; sem `pode`, quem muda a situação.
+    podeRetirar: t => (t?.pode ? podeRetirar(t.pode) : podeStatus(t)),
+    podeReordenar: t => (t?.pode ? Boolean(t.pode.reordenar) : participa),
     podeApagarComentario: c => organiza || c.autor?.codigo === me,
   }
 }
@@ -192,13 +199,37 @@ export function papelNasTarefas({ me, gestao, projeto }) {
 /** Regras numa tarefa: as de `papelNasTarefas`, com o projeto da tarefa (`projeto` pode faltar). */
 export const papelNaTarefa = ({ me, gestao, projeto }) => papelNasTarefas({ me, gestao, projeto })
 
+/** A API pode guardar como pedido de revisão (status `analise`) o que a pessoa mandou concluir: avisa. */
+const avisarSeFoiParaAnalise = (resposta, pedido) => {
+  if (pedido === 'concluida' && resposta?.status === 'analise')
+    alerts.toastSuccess('Enviada para aprovação', 'Ela fica em Em análise até alguém aprovar.')
+  return resposta
+}
+
 /**
  * Ações comuns da tela (kanban, lista, modal). `salvarTarefa(chamada, mensagem)` é da tela:
- * chama a API, mostra o aviso e recarrega.
+ * chama a API, mostra o aviso e recarrega. Concluir pode virar pedido de revisão (32a); `tog` em tarefa em análise aprova.
  */
-export const acoesTarefa = salvarTarefa => ({
-  tog: t => salvarTarefa(() => tarefas.alterarStatus(t.id, t.status == 'concluida' ? 'andamento' : 'concluida')),
-  del: codigo => salvarTarefa(() => tarefas.excluir(codigo), 'Tarefa excluída'),
-  mover: (t, colunaId) => salvarTarefa(() => tarefas.mover(t.id, colunaId)),
-  salvar: (antes, depois, ok) => salvarTarefa(() => tarefas.salvar(antes, depois), ok),
-})
+export const acoesTarefa = salvarTarefa => {
+  const status = (t, novo, ok) => salvarTarefa(async () => avisarSeFoiParaAnalise(await tarefas.alterarStatus(t.id, novo), novo), ok)
+  return {
+    status,
+    tog: t => status(t, t.status == 'concluida' ? 'andamento' : 'concluida'),
+    aprovar: t => status(t, 'concluida', 'Tarefa aprovada'),
+    devolver: t => status(t, 'andamento', 'Tarefa devolvida'),
+    retirar: t => status(t, 'andamento', 'Pedido retirado'),
+    del: codigo => salvarTarefa(() => tarefas.excluir(codigo), 'Tarefa excluída'),
+    mover: (t, colunaId, antesDe = null) =>
+      salvarTarefa(async () => {
+        const resposta = await tarefas.mover(t.id, colunaId, antesDe)
+        if (resposta?.status === 'analise' && t.status !== 'analise' && resposta.coluna?.codigo !== colunaId)
+          alerts.toastSuccess('Enviada para aprovação', 'Ela fica em Em análise até alguém aprovar.')
+        return resposta
+      }),
+    salvar: (antes, depois, ok) =>
+      salvarTarefa(
+        async () => avisarSeFoiParaAnalise(await tarefas.salvar(antes, depois), depois.status !== antes.status ? depois.status : null),
+        ok,
+      ),
+  }
+}

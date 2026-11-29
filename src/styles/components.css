@@ -546,7 +546,7 @@ svg.i {
 
 .kb {
     display: grid;
-    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    grid-template-columns: repeat(5, minmax(220px, 1fr));
     gap: 14px;
     align-items: start;
     overflow-x: auto;
@@ -604,6 +604,72 @@ svg.i {
 
 .tk:active {
     cursor: grabbing
+}
+
+/* Arrastar (32a): o toque longo começa o arrasto sem brigar com o zoom; o original fica apagado e o que segue o dedo se destaca. */
+.tk {
+    touch-action: manipulation
+}
+
+.tk.tk-parado {
+    cursor: pointer
+}
+
+.tk.tk-arrastando {
+    opacity: .35
+}
+
+.tk.tk-fantasma {
+    cursor: grabbing;
+    animation: none;
+    transform: rotate(2deg);
+    box-shadow: 0 10px 24px var(--sh)
+}
+
+.tk:focus-visible {
+    outline: 2px solid var(--t);
+    outline-offset: 2px
+}
+
+.col-k-lista {
+    min-height: 40px
+}
+
+/* Faixa "Aguardando aprovação" da ficha da tarefa em análise (32a). */
+.aprovacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--rd);
+    background: var(--wab);
+    color: var(--tx)
+}
+
+.aprovacao .i {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: -3px
+}
+
+/* Selo vermelho de atraso no cartão (prazo vencido; em análise e concluída não levam). */
+.selo-atraso {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--erb);
+    color: #a3302f
+}
+
+:root[data-theme=dark] .selo-atraso {
+    color: var(--er)
 }
 
 .tk:hover {
@@ -2064,6 +2130,10 @@ button.kc-tag {
     gap: 4px;
     font-size: 13px;
     white-space: nowrap
+}
+
+.cl-op.cl-fixa {
+    color: var(--mu)
 }
 
 .cl-excluida {

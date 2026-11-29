@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { CORES, corpoColunas, efeitoNaConclusao, erroDoRascunho, excluidasComTarefas, marcar, mover, novoRascunho } from '../lib/colunas'
+import {
+  CORES,
+  corpoColunas,
+  efeitoNaConclusao,
+  erroDoRascunho,
+  excluidasComTarefas,
+  fixa,
+  marcar,
+  mover,
+  novoRascunho,
+  podeMover,
+  posicaoDaNova,
+} from '../lib/colunas'
 import alerts from '../lib/alerts'
 import Ic from './Icon'
 
@@ -12,6 +24,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
  * `aoSalvar(corpo)` grava (PUT) e recarrega; se falhar, a janela continua aberta. Erro 409 (quadro mudou
  * enquanto a janela estava aberta): o rascunho recomeça das colunas já recarregadas.
  * Coluna excluída que tem tarefas sai da lista e vira uma linha "Mover N tarefas para", com o destino obrigatório.
+ * Em análise e Concluído (32a) são fixas: mudam nome e cor, mas não saem nem mudam de lugar.
  */
 export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasAtuais, aoSalvar, aoFechar }) {
   // Retrato do quadro na abertura: base do "alterado", das contagens e do efeito na conclusão.
@@ -77,8 +90,10 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
   const nova = () => {
     contador.current += 1
     const linha = { id: `nova-${contador.current}`, nome: '', cor: 'cinza', papel: 'meio', nova: true }
-    const i = rascunho.findIndex(c => c.papel === 'concluida')
-    setRascunho(r => [...r.slice(0, i < 0 ? r.length : i), linha, ...r.slice(i < 0 ? r.length : i)])
+    setRascunho(r => {
+      const i = posicaoDaNova(r)
+      return [...r.slice(0, i), linha, ...r.slice(i)]
+    })
     foco.current = linha.id
   }
 
@@ -120,7 +135,6 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
     }
   }
 
-  const ultimo = rascunho.length - 1
   return (
     <>
       <div className="modal-backdrop show" />
@@ -142,17 +156,20 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
             <div className="modal-body">
               <h3 className="h5 fw-bold mb-1">Colunas do quadro</h3>
               <p className="text-muted small mb-3">
-                De 2 a 12 colunas. A de entrada recebe as tarefas novas; a concluída conta no progresso do projeto.
+                De 3 a 12 colunas. A de entrada recebe as tarefas novas. Em análise e Concluído são fixas (a aprovação usa as duas): dá para
+                mudar o nome e a cor, não excluir nem mover.
               </p>
               <div className="cl-lista">
                 {rascunho.map((c, i) => {
-                  const marca = c.papel === 'entrada' ? 'entrada' : c.papel === 'concluida' ? 'concluída' : ''
-                  const travada = Boolean(marca) || rascunho.length <= 2
-                  const dica = marca
-                    ? `Marque outra coluna como ${marca} antes de excluir`
-                    : rascunho.length <= 2
-                      ? 'O quadro precisa de pelo menos 2 colunas'
-                      : `Excluir a coluna ${c.nome || i + 1}`
+                  const presa = fixa(c)
+                  const travada = presa || c.papel === 'entrada' || rascunho.length <= 3
+                  const dica = presa
+                    ? 'Coluna fixa: não pode ser excluída'
+                    : c.papel === 'entrada'
+                      ? 'Marque outra coluna como entrada antes de excluir'
+                      : rascunho.length <= 3
+                        ? 'O quadro precisa de pelo menos 3 colunas'
+                        : `Excluir a coluna ${c.nome || i + 1}`
                   const nome = c.nome || `${i + 1}`
                   return (
                     <div className={'cl-linha kc-' + c.cor} key={c.id}>
@@ -161,7 +178,7 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                           type="button"
                           className="btn btn-g btn-sm"
                           aria-label={`Subir coluna ${nome}`}
-                          disabled={i === 0}
+                          disabled={!podeMover(rascunho, i, -1)}
                           onClick={() => setRascunho(r => mover(r, i, -1))}
                         >
                           <span aria-hidden="true">↑</span>
@@ -170,7 +187,7 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                           type="button"
                           className="btn btn-g btn-sm"
                           aria-label={`Descer coluna ${nome}`}
-                          disabled={i === ultimo}
+                          disabled={!podeMover(rascunho, i, 1)}
                           onClick={() => setRascunho(r => mover(r, i, 1))}
                         >
                           <span aria-hidden="true">↓</span>
@@ -198,24 +215,19 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                         ))}
                       </div>
                       <div className="cl-papeis">
-                        <label className="cl-op">
-                          <input
-                            type="radio"
-                            name="col-entrada"
-                            checked={c.papel === 'entrada'}
-                            onChange={() => setRascunho(r => marcar(r, c.id, 'entrada'))}
-                          />
-                          entrada
-                        </label>
-                        <label className="cl-op">
-                          <input
-                            type="radio"
-                            name="col-concluida"
-                            checked={c.papel === 'concluida'}
-                            onChange={() => setRascunho(r => marcar(r, c.id, 'concluida'))}
-                          />
-                          concluída
-                        </label>
+                        {presa ? (
+                          <span className="cl-op cl-fixa">{c.papel === 'analise' ? 'em análise · fixa' : 'concluída · fixa'}</span>
+                        ) : (
+                          <label className="cl-op">
+                            <input
+                              type="radio"
+                              name="col-entrada"
+                              checked={c.papel === 'entrada'}
+                              onChange={() => setRascunho(r => marcar(r, c.id, 'entrada'))}
+                            />
+                            entrada
+                          </label>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -245,11 +257,14 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                         onChange={e => setDestinos(d => ({ ...d, [coluna.id]: e.target.value }))}
                       >
                         <option value="">Escolha a coluna</option>
-                        {naoNovas.map(r => (
-                          <option key={r.id} value={r.id}>
-                            {r.nome}
-                          </option>
-                        ))}
+                        {/* Em análise e Concluído não recebem (concluir passa pela aprovação; a API recusa). */}
+                        {naoNovas
+                          .filter(r => !fixa(r))
+                          .map(r => (
+                            <option key={r.id} value={r.id}>
+                              {r.nome}
+                            </option>
+                          ))}
                       </select>
                     </label>
                     <button type="button" className="btn btn-g btn-sm" onClick={() => desfazer(coluna)}>

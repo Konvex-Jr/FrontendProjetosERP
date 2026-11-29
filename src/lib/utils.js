@@ -19,7 +19,7 @@ export const TIPO = { mecanica: 'Mecânica', computacao: 'Computação', eletric
 /** Prioridade da tarefa (P1 é a mais urgente) → classe de cor do chip. */
 export const PC = { P1: 'er', P2: 'wa', P3: 'p3', P4: '' }
 /** Status da tarefa → rótulo. */
-export const ST = { pendente: 'Pendente', andamento: 'Em andamento', concluida: 'Concluída' }
+export const ST = { pendente: 'Pendente', andamento: 'Em andamento', analise: 'Em análise', concluida: 'Concluída' }
 
 /**
  * Chave, rótulo e caminho de cada tela. O menu que aparece vem da API (GET /auth/permissoes);

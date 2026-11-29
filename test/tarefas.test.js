@@ -126,6 +126,23 @@ test('papel nas tarefas: gestão e líder organizam; participante só as suas; d
   assert.equal(saiu.podeStatus({ responsaveis: ['saiu'] }), false)
 })
 
+test('papel nas tarefas (32a): o `pode` da API vence o cálculo local', () => {
+  const projeto = { lider: { codigo: 'lid' }, participacoes: [{ usuario: { codigo: 'lid' }, dataSaida: null }] }
+  const lider = papelNasTarefas({ me: 'lid', gestao: false, projeto })
+  const pedida = {
+    responsaveis: ['lid'],
+    pode: { editar: false, mudarStatus: true, reordenar: true, aprovar: false, concluiDireto: false, comentar: true },
+  }
+  assert.equal(lider.podeEditar(pedida), false)
+  assert.equal(lider.podeStatus(pedida), true)
+  assert.equal(lider.podeAprovar(pedida), false)
+  assert.equal(lider.podeReordenar(pedida), true)
+  assert.equal(lider.podeAprovar({ ...pedida, pode: { ...pedida.pode, aprovar: true } }), true)
+  // sem `pode` (resposta antiga): o papel de antes
+  assert.equal(lider.podeEditar({ responsaveis: [] }), true)
+  assert.equal(lider.podeAprovar({ responsaveis: [] }), false)
+})
+
 test('toda tarefa tem projeto (23b): corpo, origem e líder da área', () => {
   const nova = corpoNovaTarefa('p1', { titulo: 'Pesquisa', inicio: '2026-11-03', fim: '2026-11-07', responsaveis: ['u2'] })
   assert.equal(nova.codigoProjeto, 'p1')
@@ -178,7 +195,7 @@ test('salvar escolhe mover, status ou editar; corpos levam a coluna', async () =
     ],
   )
   assert.equal(chamadas[4].body.codigoColuna, 'c2')
-  assert.deepEqual(chamadas[0].body, { codigoColuna: 'c2' })
+  assert.deepEqual(chamadas[0].body, { codigoColuna: 'c2', antesDe: null })
   assert.equal(chamadas[2].body.codigoColuna, 'c2')
   assert.equal(corpoTarefa(tarefa).codigoColuna, undefined)
   assert.equal(corpoNovaTarefa('p1', { titulo: 'X', colunaId: 'c2' }).codigoColuna, 'c2')
