@@ -74,7 +74,7 @@ export function ListaClientes({ clientes }) {
         {clientes.map((c, i) => (
           <li key={i}>
             {c.nome}
-            {c.empresa && <span className="text-mu"> · {c.empresa}</span>}
+            {c.empresa && <span className="text-mu">, {c.empresa}</span>}
           </li>
         ))}
       </ul>
@@ -84,14 +84,14 @@ export function ListaClientes({ clientes }) {
       {clientes.map((c, i) => (
         <li key={i}>
           <span className="fw-semibold">{c.nome}</span>
-          {c.empresa && <span className="text-mu"> · {c.empresa}</span>}
+          {c.empresa && <span className="text-mu">, {c.empresa}</span>}
           <span className="d-block small">
             {c.telefone && (
               <a className="link-texto" href={`tel:${c.telefone.replace(/\D/g, '')}`}>
                 {c.telefone}
               </a>
             )}
-            {c.telefone && c.email && ' · '}
+            {c.telefone && c.email && ', '}
             {c.email && (
               <a className="link-texto" href={`mailto:${c.email}`}>
                 {c.email}

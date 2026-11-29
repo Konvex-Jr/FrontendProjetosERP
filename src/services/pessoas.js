@@ -60,4 +60,5 @@ export const configuracoes = {
   salvarPermissoes: (chave, permissoes) => send('PUT', `/permissoes/${chave}`, { permissoes }),
   salvarClasse: (codigo, dados) => send(codigo ? 'PUT' : 'POST', codigo ? `/classes-projeto/${codigo}` : '/classes-projeto', dados),
   salvarSenioridade: (codigo, dados) => send(codigo ? 'PUT' : 'POST', codigo ? `/senioridades/${codigo}` : '/senioridades', dados),
+  excluirSenioridade: codigo => send('DELETE', `/senioridades/${codigo}`),
 }

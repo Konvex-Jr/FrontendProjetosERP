@@ -5,13 +5,13 @@
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
-/** "7 abertas · 1 atrasada"; tudo zero = "Livre"; sem dado = "—". */
+/** "7 abertas, 1 atrasada"; tudo zero = "Livre"; sem dado = "—". */
 export function textoContagem(c) {
   if (!c) return '—'
   const partes = []
   if (c.abertas) partes.push(plural(c.abertas, 'aberta', 'abertas'))
   if (c.atrasadas) partes.push(plural(c.atrasadas, 'atrasada', 'atrasadas'))
-  return partes.length ? partes.join(' · ') : 'Livre'
+  return partes.length ? partes.join(', ') : 'Livre'
 }
 
 const nomeDe = x => x.nome || ''
@@ -23,9 +23,9 @@ export const ordenarPorLivre = lista =>
 /** Lista da API de ocupação → { codigo: contagem }. */
 export const contagemPorPessoa = lista => Object.fromEntries((Array.isArray(lista) ? lista : []).map(o => [o.codigoUsuario, o]))
 
-/** Pessoas com " · 7 abertas" no nome (contagem por código); quem não tem contagem fica igual. */
+/** Pessoas com "(7 abertas)" no nome (contagem por código); quem não tem contagem fica igual. */
 export const comContagem = (pessoas, mapa = {}) =>
-  pessoas.map(u => (mapa[u.id] ? { ...u, nome: `${u.nome} · ${textoContagem(mapa[u.id])}` } : u))
+  pessoas.map(u => (mapa[u.id] ? { ...u, nome: `${u.nome} (${textoContagem(mapa[u.id]).toLowerCase()})` } : u))
 
 /** Cartão da gestão: `livres` = até 5 com menos abertas; `comAtrasadas` = quem tem atrasadas (mais atrasadas primeiro). */
 export function resumoOcupacao(lista) {

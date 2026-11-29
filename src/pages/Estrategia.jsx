@@ -124,7 +124,7 @@ export default function Estrategia() {
                     <div>
                       <b>{t.titulo}</b>
                       <small>
-                        {pn(t.projetoId)} · {nm(D, t.responsaveis)}
+                        {pn(t.projetoId)}, {nm(D, t.responsaveis)}
                       </small>
                     </div>
                     <span className={chip()}>{fm(tab == 'done' ? t.conclusao : t.fim)}</span>
@@ -171,7 +171,7 @@ export default function Estrategia() {
                     ]}
                   />
                   <small>
-                    {c} concluídas · {L.length - c - a} em andamento · {a} atrasadas
+                    {c} concluídas, {L.length - c - a} em andamento, {a} atrasadas
                   </small>
                 </div>
               )

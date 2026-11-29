@@ -57,7 +57,7 @@ export function Alocacao({ lista, gente }) {
             {l.projetos.map(p => (
               <span key={p.codigo} className={chip(p.lider ? 'p3' : '')}>
                 {p.nome}
-                {p.lider ? ' · líder' : ''}
+                {p.lider ? ' (líder)' : ''}
               </span>
             ))}
           </span>
@@ -90,7 +90,7 @@ function Botao({ peca, qtd, contagem }) {
   const acima = contagem?.atrasadas > 0
   const partes = [peca.nome, peca.capitao ? 'líder' : peca.funcao, `${qtd} ${qtd === 1 ? 'projeto' : 'projetos'}`]
   if (contagem) partes.push(`${textoContagem(contagem)} na semana`)
-  const texto = partes.filter(Boolean).join(' · ')
+  const texto = partes.filter(Boolean).join(', ')
   return (
     <li className={'botao' + (acima ? ' acima' : '')} title={texto} aria-label={texto}>
       <span className="botao-disco">

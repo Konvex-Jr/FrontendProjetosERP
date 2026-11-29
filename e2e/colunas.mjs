@@ -127,7 +127,7 @@ const progressoNaTela = async (page, nome, esperado) => {
   const card = page.locator('.pj', { hasText: nome }).first()
   await card.waitFor({ timeout: 15000 })
   const ler = async () => {
-    const m = (await card.textContent()).match(/(\d+)% ·/)
+    const m = (await card.textContent()).match(/(\d+)%,/)
     exigir(m, 'progresso não aparece no cartão do projeto')
     return Number(m[1])
   }

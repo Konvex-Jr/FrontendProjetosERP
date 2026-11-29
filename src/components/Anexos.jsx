@@ -255,7 +255,7 @@ export default function Anexos({ dono, codigo, lista, podeAlterar, aoMudar }) {
                 <span>{a.nome}</span>
               </button>
               <small>
-                {a.tamanho} · {a.enviadoPor} · {fd(a.data)}
+                {a.tamanho}, enviado por {a.enviadoPor} em {fd(a.data)}
               </small>
               <span className="ax-a">
                 <BotaoBaixar anexo={a} downloads={downloads} />

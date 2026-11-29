@@ -96,7 +96,7 @@ export default function CartaoTarefa({
         <span className={chip(PC[t.prioridade])}>{t.prioridade}</span>
         {lt && (
           <span className="selo-atraso" title={'Prazo: ' + fm(t.fim)}>
-            Atrasada · venceu {fm(t.fim)}
+            Venceu em {fm(t.fim)}
           </span>
         )}
         {origem && (

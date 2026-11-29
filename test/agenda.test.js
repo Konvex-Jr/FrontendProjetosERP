@@ -46,7 +46,7 @@ test('linkGoogleAgenda preenche título, horário de São Paulo, local e convida
 test('rótulo e cor de cada tipo de item', () => {
   assert.equal(rotuloItem({ tipo: 'reuniao', hora: '14:00', titulo: 'Daily' }), '14:00 Daily')
   assert.equal(rotuloItem({ tipo: 'prazo', titulo: 'Relatório' }), 'Prazo: Relatório')
-  assert.equal(rotuloItem({ tipo: 'prazo', titulo: null, projeto: { nome: 'Secreto' } }), 'Prazo de tarefa · Secreto')
+  assert.equal(rotuloItem({ tipo: 'prazo', titulo: null, projeto: { nome: 'Secreto' } }), 'Prazo de tarefa em Secreto')
   assert.equal(classeItem({ tipo: 'prazo', atrasada: true }), 'ag-prazo atrasada')
   assert.equal(classeItem({ tipo: 'prazo', concluida: true }), 'ag-prazo ok')
   assert.equal(classeItem({ tipo: 'capacitacao' }), 'ag-capacitacao')

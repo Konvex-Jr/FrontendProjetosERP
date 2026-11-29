@@ -162,10 +162,7 @@ export default function Avisos({ me }) {
                         s.tarefas.map(t => (
                           <button key={t.codigo} className="av-item av-sub" onClick={() => ir(`/tarefas?tarefa=${t.codigo}`)}>
                             {t.titulo}
-                            <small>
-                              {t.projeto?.nome ? `${t.projeto.nome} · ` : ''}
-                              {t.dataFim ? fm(t.dataFim) : ''}
-                            </small>
+                            <small>{[t.projeto?.nome, t.dataFim ? `prazo ${fm(t.dataFim)}` : ''].filter(Boolean).join(', ')}</small>
                           </button>
                         ))}
                     </div>

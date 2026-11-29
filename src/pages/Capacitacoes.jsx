@@ -24,7 +24,7 @@ import { SITUACAO, capacitacoes, horas, valoresCapacitacao } from '../services/c
 let ultimos = { visao: 'lista', mes: '' }
 
 const MARKDOWN = 'Aceita Markdown simples: ## título, - lista, **negrito** e [texto](https://...).'
-const quando = c => `${fd(c.data)} às ${c.hora} · ${horas(c.duracao)}`
+const quando = c => `${fd(c.data)} às ${c.hora}, ${horas(c.duracao)}`
 const Situacao = ({ c }) => <span className={chip(SITUACAO[c.situacao]?.[1])}>{SITUACAO[c.situacao]?.[0]}</span>
 
 function abrirForm({ D, form, item, aoSalvar }) {
@@ -131,7 +131,7 @@ function Cartao({ c, abrir, acoes }) {
         </span>
         <span>
           <Ic k="clock" />
-          {c.hora} · {horas(c.duracao)}
+          {c.hora}, {horas(c.duracao)}
         </span>
         <span>
           <Ic k="pin" />
@@ -152,7 +152,7 @@ function Cartao({ c, abrir, acoes }) {
           ) : (
             <>
               {c.totalInscritos} de {c.vagas} {c.vagas === 1 ? 'vaga' : 'vagas'}
-              {c.situacao === 'lotada' ? ' · esgotada' : ''}
+              {c.situacao === 'lotada' ? ', esgotada' : ''}
             </>
           )}
         </small>
@@ -178,7 +178,7 @@ function Destaque({ c, abrir, acoes }) {
   return (
     <div className="cc cc-dest" onClick={() => abrir(c.id)}>
       <span className="cc-quando">
-        {dia} · {falta(c.data)}
+        {dia}, {falta(c.data)}
       </span>
       <div className="ct">
         <h3>{c.titulo}</h3>
@@ -187,7 +187,7 @@ function Destaque({ c, abrir, acoes }) {
       <div className="cmeta">
         <span>
           <Ic k="clock" />
-          {c.hora} · {horas(c.duracao)}
+          {c.hora}, {horas(c.duracao)}
         </span>
         <span>
           <Ic k="pin" />
@@ -198,7 +198,7 @@ function Destaque({ c, abrir, acoes }) {
       <div className="cf2">
         <small>
           {c.totalInscritos} de {c.vagas} {c.vagas === 1 ? 'vaga' : 'vagas'}
-          {c.situacao === 'lotada' ? ' · esgotada' : ''}
+          {c.situacao === 'lotada' ? ', esgotada' : ''}
         </small>
         <span onClick={e => e.stopPropagation()}>
           {c.podeInscrever && (
@@ -264,7 +264,7 @@ function Calendario({ lista, mes, setMes, abrir }) {
               <div>
                 <b>{c.titulo}</b>
                 <small>
-                  {c.hora} · {c.sala}
+                  {c.hora}, {c.sala}
                 </small>
               </div>
               {c.inscrito && <span className={chip('ok')}>Inscrito</span>}
@@ -474,7 +474,7 @@ function Inscritos({ c, aoMudar, acoes }) {
           {c.inscritos.map(i => (
             <span key={i.id} className={chip(i.presente === true ? 'ok' : '')}>
               {i.nome}
-              {i.presente === true ? ' · presente' : i.presente === false ? ' · faltou' : ''}
+              {i.presente === true ? ', presente' : i.presente === false ? ', faltou' : ''}
               {c.podeGerir && (
                 <button type="button" className="dots ms-1" aria-label={`Tirar ${i.nome}`} onClick={() => acoes.cancelar(c, i)}>
                   <Ic k="x" />

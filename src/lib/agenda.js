@@ -46,7 +46,7 @@ export function linkGoogleAgenda(r) {
 
 /** Texto curto do item na grade. */
 export function rotuloItem(i) {
-  if (i.tipo === 'prazo') return i.titulo ? `Prazo: ${i.titulo}` : `Prazo de tarefa · ${i.projeto?.nome || 'projeto'}`
+  if (i.tipo === 'prazo') return i.titulo ? `Prazo: ${i.titulo}` : `Prazo de tarefa em ${i.projeto?.nome || 'projeto'}`
   return `${i.hora} ${i.titulo}`
 }
 
