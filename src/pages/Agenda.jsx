@@ -50,7 +50,7 @@ function Reuniao({ r, fechar, editar, excluir }) {
             </div>
             <div className="modal-body">
               <p className="mb-2">
-                <b>{fd(r.data)}</b>, {r.hora} · {textoDuracao(r.duracaoMinutos)}
+                <b>{fd(r.data)}</b>, {r.hora}, {textoDuracao(r.duracaoMinutos)}
               </p>
               {r.local && (
                 <p className="mb-2 text-break">
@@ -253,10 +253,10 @@ export default function Agenda() {
                       <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.titulo}</b>
                       <small>
                         {i.tipo === 'reuniao'
-                          ? `Reunião · ${i.hora} · ${textoDuracao(i.duracaoMinutos)}`
+                          ? `Reunião às ${i.hora}, ${textoDuracao(i.duracaoMinutos)}`
                           : i.tipo === 'capacitacao'
-                            ? `Capacitação · ${i.hora} · ${i.sala}`
-                            : `${i.projeto?.nome || ''}${i.concluida ? ' · concluída' : i.atrasada ? ' · atrasada' : ''}`}
+                            ? `Capacitação às ${i.hora}, ${i.sala}`
+                            : `${i.projeto?.nome || ''}${i.concluida ? ', concluída' : i.atrasada ? ', atrasada' : ''}`}
                       </small>
                     </div>
                     <span className={'ag-ponto ' + classeItem(i)} aria-hidden="true" />

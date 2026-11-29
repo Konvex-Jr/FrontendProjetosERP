@@ -3,10 +3,10 @@
  * Áreas e cargos por período (sessão 23a), ponta a ponta, tudo pela tela (a API só prepara, confere e desfaz).
  *
  *   a. diretora marca "Lidera a área" no cargo Assessor (Configurações › Cargos)
- *   b. gerente (Inês) abre o perfil da Bia, adiciona Inovação · Gerente com início no ano passado
+ *   b. gerente (Inês) abre o perfil da Bia, adiciona Gerente de Inovação com início no ano passado
  *      e encerra o período atual em Execução
  *   c. data no futuro: o campo recusa e a janela continua aberta
- *   d. a lista de Pessoas mostra o selo "Inovação · Gerente" da Bia, e o filtro por área acha ela
+ *   d. a lista de Pessoas mostra o selo "Gerente de Inovação" da Bia, e o filtro por área acha ela
  *   e. troca de conta na mesma aba: Bia vê as próprias áreas sem os botões da gestão
  *   f. celular (375 px), tema escuro: a seção cabe na tela, sem rolagem lateral
  *
@@ -153,7 +153,7 @@ try {
     await sair(page)
   })
 
-  await passo('b. gerente adiciona Inovação · Gerente (ano passado) e encerra Execução no perfil da Bia', async () => {
+  await passo('b. gerente adiciona Gerente de Inovação (ano passado) e encerra Execução no perfil da Bia', async () => {
     await entrar(page, 'ines@dev.konvex', SENHA)
     await abrirPerfil(page, bia.codigo)
     await secao(page).getByRole('button', { name: 'Adicionar período' }).click()
@@ -161,7 +161,7 @@ try {
     await campo(page, 'Cargo').selectOption({ label: 'Gerente' })
     await campo(page, 'Início').fill(ANO_PASSADO)
     await salvarJanela(page)
-    await linhaPeriodo(page, 'Inovação · Gerente').waitFor({ timeout: 15000 })
+    await linhaPeriodo(page, 'Gerente de Inovação').waitFor({ timeout: 15000 })
 
     await linhaPeriodo(page, 'Execução').getByRole('button', { name: 'Encerrar' }).click()
     exigir((await campo(page, 'Saiu da área em').inputValue()) === HOJE, 'data padrão do encerrar não é hoje')
@@ -178,7 +178,7 @@ try {
       'API: falta Inovação',
     )
     const cabecalho = await page.locator('.card').first().innerText()
-    exigir(cabecalho.includes('Inovação · Gerente'), 'cabeçalho do perfil não mostra a área atual')
+    exigir(cabecalho.includes('Gerente de Inovação'), 'cabeçalho do perfil não mostra a área atual')
     await page.screenshot({ path: `${PRINTS}areas-b.png`, fullPage: true })
   })
 
@@ -200,7 +200,7 @@ try {
   await passo('d. Pessoas mostra o selo e o filtro por área acha a Bia', async () => {
     await page.goto(`${APP}/#/usuarios`)
     const linha = page.locator('tr').filter({ hasText: 'bia@dev.konvex' })
-    await linha.locator('.selos-area').getByText('Inovação · Gerente').waitFor({ timeout: 15000 })
+    await linha.locator('.selos-area').getByText('Gerente de Inovação').waitFor({ timeout: 15000 })
     exigir(!(await linha.innerText()).includes('Execução'), 'a lista ainda mostra Execução (encerrada)')
     await page.getByLabel('Filtrar Áreas').selectOption('Inovação')
     const nomes = await page.locator('tbody tr').allInnerTexts()
@@ -220,7 +220,7 @@ try {
     await sair(page)
     await entrar(page, 'bia@dev.konvex', SENHA)
     await page.goto(`${APP}/#/perfil`)
-    await linhaPeriodo(page, 'Inovação · Gerente').waitFor({ timeout: 15000 })
+    await linhaPeriodo(page, 'Gerente de Inovação').waitFor({ timeout: 15000 })
     await page.waitForLoadState('networkidle')
     exigir(!(await secao(page).getByRole('button', { name: 'Adicionar período' }).count()), 'Bia vê "Adicionar período"')
     exigir(!(await secao(page).getByRole('button', { name: 'Encerrar' }).count()), 'Bia vê "Encerrar"')
@@ -232,7 +232,7 @@ try {
     await m.addInitScript(() => localStorage.setItem('tema', 'dark'))
     await entrar(m, 'ines@dev.konvex', SENHA)
     await abrirPerfil(m, bia.codigo)
-    await linhaPeriodo(m, 'Inovação · Gerente').waitFor({ timeout: 15000 })
+    await linhaPeriodo(m, 'Gerente de Inovação').waitFor({ timeout: 15000 })
     const medidas = await m.evaluate(() => ({
       paginaRola: document.documentElement.scrollWidth > window.innerWidth + 1,
       escuro: document.documentElement.dataset.theme === 'dark',

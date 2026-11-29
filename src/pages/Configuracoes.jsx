@@ -169,6 +169,12 @@ export default function Configuracoes() {
     )
 
   const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
+  // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
+  const excluirSenioridade = async s => {
+    const ok = await alerts.confirm({ title: `Excluir a senioridade ${s.nome}?`, confirmText: 'Excluir', danger: true })
+    if (ok) await salvar(() => configuracoes.excluirSenioridade(s.codigo), 'Senioridade excluída')
+  }
+
   const editarBotao = fn => (
     <button className="btn btn-g btn-sm" onClick={fn}>
       <Ic k="edit" />
@@ -205,7 +211,18 @@ export default function Configuracoes() {
       colunas: [
         { k: 'ordem', l: 'Ordem' },
         { k: 'nome', l: 'Nome' },
-        { l: 'Ações', render: s => editarBotao(() => editarSenioridade(s)) },
+        {
+          l: 'Ações',
+          render: s => (
+            <span className="d-inline-flex gap-1">
+              {editarBotao(() => editarSenioridade(s))}
+              <button className="btn btn-g btn-sm" aria-label={`Excluir ${s.nome}`} onClick={() => excluirSenioridade(s)}>
+                <Ic k="trash" />
+                Excluir
+              </button>
+            </span>
+          ),
+        },
       ],
     },
   }

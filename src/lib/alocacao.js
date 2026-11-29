@@ -58,9 +58,13 @@ export function linhasAlocacao(pessoas, ocupacoes, lista) {
     })
 }
 
-/** Rótulo da pessoa no "Adicionar à equipe": "Ana · 3 abertas · 1 atrasada", "Ana · Livre"; sem contagem fica o nome. */
-export function rotuloComContagem(nome, contagem) {
-  return contagem ? `${nome} · ${textoContagem(contagem)}` : nome
+/**
+ * Rótulo da pessoa no "Adicionar à equipe": "Ana (3 abertas, 1 atrasada)", "Ana (livre)", "Ana (trainee, 2 abertas)";
+ * sem contagem nem extra fica o nome.
+ */
+export function rotuloComContagem(nome, contagem, extras = []) {
+  const partes = [...extras, ...(contagem ? [textoContagem(contagem).toLowerCase()] : [])]
+  return partes.length ? `${nome} (${partes.join(', ')})` : nome
 }
 
 /**

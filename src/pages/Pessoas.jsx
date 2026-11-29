@@ -275,7 +275,7 @@ export default function Pessoas() {
     },
     { k: 'cu', l: 'Curso', filter: 1, get: p => p.curso || 'Curso não informado' },
     { k: 'sn', l: 'Senioridade', filter: 1, get: p => p.senioridade?.nome || '—' },
-    // Cargo que aparece (32a): o mais alto, "Gerente · Pessoas".
+    // Cargo que aparece (32a): o mais alto, "Gerente de Pessoas".
     { k: 'cg', l: 'Cargo', filter: 1, get: p => rotuloCargo(p.cargoExibido) || 'Sem cargo' },
     {
       k: 'st',

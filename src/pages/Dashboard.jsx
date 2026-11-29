@@ -75,7 +75,7 @@ export default function Dashboard() {
               <Linha
                 key={c.id}
                 titulo={c.titulo}
-                detalhe={[c.hora, c.sala].filter(Boolean).join(' · ')}
+                detalhe={[c.hora, c.sala].filter(Boolean).join(', ')}
                 data={fm(c.data)}
                 selo="Inscrito"
                 seloCls="ok"

@@ -5,7 +5,7 @@ import { comContagem, contagemPorPessoa, ordenarPorLivre, resumoOcupacao, textoC
 const c = (extra = {}) => ({ codigoUsuario: 'u', nome: 'U', abertas: 0, vencem: 0, atrasadas: 0, emAnalise: 0, projetos: 0, ...extra })
 
 test('textoContagem: abertas e atrasadas, no singular e no plural', () => {
-  assert.equal(textoContagem(c({ abertas: 7, atrasadas: 1 })), '7 abertas · 1 atrasada')
+  assert.equal(textoContagem(c({ abertas: 7, atrasadas: 1 })), '7 abertas, 1 atrasada')
   assert.equal(textoContagem(c({ abertas: 1 })), '1 aberta')
   assert.equal(textoContagem(c({ atrasadas: 2 })), '2 atrasadas')
 })
@@ -39,7 +39,7 @@ test('contagemPorPessoa e comContagem', () => {
       ],
       mapa,
     ).map(u => u.nome),
-    ['Ana · 2 abertas', 'Bia'],
+    ['Ana (2 abertas)', 'Bia'],
   )
   assert.deepEqual(contagemPorPessoa(null), {})
 })

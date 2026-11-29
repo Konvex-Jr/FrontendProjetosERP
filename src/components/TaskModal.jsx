@@ -78,7 +78,7 @@ function Comentarios({ t, papel }) {
         <div key={c.codigo} className="d-flex justify-content-between gap-2 py-2 border-bottom">
           <div style={{ minWidth: 0 }}>
             <small className="d-block">
-              <b>{c.autor.nomeExibicao || c.autor.nome}</b> · {quando(c.criadoEm)}
+              <b>{c.autor.nomeExibicao || c.autor.nome}</b> em {quando(c.criadoEm)}
             </small>
             <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.texto}</div>
           </div>
@@ -440,9 +440,9 @@ export default function TaskModal({
               </div>
               <small>
                 {criando ? (projetos ? 'Nova tarefa' : 'Nova tarefa ' + origem) : origem}
-                {t.criadaPor ? ` · criada por ${t.criadaPor}` : ''}
+                {t.criadaPor ? `, criada por ${t.criadaPor}` : ''}
                 {t.status == 'concluida' && t.conclusao
-                  ? ` · concluída em ${fm(t.conclusao)}${t.concluidaPor ? ' por ' + t.concluidaPor : ''}`
+                  ? `, concluída em ${fm(t.conclusao)}${t.concluidaPor ? ' por ' + t.concluidaPor : ''}`
                   : ''}
               </small>
               {emAnalise && (
@@ -726,7 +726,7 @@ export default function TaskModal({
                   {arquivos.map((a, i) => (
                     <div className="d-flex align-items-center justify-content-between gap-2 py-1 border-bottom" key={i + a.name}>
                       <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                        {a.name} <small>· {tamanhoLegivel(a.size)}</small>
+                        {a.name} <small>({tamanhoLegivel(a.size)})</small>
                       </span>
                       <button
                         className="dots"

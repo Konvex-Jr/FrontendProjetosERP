@@ -300,7 +300,7 @@ export default function Projeto() {
           )
         })}
         <small className="mt-2">
-          Vermelho: hoje · Verde: concluída · Azul: em andamento · Âmbar: pendente · Linha tracejada: dependência entre tarefas
+          Vermelho: hoje. Verde: concluída. Azul: em andamento. Âmbar: pendente. Linha tracejada: dependência entre tarefas.
         </small>
       </div>
     )

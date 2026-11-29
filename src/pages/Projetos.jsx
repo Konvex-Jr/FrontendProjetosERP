@@ -395,8 +395,8 @@ export default function Projetos() {
                   <p className="text-mu m-0">{p.descricao}</p>
                   <Prog v={pg(p)} />
                   <small>
-                    {pg(p)}% · {periodo(p)}
-                    {p.clientes?.length ? ' · ' + textoClientes(p.clientes) : ''}
+                    {pg(p)}%, {periodo(p)}
+                    {p.clientes?.length ? ', ' + textoClientes(p.clientes) : ''}
                   </small>
                   <span className="cm" onClick={e => e.stopPropagation()}>
                     <Ac p={p} />

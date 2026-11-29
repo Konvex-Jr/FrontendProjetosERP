@@ -46,7 +46,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
     const opcoes = gente
       .filter(u => u.naEj && !dentro.has(u.codigo))
       .sort((a, b) => a.nome.localeCompare(b.nome))
-      .map(u => [u.codigo, rotuloComContagem(`${u.nome}${u.status === 'trainee' ? ' · Trainee' : ''}`, contagens[u.codigo])])
+      .map(u => [u.codigo, rotuloComContagem(u.nome, contagens[u.codigo], u.status === 'trainee' ? ['trainee'] : [])])
     if (!opcoes.length) return alerts.info('Ninguém disponível', 'Todas as pessoas Ativas e Trainees já estão na equipe.')
     form(
       'Adicionar à equipe',

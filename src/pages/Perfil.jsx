@@ -17,9 +17,9 @@ import LogoMarca from '../components/LogosMarcas'
 import { horas } from '../services/capacitacoes'
 import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
-import { SeloTipo } from '../components/SeloProjeto'
+import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
 import AreasPessoa from '../components/AreasPessoa'
-import { periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo } from '../lib/periodos'
+import { areasSemOCargo, periodoTrainee, rotuloCargo, rotuloMotivo } from '../lib/periodos'
 import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } from '../lib/pessoaContato'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
@@ -46,7 +46,7 @@ function CartoesDeLinks({ cartoes }) {
 
 /** Uma linha do detalhe da ocupação: tarefa, projeto inteiro (sem tarefa visível) ou "outras". */
 function linhaOcupacao(i) {
-  if (i.tipo === 'tarefa') return `${i.titulo} · ${i.projeto?.nome || 'Projeto restrito'}`
+  if (i.tipo === 'tarefa') return `${i.titulo} (${i.projeto?.nome || 'projeto restrito'})`
   if (i.tipo === 'projeto') return `${i.projeto?.nome || 'Projeto restrito'} (${i.quantidade})`
   return `Outras tarefas (${i.quantidade})`
 }
@@ -95,8 +95,7 @@ function CartaoOcupacao({ codigo, inicial }) {
                   <small>{linhaOcupacao(i)}</small>
                   {i.tipo === 'tarefa' && (
                     <small className={'text-nowrap' + (i.atrasada ? ' text-danger' : '')}>
-                      {i.atrasada ? 'Atrasada · ' : ''}
-                      {fd(i.dataFim)}
+                      {i.atrasada ? `Venceu em ${fd(i.dataFim)}` : `Prazo ${fd(i.dataFim)}`}
                     </small>
                   )}
                 </div>
@@ -334,12 +333,12 @@ export default function Perfil() {
         <b>{p.nome}</b>
         <small>
           {/* Projeto que quem olha não abre (restrito): sem função e sem link. */}
-          {p.restrito ? 'Detalhes restritos' : p.funcao || 'Sem função definida'} · desde {fd(p.dataEntrada)}
+          {p.restrito ? 'Detalhes restritos' : p.funcao || 'Sem função definida'}, desde {fd(p.dataEntrada)}
           {p.dataSaida ? ` até ${fd(p.dataSaida)}` : ''}
         </small>
       </div>
       <SeloTipo p={p} />
-      <span className={chip()}>{p.status}</span>
+      <StatusProjeto s={p.status} />
     </div>
   )
   const capacitacao = c => (
@@ -350,7 +349,7 @@ export default function Perfil() {
       <div>
         <b>{c.titulo}</b>
         <small>
-          {c.hora} · {horas(c.duracaoHoras)}
+          {c.hora}, {horas(c.duracaoHoras)}
         </small>
       </div>
       <span className={chip()}>{fd(c.data)}</span>
@@ -379,7 +378,8 @@ export default function Perfil() {
     await recarregar()
     refresh().catch(() => {})
   }
-  const areasAtuais = (u.areas || []).map(rotuloArea)
+  // Sem repetir a área do cargo, que já aparece na linha de cima (29/11).
+  const outrasAreas = areasSemOCargo(u.areas, u.cargoExibido)
 
   return (
     <>
@@ -425,7 +425,8 @@ export default function Perfil() {
               <div>
                 <h2 className="mb-0">{u.nomeExibicao || u.nome}</h2>
                 {rotuloCargo(u.cargoExibido) && <small className="d-block fw-semibold">{rotuloCargo(u.cargoExibido)}</small>}
-                <small className="d-block">{areasAtuais.length ? areasAtuais.join(' · ') : 'Sem área no momento'}</small>
+                {outrasAreas.length > 0 && <small className="d-block">{outrasAreas.join(', ')}</small>}
+                {!u.cargoExibido && !outrasAreas.length && <small className="d-block">Sem área no momento</small>}
                 {u.senioridade?.nome && <small className="d-block">{u.senioridade.nome}</small>}
               </div>
               <span className={'ms-auto ' + chip(COR_STATUS[u.status])}>{rotuloStatus(u.status)}</span>
@@ -482,7 +483,7 @@ export default function Perfil() {
         </div>
         <div className="col-md-6">
           <Lista
-            titulo={`Capacitações · ${horas(capacitacoes.horasCumpridas || 0)} cumpridas`}
+            titulo={`Capacitações (${horas(capacitacoes.horasCumpridas || 0)} cumpridas)`}
             itens={[...capacitacoes.proximas, ...capacitacoes.realizadas]}
             vazio="Nenhuma capacitação registrada."
             linha={capacitacao}

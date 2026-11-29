@@ -51,7 +51,7 @@ function Header() {
           onClick={() => navigate('/')}
         />
         <div className="hr">
-          <span className={chip('hdt')}>Hoje · {fm(D.c.hoje)}</span>
+          <span className={chip('hdt')}>Hoje, {fm(D.c.hoje)}</span>
           <button
             className="tg"
             aria-label={dk ? 'Ativar modo claro' : 'Ativar modo escuro'}

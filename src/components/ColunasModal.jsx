@@ -216,7 +216,7 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
                       </div>
                       <div className="cl-papeis">
                         {presa ? (
-                          <span className="cl-op cl-fixa">{c.papel === 'analise' ? 'em análise · fixa' : 'concluída · fixa'}</span>
+                          <span className="cl-op cl-fixa">{c.papel === 'analise' ? 'em análise, fixa' : 'concluída, fixa'}</span>
                         ) : (
                           <label className="cl-op">
                             <input

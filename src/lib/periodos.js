@@ -15,11 +15,15 @@ export function separarPeriodos(periodos) {
   return { atuais, anteriores }
 }
 
-/** "Inovação · Gerente"; sem cargo, só a área. */
-export const rotuloArea = ({ area, cargo }) => (cargo ? `${area.nome} · ${cargo.nome}` : area.nome)
+/** "Gerente de Inovação"; sem cargo, só a área. */
+export const rotuloArea = ({ area, cargo }) => (cargo ? `${cargo.nome} de ${area.nome}` : area.nome)
 
-/** Cargo que aparece (32a, `cargoExibido` da API: { nome, area }) → "Gerente · Pessoas"; sem cargo, ''. */
-export const rotuloCargo = c => (c?.nome ? (c.area ? `${c.nome} · ${c.area}` : c.nome) : '')
+/** Cargo que aparece (32a, `cargoExibido` da API: { nome, area }) → "Gerente de Pessoas"; sem cargo, ''. */
+export const rotuloCargo = c => (c?.nome ? (c.area ? `${c.nome} de ${c.area}` : c.nome) : '')
+
+/** Áreas atuais para mostrar abaixo do cargo, sem repetir a área do cargo que já aparece (29/11). */
+export const areasSemOCargo = (areas, cargoExibido) =>
+  (areas || []).filter(a => !(cargoExibido?.area && a.area.nome === cargoExibido.area && a.cargo)).map(rotuloArea)
 
 /**
  * Troca de cargo (32a): mensagem do primeiro problema ou null. `v` = { codigoCargo, data } (data AAAA-MM-DD);

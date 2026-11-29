@@ -317,7 +317,7 @@ export default function Precificacao() {
               <b>{brl(r.total)}</b>
             </div>
             <small>
-              {horasTexto(r.horasProjeto + r.horasSuporte)} no total · valor-hora médio de venda{' '}
+              {horasTexto(r.horasProjeto + r.horasSuporte)} no total, valor-hora médio de venda{' '}
               {brl(r.horasProjeto + r.horasSuporte ? r.total / (r.horasProjeto + r.horasSuporte) : 0)}
             </small>
             {motivoSemDocumento && <small className="text-mu mt-2">{motivoSemDocumento}</small>}

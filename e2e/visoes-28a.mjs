@@ -53,14 +53,17 @@ try {
 
   // 2. Alocação
   await page.getByRole('button', { name: 'Alocação', exact: true }).click()
-  await page.waitForSelector('text=Ocupação na semana', { timeout: 10000 })
+  // Sessão 32b: contagens por período no lugar da %.
+  await page.waitForSelector('#periodo-alocacao', { timeout: 10000 })
   const linhas = await page.locator('tbody tr').count()
   exigir(linhas > 3, `alocação com ${linhas} pessoas`)
-  exigir((await page.locator('tbody .badge').filter({ hasText: '%' }).count()) > 0, 'alocação mostra percentuais')
+  const cabecalho = (await page.locator('thead').innerText()).toLowerCase()
+  exigir(cabecalho.includes('abertas') && cabecalho.includes('atrasadas'), 'alocação sem as contagens')
+  exigir(!(await page.locator('tbody').innerText()).includes('%'), 'alocação ainda mostra %')
   await page.screenshot({ path: `${SAIDA}/28a-alocacao.png`, fullPage: true })
-  await page.getByLabel(/Só quem passa de 100%/).check()
-  const acima = await page.locator('tbody tr').count()
-  exigir(acima <= linhas, `filtro acima de 100%: ${acima} linha(s)`)
+  await page.getByLabel(/Só quem tem atrasadas/).check()
+  const comAtrasadas = await page.locator('tbody tr').count()
+  exigir(comAtrasadas <= linhas, `filtro de atrasadas: ${comAtrasadas} linha(s)`)
 
   // 3. Adicionar à equipe com a ocupação
   await page.getByRole('button', { name: 'Grid', exact: true }).click()
@@ -73,7 +76,7 @@ try {
   await page.getByRole('button', { name: /Adicionar pessoa/ }).click()
   const opcoes = await page.locator('.modal.d-block select option').allTextContents()
   exigir(
-    opcoes.some(o => /· \d+%/.test(o)),
+    opcoes.some(o => /\((?:trainee, )?(?:livre|\d+ abertas?)/.test(o)),
     `"Adicionar à equipe" com ocupação: ${opcoes.slice(0, 3).join(' | ')}`,
   )
   await page.locator('.modal.d-block').getByRole('button', { name: 'Cancelar' }).click()

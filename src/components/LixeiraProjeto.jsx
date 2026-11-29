@@ -100,7 +100,7 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
                         <div style={{ minWidth: 0 }}>
                           <b className="d-block text-truncate">{i.titulo}</b>
                           <small className="text-mu">
-                            Excluída por {i.excluidaPor?.nome || 'alguém'} em {fd(String(i.excluidaEm).slice(0, 10))} ·{' '}
+                            Excluída por {i.excluidaPor?.nome || 'alguém'} em {fd(String(i.excluidaEm).slice(0, 10))}.{' '}
                             {textoPrazoLixeira(i.ate)}
                           </small>
                         </div>

@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { erroDatas, erroTroca, periodoTrainee, rotuloArea, rotuloCargo, rotuloMotivo, separarPeriodos } from '../src/lib/periodos.js'
+import {
+  areasSemOCargo,
+  erroDatas,
+  erroTroca,
+  periodoTrainee,
+  rotuloArea,
+  rotuloCargo,
+  rotuloMotivo,
+  separarPeriodos,
+} from '../src/lib/periodos.js'
 
 const periodo = (area, inicio, fim = null, cargo = null) => ({
   codigo: `${area}-${inicio}`,
@@ -32,7 +41,7 @@ test('separar aceita lista vazia ou ausente', () => {
 })
 
 test('rótulo com e sem cargo', () => {
-  assert.equal(rotuloArea({ area: { nome: 'Inovação' }, cargo: { nome: 'Gerente' } }), 'Inovação · Gerente')
+  assert.equal(rotuloArea({ area: { nome: 'Inovação' }, cargo: { nome: 'Gerente' } }), 'Gerente de Inovação')
   assert.equal(rotuloArea({ area: { nome: 'Inovação' }, cargo: null }), 'Inovação')
 })
 
@@ -64,8 +73,8 @@ test('rotuloMotivo', () => {
   assert.equal(rotuloMotivo({ status: 'ativo', motivoSaida: 'x' }), null)
 })
 
-test('rotuloCargo: "Gerente · Pessoas"; sem cargo, vazio', () => {
-  assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente · Pessoas')
+test('rotuloCargo: "Gerente de Pessoas"; sem cargo, vazio', () => {
+  assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente de Pessoas')
   assert.equal(rotuloCargo({ nome: 'Assessor', area: null }), 'Assessor')
   assert.equal(rotuloCargo(null), '')
 })
@@ -82,4 +91,14 @@ test('erroTroca: cargo diferente e data entre o dia seguinte ao início e hoje',
     erroTroca({ codigoCargo: '', data: '2026-05-01' }, { ...p, cargo: null }, '2026-11-28'),
     'Escolha um cargo diferente do atual.',
   )
+})
+
+test('areasSemOCargo: as outras áreas, sem repetir a do cargo que aparece', () => {
+  const areas = [
+    { area: { nome: 'Inovação' }, cargo: { nome: 'Gerente' } },
+    { area: { nome: 'Projetos' }, cargo: null },
+  ]
+  assert.deepEqual(areasSemOCargo(areas, { nome: 'Gerente', area: 'Inovação' }), ['Projetos'])
+  assert.deepEqual(areasSemOCargo(areas, null), ['Gerente de Inovação', 'Projetos'])
+  assert.deepEqual(areasSemOCargo([areas[0]], { nome: 'Gerente', area: 'Inovação' }), [])
 })

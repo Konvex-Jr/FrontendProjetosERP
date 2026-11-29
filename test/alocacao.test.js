@@ -95,9 +95,11 @@ test('linhasAlocacao: só na EJ, da mais livre para a mais cheia, sem contagem n
 })
 
 test('rotuloComContagem', () => {
-  assert.equal(rotuloComContagem('Ana', { abertas: 3, atrasadas: 1 }), 'Ana · 3 abertas · 1 atrasada')
-  assert.equal(rotuloComContagem('Ana', { abertas: 0, atrasadas: 0, vencem: 0, emAnalise: 0 }), 'Ana · Livre')
+  assert.equal(rotuloComContagem('Ana', { abertas: 3, atrasadas: 1 }), 'Ana (3 abertas, 1 atrasada)')
+  assert.equal(rotuloComContagem('Ana', { abertas: 0, atrasadas: 0, vencem: 0, emAnalise: 0 }), 'Ana (livre)')
   assert.equal(rotuloComContagem('Ana', null), 'Ana')
+  assert.equal(rotuloComContagem('Ana', { abertas: 2, atrasadas: 0 }, ['trainee']), 'Ana (trainee, 2 abertas)')
+  assert.equal(rotuloComContagem('Ana', null, ['trainee']), 'Ana (trainee)')
 })
 
 test('colunasDoCampinho: líder, funções sem caixa, sem função por último', () => {
