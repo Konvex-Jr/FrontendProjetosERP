@@ -2792,3 +2792,53 @@ tr.linha-acima td {
   flex-direction: column;
   gap: 0.35rem;
 }
+
+/* Histórico da tarefa (sessão 32b): recolhido, uma linha por evento. */
+.historico summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.historico summary::-webkit-details-marker {
+    display: none
+}
+
+.historico summary h4 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700
+}
+
+.historico summary h4 .i {
+    width: 17px;
+    height: 17px
+}
+
+.historico summary::after {
+    content: "▸";
+    color: var(--mu)
+}
+
+.historico[open] summary::after {
+    content: "▾"
+}
+
+.historico-lista {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0
+}
+
+.historico-lista li {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--ln)
+}

@@ -108,6 +108,7 @@ export const tarefas = {
   marcarItem: (codigo, item, feito) => send('PATCH', `/tarefas/${codigo}/checklist/${item}`, { feito: Boolean(feito) }),
   excluir: codigo => send('DELETE', `/tarefas/${codigo}`),
   comentarios: codigo => get(`/tarefas/${codigo}/comentarios`),
+  historico: codigo => get(`/tarefas/${codigo}/historico`),
   comentar: (codigo, texto) => send('POST', `/tarefas/${codigo}/comentarios`, { texto }),
   anexos: codigo => get(`/tarefas/${codigo}/anexos`),
   apagarComentario: (codigo, codigoComentario) => send('DELETE', `/tarefas/${codigo}/comentarios/${codigoComentario}`),

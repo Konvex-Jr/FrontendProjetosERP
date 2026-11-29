@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Ic from './Icon'
+import HistoricoTarefa from './HistoricoTarefa'
 import Anexos from './Anexos'
 import Multi from './Multi'
 import { Prog } from './Ui'
@@ -744,6 +745,7 @@ export default function TaskModal({
                 </div>
               )}
               {!criando && <Comentarios t={t} papel={papel} />}
+              {!criando && <HistoricoTarefa codigo={t.id} versao={`${t.status}:${t.coluna?.id ?? ''}:${t.fim}:${t.titulo}`} />}
               {criando ? (
                 <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
                   <button className="btn btn-g" disabled={salvando} onClick={fechar}>
