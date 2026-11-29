@@ -9,8 +9,9 @@ import { adaptTask } from './apiMappers.js'
  * devolve 200 com a lista vazia (a API filtra o que a pessoa não vê), e o resultado é descartado.
  * Fora do cartão, qualquer erro dessa busca sobe e a memória da aba apaga a chave.
  */
-export async function carregarProjeto(codigo, gestor) {
-  const buscaTarefas = tarefas.listar({ codigoProjeto: codigo }).catch(erro => ({ erro }))
+export async function carregarProjeto(codigo, gestor, { arquivadas = false } = {}) {
+  // Sessão 32b: concluídas há mais de 14 dias só com "Mostrar arquivadas".
+  const buscaTarefas = tarefas.listar({ codigoProjeto: codigo, arquivadas: arquivadas ? 'incluir' : '' }).catch(erro => ({ erro }))
   // Classes (31b): para o formulário de edição, como pessoas e áreas.
   const [projeto, gente, areas, classes] = await Promise.all([
     projetos.buscar(codigo),

@@ -1,3 +1,4 @@
+import { CARTOES_POR_VEZ, cartoesVisiveis } from '../lib/quadroVisivel'
 import { useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { chip } from '../lib/utils'
@@ -37,6 +38,8 @@ export default function KanbanTarefas({ D, T, papelDe, acoes, abrir, adicionar, 
   const emCurso = useRef(new Set())
   const [ativo, setAtivo] = useState(null),
     [sobre, setSobre] = useState(null)
+  // "Ver mais" (sessão 32b): quantos cartões cada coluna mostra (padrão 20).
+  const [mostrados, setMostrados] = useState({})
   const colDe = t => pendentes[t.id] ?? sem.col(t)
   const tarefa = id => T.find(t => t.id === id)
   const alvoDe = over => (!over ? null : ehColuna(over.id) ? Number(daColuna(over.id)) : (o => (o ? colDe(o) : null))(tarefa(over.id)))
@@ -80,12 +83,13 @@ export default function KanbanTarefas({ D, T, papelDe, acoes, abrir, adicionar, 
     >
       <div className="kb kb-sem">
         {COLUNAS.map((c, i) => {
-          const l = T.filter(t => colDe(t) == i).sort(ordem)
+          const todas = T.filter(t => colDe(t) == i).sort(ordem)
+          const { visiveis: l, restantes } = cartoesVisiveis(todas, mostrados[i])
           return (
             <ColunaSoltavel id={i} key={c} className="col-k" destacada={ativo && sobre === i}>
               <h3>
                 {c}
-                <span className={chip()}>{l.length}</span>
+                <span className={chip()}>{todas.length}</span>
               </h3>
               <div className="col-k-lista">
                 {l.map(t => {
@@ -106,6 +110,15 @@ export default function KanbanTarefas({ D, T, papelDe, acoes, abrir, adicionar, 
                   )
                 })}
               </div>
+              {restantes > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-g btn-sm w-100 mt-2 ver-mais"
+                  onClick={() => setMostrados(m => ({ ...m, [i]: (m[i] ?? CARTOES_POR_VEZ) + CARTOES_POR_VEZ }))}
+                >
+                  Ver mais ({restantes})
+                </button>
+              )}
               {i < 3 && adicionar && (
                 <button className="btn btn-ghost addc" onClick={() => adicionar(i)}>
                   <Ic k="plus" />

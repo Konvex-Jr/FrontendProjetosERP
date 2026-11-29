@@ -28,8 +28,10 @@ const VISOES = [
 const equipeAtual = projeto => (projeto?.participacoes || []).filter(x => !x.dataSaida).map(x => x.usuario.codigo)
 
 /** Filtro de "origem" do painel → parâmetros do GET /tarefas. */
-export function filtroApi({ pessoa, origem, status }) {
+export function filtroApi({ pessoa, origem, status, arquivadas }) {
   const f = { status }
+  // Sessão 32b: concluídas há mais de 14 dias só com "Mostrar arquivadas" (e no link de fora, `?tarefa=`).
+  if (arquivadas) f.arquivadas = 'incluir'
   if (pessoa) f.codigoResponsavel = pessoa
   if (origem?.startsWith('proj:')) f.codigoProjeto = origem.slice(5)
   return f
@@ -40,9 +42,9 @@ export function filtroApi({ pessoa, origem, status }) {
  * buscado antes do clique ser o que a tela mostra. Sem `filtro`, vale o padrão com que a tela
  * abre ("Minhas tarefas", sem origem nem situação). `contexto` = { me } do useApp().
  */
-export function dadosDaTela({ me }, filtro = { pessoa: me, origem: '', status: '' }) {
+export function dadosDaTela({ me }, filtro = { pessoa: me, origem: '', status: '', arquivadas: false }) {
   return {
-    chave: `tarefas:${filtro.pessoa}:${filtro.origem}:${filtro.status}:${me}`,
+    chave: `tarefas:${filtro.pessoa}:${filtro.origem}:${filtro.status}:${filtro.arquivadas ? 'arq' : ''}:${me}`,
     carregar: async () => {
       const [lista, todos] = await Promise.all([tarefas.listar(filtroApi(filtro)), projetos.listar()])
       // Cartão (projeto de que a pessoa não vê os detalhes) não tem tarefas: fica fora das opções e dos filtros.
@@ -64,6 +66,7 @@ export default function Tarefas() {
     origem: '',
     status: '',
     prazo: '',
+    arquivadas: false,
     ...lerFiltros(me)?.filtro,
     ...consumir('tarefas'),
   }))
@@ -74,9 +77,13 @@ export default function Tarefas() {
   useEffect(() => guardarFiltros(me, { filtro, visao }), [me, filtro, visao])
 
   const tela = dadosDaTela({ me }, filtro)
-  const { dados, carregando, recarregar } = useCarregar(tela.carregar, [filtro.pessoa, filtro.origem, filtro.status, me], {
-    chave: tela.chave,
-  })
+  const { dados, carregando, recarregar } = useCarregar(
+    tela.carregar,
+    [filtro.pessoa, filtro.origem, filtro.status, filtro.arquivadas, me],
+    {
+      chave: tela.chave,
+    },
+  )
 
   // Endereço `?tarefa=<código>` (vem dos avisos): abre a tarefa e limpa o parâmetro.
   // Achada na lista (mesmo da memória), abre na hora; "não encontrada" só sai depois de uma lista buscada
@@ -87,7 +94,10 @@ export default function Tarefas() {
   const [conferido, setConferido] = useState(null)
   // A busca usa o filtro do aviso, não o que ficou salvo na aba: "Minhas tarefas" ou, com `&projeto=`
   // ("Tarefa para aprovar", 32a: tarefa de outra pessoa), tudo o que a pessoa vê daquele projeto.
-  const filtroDoAviso = projetoAlvo ? { pessoa: '', origem: 'proj:' + projetoAlvo, status: '' } : { pessoa: me, origem: '', status: '' }
+  // Com as arquivadas (32b): o link de uma tarefa concluída há mais de 14 dias também abre.
+  const filtroDoAviso = projetoAlvo
+    ? { pessoa: '', origem: 'proj:' + projetoAlvo, status: '', arquivadas: true }
+    : { pessoa: me, origem: '', status: '', arquivadas: true }
   const chavePadrao = dadosDaTela({ me }, filtroDoAviso).chave
   useEffect(() => {
     if (!alvo) return
@@ -264,6 +274,15 @@ export default function Tarefas() {
         {sel('Projeto', 'origem', [['', 'Projeto: todos']], gruposOrigem)}
         {sel('Situação', 'status', [['', 'Situação: todas'], ...Object.entries(ST)])}
         {sel('Prazo', 'prazo', PRAZOS)}
+        <label className="form-check m-0 align-self-center">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            checked={Boolean(filtro.arquivadas)}
+            onChange={e => set('arquivadas', e.target.checked)}
+          />
+          <span className="form-check-label">Mostrar arquivadas</span>
+        </label>
       </div>
       {!carregando && !T.length && (
         <div className="card card-body mb-3">

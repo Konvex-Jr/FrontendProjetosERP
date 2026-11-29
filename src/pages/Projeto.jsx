@@ -19,6 +19,7 @@ import { rascunhoNovo } from '../lib/rascunhoTarefa'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import { gravarProjeto } from '../lib/gravarProjeto'
 import { carregarProjeto } from '../lib/carregarProjeto'
+import { guardarPreferencia, lerPreferencia } from '../lib/preferenciasTela'
 import Table from '../components/Table'
 import { EquipeDoCartao, camposProjeto, valoresProjeto } from './Projetos'
 import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
@@ -136,10 +137,20 @@ export default function Projeto() {
   const abas = temBiblioteca ? ABAS : ABAS.filter(([k]) => k !== 'biblioteca')
   const gestor = pode('projetos.editar')
   const veClientes = pode('clientes.ver')
-  const { dados, carregando, recarregar } = useCarregar(() => carregarProjeto(pid, gestor), [pid, gestor, veClientes], {
-    // `clientes.ver` na chave (31b): ganhar a permissão não pode reaproveitar o projeto sem os contatos (salvar os apagaria).
-    chave: `projeto:${pid}:${gestor}:${veClientes}`,
-  })
+  // "Mostrar arquivadas" (32b): guardado na aba só para a pessoa logada.
+  const [arquivadas, setArquivadasEstado] = useState(() => lerPreferencia(me, 'arquivadas:projeto', false))
+  const setArquivadas = v => {
+    setArquivadasEstado(v)
+    guardarPreferencia(me, 'arquivadas:projeto', v)
+  }
+  const { dados, carregando, recarregar } = useCarregar(
+    () => carregarProjeto(pid, gestor, { arquivadas }),
+    [pid, gestor, veClientes, arquivadas],
+    {
+      // `clientes.ver` na chave (31b): ganhar a permissão não pode reaproveitar o projeto sem os contatos (salvar os apagaria).
+      chave: `projeto:${pid}:${gestor}:${veClientes}:${arquivadas ? 'arq' : ''}`,
+    },
+  )
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -224,6 +235,10 @@ export default function Projeto() {
           Editar colunas
         </button>
       )}
+      <label className="form-check m-0 align-self-center">
+        <input type="checkbox" className="form-check-input" checked={arquivadas} onChange={e => setArquivadas(e.target.checked)} />
+        <span className="form-check-label">Mostrar arquivadas</span>
+      </label>
       <LixeiraProjeto codigoProjeto={pid} versao={todas.map(t => t.id).join(',')} aoRestaurar={aoSalvar} />
     </div>
   )
