@@ -6,6 +6,7 @@ import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
 import KanbanEtapas from '../components/KanbanEtapas'
 import ColunasModal from '../components/ColunasModal'
+import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
 import EquipeProjeto from '../components/EquipeProjeto'
 import { Av, PageBar, Prog, Seg } from '../components/Ui'
@@ -13,11 +14,12 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
 import { projetos, rotuloPrioridade } from '../services/projetos'
-import { acoesTarefa, avisarOcupacao, criarDaJanela, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
+import { acoesTarefa, criarDaJanela, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
 import { rascunhoNovo } from '../lib/rascunhoTarefa'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import { gravarProjeto } from '../lib/gravarProjeto'
 import { carregarProjeto } from '../lib/carregarProjeto'
+import { guardarPreferencia, lerPreferencia } from '../lib/preferenciasTela'
 import Table from '../components/Table'
 import { EquipeDoCartao, camposProjeto, valoresProjeto } from './Projetos'
 import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
@@ -27,6 +29,7 @@ import { ListaClientes } from '../components/ClientesProjeto'
 import { erroDosClientes } from '../lib/clientesProjeto'
 import { ocupacao } from '../services/ocupacao'
 import ChipOcupacao from '../components/ChipOcupacao'
+import { contagemPorPessoa } from '../lib/ocupacao'
 
 const ABAS = [
   ['tarefas', 'Tarefas'],
@@ -92,7 +95,7 @@ function CartaoProjeto({ projeto, voltar }) {
  */
 function EquipeCalculada({ projeto }) {
   const { dados: ocupacoes } = useCarregar(() => ocupacao.todas().catch(() => null), [], { chave: 'ocupacao:todas' })
-  const percentuais = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const contagens = contagemPorPessoa(ocupacoes)
   const pessoas = projeto.participacoes.filter(x => !x.dataSaida).map(x => ({ ...x, id: x.codigo ?? x.usuario.codigo }))
   return (
     <>
@@ -105,9 +108,9 @@ function EquipeCalculada({ projeto }) {
           { k: 'p', l: 'Pessoa', get: x => x.usuario.nome },
           {
             k: 'ocupacao',
-            l: 'Ocupação na semana',
-            get: x => percentuais[x.usuario.codigo] ?? -1,
-            render: x => <ChipOcupacao percentual={percentuais[x.usuario.codigo]} />,
+            l: 'Abertas (semana)',
+            get: x => contagens[x.usuario.codigo]?.abertas ?? -1,
+            render: x => <ChipOcupacao contagem={contagens[x.usuario.codigo]} />,
           },
         ]}
       />
@@ -134,10 +137,20 @@ export default function Projeto() {
   const abas = temBiblioteca ? ABAS : ABAS.filter(([k]) => k !== 'biblioteca')
   const gestor = pode('projetos.editar')
   const veClientes = pode('clientes.ver')
-  const { dados, carregando, recarregar } = useCarregar(() => carregarProjeto(pid, gestor), [pid, gestor, veClientes], {
-    // `clientes.ver` na chave (31b): ganhar a permissão não pode reaproveitar o projeto sem os contatos (salvar os apagaria).
-    chave: `projeto:${pid}:${gestor}:${veClientes}`,
-  })
+  // "Mostrar arquivadas" (32b): guardado na aba só para a pessoa logada.
+  const [arquivadas, setArquivadasEstado] = useState(() => lerPreferencia(me, 'arquivadas:projeto', false))
+  const setArquivadas = v => {
+    setArquivadasEstado(v)
+    guardarPreferencia(me, 'arquivadas:projeto', v)
+  }
+  const { dados, carregando, recarregar } = useCarregar(
+    () => carregarProjeto(pid, gestor, { arquivadas }),
+    [pid, gestor, veClientes, arquivadas],
+    {
+      // `clientes.ver` na chave (31b): ganhar a permissão não pode reaproveitar o projeto sem os contatos (salvar os apagaria).
+      chave: `projeto:${pid}:${gestor}:${veClientes}:${arquivadas ? 'arq' : ''}`,
+    },
+  )
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -175,9 +188,8 @@ export default function Projeto() {
   // Toda alteração de tarefa vai direto para a API; depois recarrega a tela e o painel.
   const salvarTarefa = async (chamada, ok) => {
     try {
-      const resposta = await chamada()
+      await chamada()
       if (ok) alerts.toastSuccess(ok)
-      avisarOcupacao(resposta)
       await aoSalvar()
     } catch (error) {
       // Coluna apagada ou quadro mudado por outra pessoa: mostra o aviso da API e recarrega o quadro.
@@ -223,6 +235,11 @@ export default function Projeto() {
           Editar colunas
         </button>
       )}
+      <label className="form-check m-0 align-self-center">
+        <input type="checkbox" className="form-check-input" checked={arquivadas} onChange={e => setArquivadas(e.target.checked)} />
+        <span className="form-check-label">Mostrar arquivadas</span>
+      </label>
+      <LixeiraProjeto codigoProjeto={pid} versao={todas.map(t => t.id).join(',')} aoRestaurar={aoSalvar} />
     </div>
   )
 

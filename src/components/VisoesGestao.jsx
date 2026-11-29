@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Avatar from './Avatar'
 import ChipOcupacao from './ChipOcupacao'
+import SeletorPeriodo, { usePeriodo } from './SeletorPeriodo'
+import { contagemPorPessoa, textoContagem } from '../lib/ocupacao'
 import Table from './Table'
 import { StatusProjeto } from './SeloProjeto'
 import useCarregar from '../lib/useCarregar'
@@ -9,21 +11,25 @@ import { colunasDoCampinho, contaNaAlocacao, linhasAlocacao, projetosPorPessoa }
 import { ocupacao } from '../services/ocupacao'
 
 /**
- * Visões só da gestão em Projetos (sessão 28a). A ocupação usa a mesma chave da aba Equipe;
- * se ela falhar, o percentual aparece como "—" e o resto da visão segue.
+ * Visões só da gestão em Projetos (sessão 28a). Desde a 32b a ocupação é contagem: o Campinho usa a semana atual
+ * (mesma chave da aba Equipe) e a Alocação, o período escolhido. Se a chamada falhar, aparece "—" e o resto segue.
  */
 function useOcupacoes() {
   const { dados } = useCarregar(() => ocupacao.todas().catch(() => null), [], { chave: 'ocupacao:todas' })
   return dados
 }
 
-/** Visão "Alocação": cada pessoa na EJ com a ocupação da semana e os projetos ativos. */
+/** Visão "Alocação": cada pessoa na EJ com as contagens do período, da mais livre para a mais cheia, e os projetos ativos. */
 export function Alocacao({ lista, gente }) {
-  const ocupacoes = useOcupacoes()
-  const [soAcima, setSoAcima] = useState(false)
+  const [periodo, setPeriodo, intervalo] = usePeriodo('alocacao')
+  const { dados: ocupacoes } = useCarregar(() => ocupacao.todas(intervalo).catch(() => null), [intervalo.de, intervalo.ate], {
+    chave: `ocupacao:todas:${intervalo.de}:${intervalo.ate}`,
+  })
+  const [soAtrasadas, setSoAtrasadas] = useState(false)
   const todas = linhasAlocacao(gente, ocupacoes, lista)
-  const linhas = soAcima ? todas.filter(l => l.percentual > 100) : todas
-  const acima = todas.filter(l => l.percentual > 100).length
+  const linhas = soAtrasadas ? todas.filter(l => l.contagem?.atrasadas > 0) : todas
+  const comAtrasadas = todas.filter(l => l.contagem?.atrasadas > 0).length
+  const numero = (k, rotulo) => ({ k, l: rotulo, get: l => l.contagem?.[k] ?? -1, render: l => (l.contagem ? l.contagem[k] : '—') })
   const cols = [
     {
       k: 'nome',
@@ -36,7 +42,11 @@ export function Alocacao({ lista, gente }) {
         </span>
       ),
     },
-    { k: 'pct', l: 'Ocupação na semana', get: l => l.percentual ?? -1, render: l => <ChipOcupacao percentual={l.percentual} /> },
+    { k: 'situacao', l: 'Situação', get: l => l.contagem?.abertas ?? -1, render: l => <ChipOcupacao contagem={l.contagem} /> },
+    numero('abertas', 'Abertas'),
+    numero('vencem', 'Vencem'),
+    numero('atrasadas', 'Atrasadas'),
+    numero('emAnalise', 'Em análise'),
     {
       k: 'projetos',
       l: 'Projetos ativos',
@@ -59,26 +69,27 @@ export function Alocacao({ lista, gente }) {
   return (
     <>
       <div className="fl d-flex flex-wrap align-items-center gap-3 mb-3">
+        <SeletorPeriodo id="periodo-alocacao" valor={periodo} onChange={setPeriodo} />
         <label className="form-check m-0">
-          <input type="checkbox" className="form-check-input" checked={soAcima} onChange={e => setSoAcima(e.target.checked)} />
-          <span className="form-check-label">Só quem passa de 100% ({acima})</span>
+          <input type="checkbox" className="form-check-input" checked={soAtrasadas} onChange={e => setSoAtrasadas(e.target.checked)} />
+          <span className="form-check-label">Só quem tem atrasadas ({comAtrasadas})</span>
         </label>
       </div>
       <Table
         cols={cols}
         rows={linhas}
-        linhaCls={l => (l.percentual > 100 ? 'linha-acima' : undefined)}
-        vazio={soAcima ? 'Ninguém passa de 100% nesta semana.' : 'Ninguém na EJ.'}
+        linhaCls={l => (l.contagem?.atrasadas > 0 ? 'linha-acima' : undefined)}
+        vazio={soAtrasadas ? 'Ninguém com tarefa atrasada.' : 'Ninguém na EJ.'}
       />
     </>
   )
 }
 
-/** Uma peça de futebol de botão: foto ou iniciais, braçadeira do líder, nº de projetos e borda vermelha acima de 100%. */
-function Botao({ peca, qtd, percentual }) {
-  const acima = percentual > 100
+/** Uma peça de futebol de botão: foto ou iniciais, braçadeira do líder, nº de projetos e borda vermelha com tarefa atrasada. */
+function Botao({ peca, qtd, contagem }) {
+  const acima = contagem?.atrasadas > 0
   const partes = [peca.nome, peca.capitao ? 'líder' : peca.funcao, `${qtd} ${qtd === 1 ? 'projeto' : 'projetos'}`]
-  if (percentual != null) partes.push(`${Math.round(percentual)}% da semana`)
+  if (contagem) partes.push(`${textoContagem(contagem)} na semana`)
   const texto = partes.filter(Boolean).join(' · ')
   return (
     <li className={'botao' + (acima ? ' acima' : '')} title={texto} aria-label={texto}>
@@ -103,14 +114,14 @@ function Botao({ peca, qtd, percentual }) {
 /** Visão "Campinho": cada projeto ativo é um campo, com a equipe atual em colunas pela função. */
 export function Campinho({ projetos, lista }) {
   const ocupacoes = useOcupacoes()
-  const pct = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const contagens = contagemPorPessoa(ocupacoes)
   const contagem = projetosPorPessoa(lista)
   const campos = projetos.filter(contaNaAlocacao)
   return (
     <>
       <p className="text-mu small mb-3">
         Projetos ativos, sem os gerais das áreas. C = líder; o número no botão = em quantos projetos ativos a pessoa está; borda vermelha =
-        acima de 100% na semana.
+        tem tarefa atrasada.
       </p>
       <div className="row g-3">
         {!campos.length && (
@@ -133,7 +144,7 @@ export function Campinho({ projetos, lista }) {
                       <div className="campo-col" key={c.rotulo}>
                         <ul>
                           {c.pecas.map(m => (
-                            <Botao key={m.codigo} peca={m} qtd={contagem[m.codigo]?.length || 1} percentual={pct[m.codigo]} />
+                            <Botao key={m.codigo} peca={m} qtd={contagem[m.codigo]?.length || 1} contagem={contagens[m.codigo]} />
                           ))}
                         </ul>
                         <small className="campo-rot">{c.rotulo}</small>

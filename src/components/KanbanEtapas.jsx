@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
+import { CARTOES_POR_VEZ, cartoesVisiveis } from '../lib/quadroVisivel'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { agrupar } from '../lib/colunas'
 import { destinoReal, motivoProibido, moverNoQuadro, permitido } from '../lib/quadro'
@@ -30,6 +31,8 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
   const emCurso = useRef(new Set())
   const [ativo, setAtivo] = useState(null),
     [sobre, setSobre] = useState(null)
+  // "Ver mais" (sessão 32b): quantos cartões cada coluna mostra (padrão 20).
+  const [mostrados, setMostrados] = useState({})
 
   const grupos = agrupar(colunas, T)
   const base = Object.fromEntries(grupos.map(g => [g.coluna.id, g.tarefas]))
@@ -105,6 +108,7 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
       <div className="kb kb-et">
         {colunas.map(coluna => {
           const tarefas = quadro[coluna.id] || []
+          const { visiveis, restantes } = cartoesVisiveis(tarefas, mostrados[coluna.id])
           return (
             <ColunaSoltavel id={coluna.id} key={coluna.id} className={'col-k kc-' + coluna.cor} destacada={ativo && sobre === coluna.id}>
               <h3>
@@ -140,9 +144,9 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
                   )}
                 </span>
               </h3>
-              <SortableContext items={tarefas.map(t => t.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext items={visiveis.map(t => t.id)} strategy={verticalListSortingStrategy}>
                 <div className="col-k-lista">
-                  {tarefas.map(t => (
+                  {visiveis.map(t => (
                     <CartaoOrdenavel
                       key={t.id}
                       D={D}
@@ -157,6 +161,15 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
                   ))}
                 </div>
               </SortableContext>
+              {restantes > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-g btn-sm w-100 mt-2 ver-mais"
+                  onClick={() => setMostrados(m => ({ ...m, [coluna.id]: (m[coluna.id] ?? CARTOES_POR_VEZ) + CARTOES_POR_VEZ }))}
+                >
+                  Ver mais ({restantes})
+                </button>
+              )}
             </ColunaSoltavel>
           )
         })}

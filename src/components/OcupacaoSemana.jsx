@@ -1,65 +1,60 @@
 import { useApp } from '../context/AppContext'
 import useCarregar from '../lib/useCarregar'
-import { faixaOcupacao, resumoOcupacao } from '../lib/ocupacao'
+import { resumoOcupacao, textoContagem } from '../lib/ocupacao'
 import { ocupacao } from '../services/ocupacao'
+import ChipOcupacao from './ChipOcupacao'
 import Esqueleto from './Esqueleto'
 
-const COR = { ok: 'bg-success', atencao: 'bg-warning', perigo: 'bg-danger' }
-
 function Linha({ p }) {
-  const v = Math.round(p.percentual)
   return (
     <li className="ocup-linha">
-      <a className="btn-nome" href={`#/perfil/${p.codigoUsuario}`} title={p.nome}>
+      <a className="btn-nome" href={`#/perfil/${p.codigoUsuario}`} title={`${p.nome}: ${textoContagem(p)}`}>
         {p.nome}
       </a>
-      <div className="progress" role="img" aria-label={`${p.nome}: ${v}%`}>
-        <div className={`progress-bar ${COR[faixaOcupacao(p.percentual)]}`} style={{ width: `${Math.min(v, 100)}%` }} />
-      </div>
-      <b>{v}%</b>
+      <ChipOcupacao contagem={p} />
     </li>
   )
 }
 
-/** Cartão da gestão: quem está mais carregado e quem está livre na semana atual. */
+/** Cartão da gestão (sessão 32b: contagem no lugar da %): quem está livre e quem tem atrasadas na semana atual. */
 export default function OcupacaoSemana() {
   const { me } = useApp()
   const { dados } = useCarregar(() => ocupacao.todas(), [me], { chave: `ocupacao-semana:${me}` })
   if (!dados) {
     return (
-      <section className="card card-body mb-3" aria-label="Ocupação da semana">
-        <h2>Ocupação da semana</h2>
+      <section className="card card-body mb-3" aria-label="Quem está livre">
+        <h2>Quem está livre</h2>
         <Esqueleto linhas={3} />
       </section>
     )
   }
-  const { acima, mais, livres } = resumoOcupacao(dados)
+  const { livres, comAtrasadas } = resumoOcupacao(dados)
   return (
-    <section className="card card-body mb-3" aria-label="Ocupação da semana">
-      <h2>Ocupação da semana</h2>
-      {acima > 0 && <p className="text-danger mb-2">{acima === 1 ? '1 pessoa acima de 100%' : `${acima} pessoas acima de 100%`}</p>}
+    <section className="card card-body mb-3" aria-label="Quem está livre">
+      <h2>Quem está livre</h2>
+      <p className="text-mu small mb-2">Tarefas abertas nesta semana, da pessoa mais livre para a mais cheia.</p>
       {!dados.length ? (
-        <small>Nenhuma pessoa com horas previstas na semana.</small>
+        <small>Ninguém na EJ.</small>
       ) : (
         <div className="row g-3">
           <div className="col-md-6">
-            <h3 className="h6">Mais ocupados</h3>
+            <h3 className="h6">Mais livres</h3>
             <ul className="ocup-lista">
-              {mais.map(p => (
+              {livres.map(p => (
                 <Linha key={p.codigoUsuario} p={p} />
               ))}
             </ul>
           </div>
           <div className="col-md-6">
-            <h3 className="h6">Livres</h3>
-            {livres.length ? (
+            <h3 className="h6">Com tarefas atrasadas</h3>
+            {comAtrasadas.length ? (
               <ul className="ocup-lista">
-                {livres.map(p => (
+                {comAtrasadas.map(p => (
                   <Linha key={p.codigoUsuario} p={p} />
                 ))}
               </ul>
             ) : (
-              <small>Ninguém abaixo de 50%.</small>
+              <small>Ninguém com tarefa atrasada.</small>
             )}
           </div>
         </div>

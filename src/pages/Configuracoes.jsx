@@ -8,7 +8,6 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
 import { configuracoes } from '../services/pessoas'
-import { DIFICULDADES, formatarHoras, horasPorDia } from '../lib/ocupacao'
 import { abasConfiguracoes } from '../lib/permissoes'
 import GradePermissoes from '../components/GradePermissoes'
 
@@ -30,15 +29,14 @@ export function dadosDaTela(contexto) {
   return {
     chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}`,
     carregar: async () => {
-      const [areas, cargos, senioridades, horas, grade, classes] = await Promise.all([
+      const [areas, cargos, senioridades, grade, classes] = await Promise.all([
         configuracoes.areas(),
         configuracoes.cargos(),
         configuracoes.senioridades(),
-        configuracoes.horasDificuldade(),
         veGrade ? configuracoes.permissoes() : null,
         configuracoes.classes(),
       ])
-      return { areas, cargos, senioridades, horas, grade, classes }
+      return { areas, cargos, senioridades, grade, classes }
     },
   }
 }
@@ -60,7 +58,7 @@ export default function Configuracoes() {
       </>
     )
 
-  const { areas, cargos, senioridades, horas, grade, classes = [] } = dados
+  const { areas, cargos, senioridades, grade, classes = [] } = dados
   const nomeArea = codigo => areas.find(a => a.codigo === codigo)?.nome || '—'
 
   const salvar = async (acao, sucesso) => {
@@ -128,22 +126,12 @@ export default function Configuracoes() {
           o: LIDERA,
           h: 'Para gerentes e diretores de área: quem tem este cargo numa área lidera a área e as que estão abaixo dela.',
         },
-        {
-          k: 'tetoSemanalHoras',
-          l: 'Teto semanal (h)',
-          t: 'number',
-          min: 1,
-          max: 40,
-          step: 1,
-          h: 'Horas por semana que o cargo comporta, de 1 a 40. Base da ocupação das pessoas.',
-        },
       ],
       {
         nome: c?.nome || '',
         posicao: c?.posicao ?? 4,
         ativo: String(c?.ativo ?? true),
         lideraArea: String(c?.lideraArea ?? false),
-        tetoSemanalHoras: c?.tetoSemanalHoras ?? 10,
       },
       v =>
         salvar(
@@ -153,21 +141,9 @@ export default function Configuracoes() {
               posicao: Number(v.posicao),
               ativo: v.ativo === 'true',
               lideraArea: v.lideraArea === 'true',
-              tetoSemanalHoras: Number(v.tetoSemanalHoras),
             }),
           'Cargo salvo',
         ),
-    )
-
-  const editarHoras = () =>
-    form(
-      'Dificuldade (% do dia)',
-      DIFICULDADES.map(([k, l]) => ({ k, l: `${l} (% do dia)`, t: 'number', min: 5, max: 100, step: 5 })),
-      Object.fromEntries(DIFICULDADES.map(([k]) => [k, horas[k]])),
-      v => {
-        const novas = Object.fromEntries(DIFICULDADES.map(([k]) => [k, Number(v[k])]))
-        return salvar(() => configuracoes.salvarHorasDificuldade(novas), 'Dificuldade salva')
-      },
     )
 
   const editarSenioridade = s =>
@@ -219,7 +195,6 @@ export default function Configuracoes() {
         { k: 'posicao', l: 'Posição' },
         { k: 'nome', l: 'Nome' },
         { k: 'li', l: 'Lidera a área', filter: 1, get: c => (c.lideraArea ? 'Sim' : 'Não') },
-        { k: 'teto', l: 'Teto semanal', get: c => (c.tetoSemanalHoras == null ? '—' : formatarHoras(c.tetoSemanalHoras)) },
         { k: 'st', l: 'Situação', filter: 1, get: c => (c.ativo ? 'Ativo' : 'Inativo'), render: c => situacao(c.ativo) },
         { l: 'Ações', render: c => editarBotao(() => editarCargo(c)) },
       ],
@@ -243,17 +218,6 @@ export default function Configuracoes() {
       { l: 'Ações', render: c => editarBotao(() => editarClasse(c)) },
     ],
   }
-  telas.dificuldade = {
-    novo: editarHoras,
-    rotulo: 'Editar dificuldade',
-    linhas: DIFICULDADES.map(([k, l]) => ({ codigo: k, nome: l, percentual: horas[k] })),
-    colunas: [
-      { k: 'nome', l: 'Dificuldade' },
-      { k: 'percentual', l: 'Parte do dia', get: r => `${r.percentual}%` },
-      { k: 'dia10', l: 'Por dia (teto 10 h)', get: r => formatarHoras(horasPorDia(r.percentual, 10)) },
-      { k: 'dia20', l: 'Por dia (teto 20 h)', get: r => formatarHoras(horasPorDia(r.percentual, 20)) },
-    ],
-  }
   const salvarGrade = async (chave, permissoes) => {
     try {
       await configuracoes.salvarPermissoes(chave, permissoes)
@@ -274,7 +238,7 @@ export default function Configuracoes() {
       <PageBar title="Configurações">
         {atual && (
           <button className="btn btn-primary" onClick={atual.novo}>
-            <Ic k={aba === 'dificuldade' ? 'edit' : 'plus'} />
+            <Ic k="plus" />
             {atual.rotulo || 'Novo item'}
           </button>
         )}

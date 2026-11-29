@@ -8,19 +8,20 @@ import { equipe, projetos } from '../services/projetos'
 import { ocupacao } from '../services/ocupacao'
 import useCarregar from '../lib/useCarregar'
 import ChipOcupacao from './ChipOcupacao'
+import { contagemPorPessoa } from '../lib/ocupacao'
 import { rotuloStatus } from '../services/pessoas'
-import { rotuloComCarga } from '../lib/alocacao'
+import { rotuloComContagem } from '../lib/alocacao'
 
 /**
  * Aba Equipe (RF-022, PR-06): função, responsabilidades, ocupação da semana e histórico.
  */
 export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
   const { form, go } = useApp()
-  // Ocupação da semana atual; se a chamada falhar, a coluna mostra "—" e o resto da aba segue.
+  // Contagem da semana atual (32b); se a chamada falhar, a coluna mostra "—" e o resto da aba segue.
   const { dados: ocupacoes } = useCarregar(() => ocupacao.todas().catch(() => null), [], {
     chave: 'ocupacao:todas',
   })
-  const percentuais = Object.fromEntries((ocupacoes || []).map(o => [o.codigoUsuario, o.percentual]))
+  const contagens = contagemPorPessoa(ocupacoes)
   const ativas = projeto.participacoes.filter(p => !p.dataSaida).map(p => ({ ...p, id: p.codigo }))
   const encerradas = projeto.participacoes.filter(p => p.dataSaida).map(p => ({ ...p, id: p.codigo }))
 
@@ -45,12 +46,12 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
     const opcoes = gente
       .filter(u => u.naEj && !dentro.has(u.codigo))
       .sort((a, b) => a.nome.localeCompare(b.nome))
-      .map(u => [u.codigo, rotuloComCarga(`${u.nome}${u.status === 'trainee' ? ' · Trainee' : ''}`, percentuais[u.codigo])])
+      .map(u => [u.codigo, rotuloComContagem(`${u.nome}${u.status === 'trainee' ? ' · Trainee' : ''}`, contagens[u.codigo])])
     if (!opcoes.length) return alerts.info('Ninguém disponível', 'Todas as pessoas Ativas e Trainees já estão na equipe.')
     form(
       'Adicionar à equipe',
       [
-        { k: 'codigoUsuario', l: 'Pessoa', o: opcoes, h: 'Ao lado do nome, a ocupação da semana atual.' },
+        { k: 'codigoUsuario', l: 'Pessoa', o: opcoes, h: 'Ao lado do nome, as tarefas abertas na semana atual.' },
         ...camposComuns,
         { k: 'dataEntrada', l: 'Entrada no projeto', t: 'date', opt: true, h: 'Vazio = hoje.' },
       ],
@@ -110,9 +111,9 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
     { k: 'resp', l: 'Responsabilidades', get: p => p.responsabilidades || '—', render: p => <small>{p.responsabilidades || '—'}</small> },
     {
       k: 'ocupacao',
-      l: 'Ocupação na semana',
-      get: p => percentuais[p.usuario.codigo] ?? -1,
-      render: p => <ChipOcupacao percentual={percentuais[p.usuario.codigo]} />,
+      l: 'Abertas (semana)',
+      get: p => contagens[p.usuario.codigo]?.abertas ?? -1,
+      render: p => <ChipOcupacao contagem={contagens[p.usuario.codigo]} />,
     },
     { k: 'entrada', l: 'Entrada', get: p => String(p.dataEntrada), render: p => fd(p.dataEntrada) },
     ...(gestor

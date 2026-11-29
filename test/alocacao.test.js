@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { colunasDoCampinho, contaNaAlocacao, equipeAtual, linhasAlocacao, projetosPorPessoa, rotuloComCarga } from '../src/lib/alocacao.js'
+import {
+  colunasDoCampinho,
+  contaNaAlocacao,
+  equipeAtual,
+  linhasAlocacao,
+  projetosPorPessoa,
+  rotuloComContagem,
+} from '../src/lib/alocacao.js'
 
 const part = (codigo, nome, funcao, dataSaida = null) => ({ usuario: { codigo, nome, foto: null }, funcao, dataSaida })
 
@@ -64,7 +71,7 @@ test('projetosPorPessoa: ativos, sem geral, com líder marcado e ordem de nome',
   assert.equal(m.e, undefined)
 })
 
-test('linhasAlocacao: só na EJ, maior % primeiro, sem % no fim', () => {
+test('linhasAlocacao: só na EJ, da mais livre para a mais cheia, sem contagem no fim', () => {
   const pessoas = [
     { codigo: 'a', nome: 'Ana', naEj: true },
     { codigo: 'b', nome: 'Bia', naEj: true, status: 'trainee' },
@@ -72,26 +79,25 @@ test('linhasAlocacao: só na EJ, maior % primeiro, sem % no fim', () => {
     { codigo: 'z', nome: 'Zé', naEj: false },
   ]
   const ocup = [
-    { codigoUsuario: 'a', percentual: 40 },
-    { codigoUsuario: 'b', percentual: 120 },
+    { codigoUsuario: 'a', abertas: 4, vencem: 1, atrasadas: 0, emAnalise: 0, projetos: 1 },
+    { codigoUsuario: 'b', abertas: 1, vencem: 0, atrasadas: 1, emAnalise: 0, projetos: 2 },
   ]
   const linhas = linhasAlocacao(pessoas, ocup, [completo, cartao])
   assert.deepEqual(
-    linhas.map(l => [l.codigo, l.percentual, l.projetos.length, l.trainee]),
+    linhas.map(l => [l.codigo, l.contagem?.abertas ?? null, l.projetos.length, l.trainee]),
     [
-      ['b', 120, 2, true],
-      ['a', 40, 1, false],
+      ['b', 1, 2, true],
+      ['a', 4, 1, false],
       ['c', null, 1, false],
     ],
   )
-  assert.equal(linhasAlocacao(pessoas, null, [])[0].percentual, null)
+  assert.equal(linhasAlocacao(pessoas, null, [])[0].contagem, null)
 })
 
-test('rotuloComCarga', () => {
-  assert.equal(rotuloComCarga('Ana', 79.6), 'Ana · 80%')
-  assert.equal(rotuloComCarga('Ana', 100.4), 'Ana · 100%')
-  assert.equal(rotuloComCarga('Ana', 120), 'Ana · 120% (acima do teto)')
-  assert.equal(rotuloComCarga('Ana', null), 'Ana')
+test('rotuloComContagem', () => {
+  assert.equal(rotuloComContagem('Ana', { abertas: 3, atrasadas: 1 }), 'Ana · 3 abertas · 1 atrasada')
+  assert.equal(rotuloComContagem('Ana', { abertas: 0, atrasadas: 0, vencem: 0, emAnalise: 0 }), 'Ana · Livre')
+  assert.equal(rotuloComContagem('Ana', null), 'Ana')
 })
 
 test('colunasDoCampinho: líder, funções sem caixa, sem função por último', () => {

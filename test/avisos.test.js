@@ -27,11 +27,6 @@ describe('textoAviso', () => {
     assert.equal(textoAviso({ tipo: 'tarefas_a_vencer', tarefas: [tarefa] }), '1 tarefa a vencer')
     assert.equal(textoAviso({ tipo: 'tarefas_a_vencer', tarefas: [tarefa, tarefa] }), '2 tarefas a vencer')
   })
-  it('sobrecarga, por pessoa e em grupo', () => {
-    assert.equal(textoAviso({ tipo: 'sobrecarga', nome: 'Ana Souza', percentual: 129.6 }), 'Ana Souza: 130%')
-    assert.equal(textoAviso({ tipo: 'sobrecarga', pessoas: [{ nome: 'A', percentual: 110 }] }), '1 pessoa acima do teto')
-    assert.equal(textoAviso({ tipo: 'sobrecarga', pessoas: [{}, {}] }), '2 pessoas acima do teto')
-  })
 })
 
 describe('destinoAviso', () => {
@@ -42,17 +37,15 @@ describe('destinoAviso', () => {
     assert.equal(destinoAviso({ tipo: 'tarefa_para_aprovar', tarefa }), '/tarefas?tarefa=t1&projeto=p1')
     assert.equal(destinoAviso({ tipo: 'capacitacao_nova', capacitacao }), '/capacitacoes/c1')
     assert.equal(destinoAviso({ tipo: 'capacitacao_proxima', capacitacao }), '/capacitacoes/c1')
-    assert.equal(destinoAviso({ tipo: 'sobrecarga', codigoUsuario: 'u9', nome: 'A', percentual: 1 }), '/perfil/u9')
     assert.equal(destinoAviso({ tipo: 'tarefas_atrasadas', tarefas: [tarefa] }), null)
-    assert.equal(destinoAviso({ tipo: 'sobrecarga', pessoas: [] }), null)
   })
 })
 
 describe('temAlerta', () => {
-  it('atrasadas ou sobrecarga', () => {
+  it('só atrasadas (a sobrecarga saiu na 32b)', () => {
     assert.equal(temAlerta([{ tipo: 'tarefas_a_vencer', tarefas: [tarefa] }]), false)
     assert.equal(temAlerta([{ tipo: 'tarefas_atrasadas', tarefas: [tarefa] }]), true)
-    assert.equal(temAlerta([{ tipo: 'sobrecarga', pessoas: [{}] }]), true)
+    assert.equal(temAlerta([{ tipo: 'sobrecarga', pessoas: [{}] }]), false)
     assert.equal(temAlerta(undefined), false)
   })
 })
