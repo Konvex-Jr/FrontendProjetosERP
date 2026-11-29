@@ -111,6 +111,7 @@ export const tarefas = {
   historico: codigo => get(`/tarefas/${codigo}/historico`),
   lixeira: codigoProjeto => get(`/projetos/${codigoProjeto}/lixeira`),
   restaurar: codigo => send('POST', `/tarefas/${codigo}/restaurar`),
+  esvaziarLixeira: codigoProjeto => send('DELETE', `/projetos/${codigoProjeto}/lixeira`),
   comentar: (codigo, texto) => send('POST', `/tarefas/${codigo}/comentarios`, { texto }),
   anexos: codigo => get(`/tarefas/${codigo}/anexos`),
   apagarComentario: (codigo, codigoComentario) => send('DELETE', `/tarefas/${codigo}/comentarios/${codigoComentario}`),

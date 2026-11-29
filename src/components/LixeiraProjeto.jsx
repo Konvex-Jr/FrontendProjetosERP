@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import alerts from '../lib/alerts'
-import { textoPrazoLixeira } from '../lib/lixeira'
+import { textoEsvaziada, textoPrazoLixeira } from '../lib/lixeira'
 import { fd } from '../lib/utils'
 import { tarefas } from '../services/tarefas'
 import Ic from './Icon'
@@ -43,6 +43,28 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
       await aoRestaurar?.()
     } catch (error) {
       alerts.error('Não foi possível restaurar', error.message)
+    } finally {
+      setRestaurando(null)
+    }
+  }
+
+  const esvaziar = async () => {
+    const confirmado = await alerts.confirm({
+      title: 'Esvaziar a lixeira?',
+      text: 'As tarefas que você pode restaurar são apagadas de vez agora, com anexos e comentários. Não dá para desfazer.',
+      confirmText: 'Esvaziar lixeira',
+      danger: true,
+    })
+    if (!confirmado) return
+    setRestaurando('todas')
+    try {
+      const r = await tarefas.esvaziarLixeira(codigoProjeto)
+      alerts.toastSuccess(textoEsvaziada(r))
+      const l = await tarefas.lixeira(codigoProjeto).catch(() => [])
+      setItens(Array.isArray(l) ? l : [])
+      if (!l?.length) setAberta(false)
+    } catch (error) {
+      alerts.error('Não foi possível esvaziar', error.message)
     } finally {
       setRestaurando(null)
     }
@@ -93,6 +115,12 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
                   </ul>
                 </div>
                 <div className="modal-footer">
+                  {itens.some(i => i.podeRestaurar) && (
+                    <button type="button" className="btn btn-danger me-auto" disabled={restaurando !== null} onClick={esvaziar}>
+                      <Ic k="trash" />
+                      {restaurando === 'todas' ? 'Esvaziando…' : 'Esvaziar lixeira'}
+                    </button>
+                  )}
                   <button type="button" className="btn btn-g" onClick={() => setAberta(false)}>
                     Fechar
                   </button>

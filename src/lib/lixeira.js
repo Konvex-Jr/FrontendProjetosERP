@@ -10,3 +10,12 @@ export function textoPrazoLixeira(ate, agora = new Date()) {
   if (n === 0) return 'Apagada de vez hoje'
   return `Apagada de vez em ${n} ${n === 1 ? 'dia' : 'dias'}`
 }
+
+const qtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+
+/** Resultado de "Esvaziar lixeira": as que saíram e as que ficaram (a pessoa não pode apagá-las). */
+export function textoEsvaziada({ apagadas, mantidas }) {
+  const saiu = apagadas ? `${qtd(apagadas, 'tarefa apagada', 'tarefas apagadas')} de vez.` : 'Nenhuma tarefa apagada.'
+  if (!mantidas) return saiu
+  return `${saiu} ${mantidas} ${mantidas === 1 ? 'ficou (você não pode apagá-la)' : 'ficaram (você não pode apagá-las)'}.`
+}

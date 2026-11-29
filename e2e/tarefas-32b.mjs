@@ -6,7 +6,7 @@
  *   1. Gabi (gerente) abre Projetos → Alocação, escolhe "Ano passado": a tabela mostra as contagens, sem %
  *   2. Caio arrasta uma tarefa para Concluído (vira Em análise); o Histórico da ficha mostra criou e enviou para análise
  *   3. troca de conta na mesma aba (Caio -> Bia): Bia aprova; a concluída não tem "Excluir tarefa"
- *   4. Bia exclui outra tarefa pela ficha; "Lixeira (1)" aparece; restaura e o cartão volta
+ *   4. Bia exclui outra tarefa pela ficha; "Lixeira (1)" aparece; restaura e o cartão volta; exclui de novo e esvazia
  *   5. troca de conta (Gabi -> Caio): período do perfil e "Mostrar arquivadas" da Gabi não aparecem para Caio
  *   6. 375 px, tema escuro: perfil do Caio com "Tarefas da semana" e os números
  *   7. link ?tarefa= de uma concluída há 30 dias (arquivada) abre a ficha
@@ -175,6 +175,7 @@ const criar = async (n, responsavel, inicio, fim, token = tokenDir) => {
 }
 
 let browser
+let tokenBia
 const errosConsole = []
 const nova = async opcoes => {
   const ctx = await browser.newContext(opcoes)
@@ -187,7 +188,7 @@ const nova = async opcoes => {
 
 try {
   const tokenCaio = await entrarApi('caio@dev.konvex', SENHA)
-  const tokenBia = await entrarApi('bia@dev.konvex', SENHA)
+  tokenBia = await entrarApi('bia@dev.konvex', SENHA)
   await criar('Analise', caio, 0, 7, tokenCaio)
   await criar('Lixo', bia, 0, 7, tokenBia)
   await criar('Antiga', caio, -40, -35)
@@ -256,6 +257,25 @@ try {
     exigir((await item.innerText()).includes('Apagada de vez em'), 'lixeira sem o prazo')
     await item.getByRole('button', { name: 'Restaurar' }).click()
     await cartao(page, NOMES.entrada, 'Lixo').waitFor({ timeout: 10000 })
+    // Esvaziar: exclui de novo e apaga de vez pela lixeira.
+    // Com outros itens (de rodadas anteriores) a janela continua aberta: fecha.
+    const janela = page.locator('[aria-label="Lixeira do projeto"]')
+    if (await janela.count()) await janela.getByRole('button', { name: 'Fechar' }).click()
+    await page.waitForTimeout(800) // o quadro recarrega depois de restaurar
+    await abrirFicha(page, NOMES.entrada, 'Lixo')
+    await page.getByRole('button', { name: 'Excluir tarefa' }).click()
+    await page.click('.swal2-confirm')
+    await page.waitForSelector('.modal-dialog', { state: 'detached', timeout: 10000 })
+    await page.getByRole('button', { name: /Lixeira \(\d+\)/ }).click()
+    await page.getByRole('button', { name: 'Esvaziar lixeira' }).click()
+    await page.click('.swal2-confirm')
+    await esperar(async () => !(await tarefaApi(criadas.Lixo.codigo)), 'a tarefa não foi apagada de vez')
+    const lixo = await api('GET', `/projetos/${site.codigo}/lixeira`, null, tokenBia)
+    exigir(!lixo.some(i => i.codigo === criadas.Lixo.codigo), 'a tarefa continua na lixeira')
+    delete criadas.Lixo
+    // Itens que a líder não pode apagar ficam: fecha a janela.
+    const restou = page.locator('[aria-label="Lixeira do projeto"]')
+    if (await restou.count()) await restou.getByRole('button', { name: 'Fechar' }).click()
   })
 
   await passo('5. troca de conta (Gabi -> Caio): período e "Mostrar arquivadas" da Gabi não aparecem para Caio', async () => {

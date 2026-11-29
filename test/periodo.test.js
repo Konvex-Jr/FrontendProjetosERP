@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PERIODOS, intervaloDoPeriodo, rotuloIntervalo } from '../src/lib/periodo.js'
+import { PERIODOS, intervaloDoPeriodo, rotuloIntervalo, tituloDoPeriodo } from '../src/lib/periodo.js'
 
 const QUINTA = '2026-11-26'
 
@@ -32,4 +32,13 @@ test('datas: usa as informadas; invertidas são trocadas; incompletas caem na se
 test('rotuloIntervalo: dd/mm no mesmo ano; com ano quando muda', () => {
   assert.equal(rotuloIntervalo({ de: '2026-11-23', ate: '2026-11-29' }), '23/11 a 29/11')
   assert.equal(rotuloIntervalo({ de: '2025-12-29', ate: '2026-01-04' }), '29/12/2025 a 04/01/2026')
+})
+
+test('tituloDoPeriodo: segue o período escolhido', () => {
+  assert.equal(tituloDoPeriodo('semana'), 'Tarefas da semana')
+  assert.equal(tituloDoPeriodo('duasSemanas'), 'Tarefas das próximas 2 semanas')
+  assert.equal(tituloDoPeriodo('mes'), 'Tarefas do mês')
+  assert.equal(tituloDoPeriodo('ano'), 'Tarefas do ano')
+  assert.equal(tituloDoPeriodo('anoPassado'), 'Tarefas do ano passado')
+  assert.equal(tituloDoPeriodo('datas'), 'Tarefas do período')
 })

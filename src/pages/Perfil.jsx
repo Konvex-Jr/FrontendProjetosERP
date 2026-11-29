@@ -24,6 +24,7 @@ import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } 
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
 import SeletorPeriodo, { usePeriodo } from '../components/SeletorPeriodo'
+import { tituloDoPeriodo } from '../lib/periodo'
 
 const COR_STATUS = { ativo: 'ok', trainee: '', inativo: 'er' }
 /** Links do perfil como cartões com logo; abrem em nova aba. */
@@ -72,7 +73,7 @@ function CartaoOcupacao({ codigo, inicial }) {
 
   return (
     <div className="card card-body h-100">
-      <h2>Tarefas da semana</h2>
+      <h2>{tituloDoPeriodo(periodo.tipo)}</h2>
       <div className="mb-2">
         <SeletorPeriodo id="periodo-perfil" valor={periodo} onChange={setPeriodo} />
       </div>

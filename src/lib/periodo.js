@@ -55,3 +55,14 @@ export function rotuloIntervalo({ de, ate }) {
   const comAno = de.slice(0, 4) !== ate.slice(0, 4)
   return `${curto(de, comAno)} a ${curto(ate, comAno)}`
 }
+
+const TITULOS = {
+  semana: 'Tarefas da semana',
+  duasSemanas: 'Tarefas das próximas 2 semanas',
+  mes: 'Tarefas do mês',
+  ano: 'Tarefas do ano',
+  anoPassado: 'Tarefas do ano passado',
+}
+
+/** Título do cartão de tarefas do perfil, pelo período escolhido. */
+export const tituloDoPeriodo = tipo => TITULOS[tipo] || 'Tarefas do período'
