@@ -2842,3 +2842,19 @@ tr.linha-acima td {
     padding: 4px 0;
     border-bottom: 1px solid var(--ln)
 }
+
+/* Lixeira do projeto (sessão 32b). */
+.lixeira-lista {
+    list-style: none;
+    padding: 0;
+    margin: 0
+}
+
+.lixeira-lista li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ln)
+}

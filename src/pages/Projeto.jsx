@@ -6,6 +6,7 @@ import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
 import KanbanEtapas from '../components/KanbanEtapas'
 import ColunasModal from '../components/ColunasModal'
+import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
 import EquipeProjeto from '../components/EquipeProjeto'
 import { Av, PageBar, Prog, Seg } from '../components/Ui'
@@ -223,6 +224,7 @@ export default function Projeto() {
           Editar colunas
         </button>
       )}
+      <LixeiraProjeto codigoProjeto={pid} versao={todas.map(t => t.id).join(',')} aoRestaurar={aoSalvar} />
     </div>
   )
 

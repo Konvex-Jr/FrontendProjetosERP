@@ -54,7 +54,8 @@ export default function CartaoTarefa({
   const itens = [
     ...situacao,
     ...(destinos.length ? [['move', 'Mover para…', () => setMovendo(true)]] : []),
-    ...(papel.podeEditar(t)
+    // Sessão 32b: concluída não vai para a lixeira.
+    ...(papel.podeEditar(t) && t.status != 'concluida'
       ? [
           [
             'trash',
@@ -63,7 +64,7 @@ export default function CartaoTarefa({
               if (
                 await alerts.confirm({
                   title: 'Excluir tarefa?',
-                  text: t.titulo,
+                  text: `${t.titulo}. Fica 7 dias na lixeira do projeto.`,
                   confirmText: 'Excluir tarefa',
                   danger: true,
                 })

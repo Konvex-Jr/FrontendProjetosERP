@@ -298,7 +298,7 @@ export default function TaskModal({
   const remove = async () => {
     const confirmed = await alerts.confirm({
       title: 'Excluir tarefa?',
-      text: 'Esta ação não poderá ser desfeita.',
+      text: 'Fica 7 dias na lixeira do projeto; depois é apagada de vez.',
       confirmText: 'Excluir tarefa',
       danger: true,
     })
@@ -762,10 +762,12 @@ export default function TaskModal({
                 </div>
               ) : podeEditar ? (
                 <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
-                  <button className="btn btn-g" onClick={remove}>
-                    <Ic k="trash" />
-                    Excluir tarefa
-                  </button>
+                  {t.status != 'concluida' && (
+                    <button className="btn btn-g" onClick={remove}>
+                      <Ic k="trash" />
+                      Excluir tarefa
+                    </button>
+                  )}
                   <button className="btn btn-g" onClick={fechar}>
                     Cancelar
                   </button>
