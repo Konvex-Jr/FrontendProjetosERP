@@ -1,40 +1,58 @@
 import { useMemo, useState } from 'react'
 import alerts from '../lib/alerts'
-import { alternar, desligadas, linhasPorGrupo, mudou } from '../lib/permissoes'
+import { alternar, colunasAlteradas, linhasPorGrupo, textoBotaoSalvar } from '../lib/permissoes'
 
 /**
  * Grade de permissões (sessão 31a): cargos nas colunas (presidente primeiro) e mais "Sem cargo" e "Trainee";
  * permissões nas linhas, agrupadas. A API diz em `podeAlterar` quais colunas a pessoa altera (só abaixo do
- * cargo dela). Cada coluna tem o próprio Salvar. No celular, um seletor de coluna e a lista dela.
- * Quem usa passa uma `key` que muda com os dados gravados: o rascunho recomeça a cada leitura da API.
+ * cargo dela). Um só "Salvar alterações" grava todos os cargos mudados (29/11; antes cada coluna tinha o seu).
+ * No celular, um seletor de coluna e a lista dela. Quem usa passa uma `key` que muda com os dados gravados: o
+ * rascunho recomeça a cada leitura da API. `aoSalvar(chave, permissoes)` grava um cargo (lança se falhar);
+ * `aoTerminar(houveFalha)` recarrega a tela (sem recarregar quando algum falhou, para não perder o rascunho dele).
  */
-export default function GradePermissoes({ dados, aoSalvar }) {
+export default function GradePermissoes({ dados, aoSalvar, aoTerminar }) {
   const grupos = useMemo(() => linhasPorGrupo(dados.catalogo), [dados.catalogo])
-  const original = useMemo(() => Object.fromEntries(dados.colunas.map(c => [c.chave, c.permissoes])), [dados.colunas])
-  const [rascunho, setRascunho] = useState(original)
-  const [salvando, setSalvando] = useState(null)
+  const inicial = useMemo(() => Object.fromEntries(dados.colunas.map(c => [c.chave, c.permissoes])), [dados.colunas])
+  // O que está gravado: começa com a leitura da API e acompanha os cargos que já foram salvos.
+  const [original, setOriginal] = useState(inicial)
+  const [rascunho, setRascunho] = useState(inicial)
+  const [salvando, setSalvando] = useState(false)
   const primeiraEditavel = dados.colunas.find(c => c.podeAlterar)?.chave || dados.colunas[0]?.chave
   const [colunaCelular, setColunaCelular] = useState(primeiraEditavel)
   const rotulo = chave => dados.catalogo.find(i => i.chave === chave)?.rotulo || chave
 
   const marcar = (coluna, chave) => setRascunho(r => ({ ...r, [coluna]: alternar(r[coluna] || [], chave) }))
 
-  const salvar = async coluna => {
-    const saem = desligadas(original[coluna.chave] || [], rascunho[coluna.chave] || [])
-    if (saem.length) {
+  const alteradas = colunasAlteradas(dados.colunas, original, rascunho)
+
+  const salvar = async () => {
+    const comSaida = alteradas.filter(c => c.saem.length)
+    if (comSaida.length) {
       const ok = await alerts.confirm({
-        title: `Tirar permissões de ${coluna.nome}?`,
-        text: `Quem tem este cargo perde, no próximo clique: ${saem.map(rotulo).join(', ')}.`,
+        title: 'Tirar permissões?',
+        text:
+          comSaida.map(c => `${c.nome} perde: ${c.saem.map(rotulo).join(', ')}.`).join('\n') +
+          '\nVale no próximo clique de quem tem o cargo.',
         confirmText: 'Tirar e salvar',
       })
       if (!ok) return
     }
-    setSalvando(coluna.chave)
-    try {
-      await aoSalvar(coluna.chave, rascunho[coluna.chave] || [])
-    } finally {
-      setSalvando(null)
+    setSalvando(true)
+    const falhas = []
+    for (const c of alteradas) {
+      try {
+        await aoSalvar(c.chave, c.permissoes)
+        setOriginal(o => ({ ...o, [c.chave]: c.permissoes }))
+      } catch (error) {
+        falhas.push(`${c.nome}: ${error.message}`)
+      }
     }
+    setSalvando(false)
+    const salvos = alteradas.length - falhas.length
+    if (falhas.length)
+      alerts.error(salvos ? `${salvos} de ${alteradas.length} cargos salvos` : 'Não foi possível salvar', falhas.join('\n'))
+    else alerts.toastSuccess(alteradas.length === 1 ? 'Permissões salvas' : `Permissões de ${alteradas.length} cargos salvas`)
+    await aoTerminar?.(falhas.length > 0)
   }
 
   const caixa = (coluna, item) => (
@@ -43,31 +61,27 @@ export default function GradePermissoes({ dados, aoSalvar }) {
       className="form-check-input"
       aria-label={`${item.rotulo}: ${coluna.nome}`}
       checked={(rascunho[coluna.chave] || []).includes(item.chave)}
-      disabled={!coluna.podeAlterar || salvando === coluna.chave}
+      disabled={!coluna.podeAlterar || salvando}
       onChange={() => marcar(coluna.chave, item.chave)}
     />
   )
 
-  const botaoSalvar = coluna =>
-    coluna.podeAlterar ? (
-      <button
-        className="btn btn-primary btn-sm"
-        disabled={!mudou(original[coluna.chave] || [], rascunho[coluna.chave] || []) || salvando === coluna.chave}
-        onClick={() => salvar(coluna)}
-      >
-        {salvando === coluna.chave ? 'Salvando…' : 'Salvar'}
-      </button>
-    ) : (
-      <small className="text-muted">Só leitura</small>
-    )
+  const botaoSalvar = (
+    <button className="btn btn-primary" disabled={!alteradas.length || salvando} onClick={salvar}>
+      {textoBotaoSalvar(alteradas.length, salvando)}
+    </button>
+  )
 
   const celular = dados.colunas.find(c => c.chave === colunaCelular) || dados.colunas[0]
 
   return (
     <div className="grade-perm">
-      <p className="text-muted small mb-2">
-        Você altera só os cargos abaixo do seu e só liga permissões que você tem. A mudança vale no próximo clique de quem tem o cargo.
-      </p>
+      <div className="grade-perm-topo d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <p className="text-muted small m-0">
+          Você altera só os cargos abaixo do seu e só liga permissões que você tem. A mudança vale no próximo clique de quem tem o cargo.
+        </p>
+        {botaoSalvar}
+      </div>
 
       <div className="grade-perm-tabela tbx">
         <div className="tw">
@@ -78,6 +92,7 @@ export default function GradePermissoes({ dados, aoSalvar }) {
                 {dados.colunas.map(c => (
                   <th key={c.chave} className="text-center">
                     {c.nome}
+                    {!c.podeAlterar && <div className="small text-muted fw-normal">só leitura</div>}
                     {c.posicao != null && <div className="small text-muted fw-normal">posição {c.posicao}</div>}
                   </th>
                 ))}
@@ -102,14 +117,6 @@ export default function GradePermissoes({ dados, aoSalvar }) {
                   </tr>
                 )),
               ])}
-              <tr>
-                <td />
-                {dados.colunas.map(c => (
-                  <td key={c.chave} className="text-center">
-                    {botaoSalvar(c)}
-                  </td>
-                ))}
-              </tr>
             </tbody>
           </table>
         </div>
@@ -147,7 +154,6 @@ export default function GradePermissoes({ dados, aoSalvar }) {
               ))}
             </div>
           ))}
-          <div className="mb-3">{botaoSalvar(celular)}</div>
         </div>
       )}
     </div>

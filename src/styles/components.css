@@ -2858,3 +2858,12 @@ tr.linha-acima td {
     padding: 8px 0;
     border-bottom: 1px solid var(--ln)
 }
+
+/* Grade de permissões (29/11): o "Salvar alterações" fica à vista ao rolar a grade. */
+.grade-perm-topo {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 8px 0;
+    background: var(--bg)
+}

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { abasConfiguracoes, alternar, desligadas, linhasPorGrupo, mudou } from '../src/lib/permissoes.js'
+import {
+  abasConfiguracoes,
+  alternar,
+  colunasAlteradas,
+  desligadas,
+  linhasPorGrupo,
+  mudou,
+  textoBotaoSalvar,
+} from '../src/lib/permissoes.js'
 
 const catalogo = [
   { chave: 'pessoas.ver', grupo: 'Pessoas', rotulo: 'Ver Pessoas', descricao: 'd' },
@@ -44,4 +52,26 @@ test('abasConfiguracoes mostra só as abas que a pessoa pode usar', () => {
     [],
   )
   assert.deepEqual(abasConfiguracoes(pode([])), [])
+})
+
+test('colunasAlteradas: só as que a pessoa altera e mudaram, com o que sai', () => {
+  const colunas = [
+    { chave: 'pres', nome: 'Presidente', podeAlterar: false },
+    { chave: 'dir', nome: 'Diretor', podeAlterar: true },
+    { chave: 'ger', nome: 'Gerente', podeAlterar: true },
+    { chave: 'ass', nome: 'Assessor', podeAlterar: true },
+  ]
+  const original = { pres: ['a'], dir: ['a', 'b'], ger: ['a'], ass: ['a'] }
+  const rascunho = { pres: ['a', 'x'], dir: ['b', 'a'], ger: ['a', 'c'], ass: [] }
+  assert.deepEqual(colunasAlteradas(colunas, original, rascunho), [
+    { chave: 'ger', nome: 'Gerente', permissoes: ['a', 'c'], saem: [] },
+    { chave: 'ass', nome: 'Assessor', permissoes: [], saem: ['a'] },
+  ])
+})
+
+test('textoBotaoSalvar', () => {
+  assert.equal(textoBotaoSalvar(0, false), 'Salvar alterações')
+  assert.equal(textoBotaoSalvar(1, false), 'Salvar alterações (1 cargo)')
+  assert.equal(textoBotaoSalvar(3, false), 'Salvar alterações (3 cargos)')
+  assert.equal(textoBotaoSalvar(3, true), 'Salvando…')
 })

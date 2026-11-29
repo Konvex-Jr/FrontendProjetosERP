@@ -102,14 +102,9 @@ async function abrirPermissoes(page) {
   await page.locator('.grade-perm').waitFor({ timeout: 15000 })
 }
 const caixa = (page, rotulo, cargo) => page.getByRole('checkbox', { name: `${rotulo}: ${cargo}`, exact: true }).first()
-const colunaDe = (page, cargo) =>
-  page.locator('.grade-perm-tabela thead th').evaluateAll((ths, nome) => ths.findIndex(th => th.textContent.startsWith(nome)), cargo)
-
-async function salvarColuna(page, cargo) {
-  const i = await colunaDe(page, cargo)
-  exigir(i > 0, `coluna "${cargo}" não encontrada`)
-  const botao = page.locator('.grade-perm-tabela tbody tr').last().locator('td').nth(i).getByRole('button', { name: 'Salvar' })
-  await botao.click()
+/** Desde 29/11 um só "Salvar alterações" grava todos os cargos mudados (quem chama ainda diz o cargo, para ler o passo). */
+async function salvarColuna(page) {
+  await page.getByRole('button', { name: /^Salvar alterações/ }).click()
 }
 
 const cartaoDe = (page, nome) => page.locator('.pj-cartao').filter({ has: page.getByRole('heading', { name: nome, exact: true }) })

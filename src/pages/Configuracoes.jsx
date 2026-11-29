@@ -218,16 +218,13 @@ export default function Configuracoes() {
       { l: 'Ações', render: c => editarBotao(() => editarClasse(c)) },
     ],
   }
-  const salvarGrade = async (chave, permissoes) => {
-    try {
-      await configuracoes.salvarPermissoes(chave, permissoes)
-      alerts.toastSuccess('Permissões salvas')
-      await recarregar()
-      // A grade pode mudar o que a própria pessoa vê (menu): recarrega o acesso.
-      refresh().catch(() => {})
-    } catch (error) {
-      alerts.error('Não foi possível salvar', error.message)
-    }
+  // Grade (29/11): a grade grava cargo por cargo e avisa; aqui só grava um e, no fim, recarrega.
+  const gravarColuna = (chave, permissoes) => configuracoes.salvarPermissoes(chave, permissoes)
+  const depoisDaGrade = async houveFalha => {
+    // Com falha, não recarrega: o rascunho do cargo que falhou fica na tela para tentar de novo.
+    if (!houveFalha) await recarregar().catch(() => {})
+    // A grade pode mudar o que a própria pessoa vê (menu): recarrega o acesso.
+    refresh().catch(() => {})
   }
 
   if (!aba) return <PageBar title="Configurações" sub="Você não tem nenhuma configuração para alterar." />
@@ -251,7 +248,8 @@ export default function Configuracoes() {
           <GradePermissoes
             key={grade.colunas.map(c => `${c.chave}:${[...c.permissoes].sort().join(',')}`).join('|')}
             dados={grade}
-            aoSalvar={salvarGrade}
+            aoSalvar={gravarColuna}
+            aoTerminar={depoisDaGrade}
           />
         ) : (
           <Esqueleto />
