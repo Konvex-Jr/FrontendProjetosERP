@@ -215,11 +215,13 @@ function SideNav() {
  */
 export default function Layout() {
   const { me, nav, md, setMd, pendencias } = useApp(),
-    { pathname } = useLocation()
-  if (!me) return <Navigate to="/login" replace />
+    { pathname, search } = useLocation()
+  // Sem login (ou perfil a completar), guarda o endereço pedido (ex.: link de tarefa vindo do e-mail) para
+  // voltar a ele depois de entrar (`destinoAposEntrar`).
+  if (!me) return <Navigate to="/login" replace state={{ de: pathname + search }} />
   // Dados obrigatórios faltando (primeiro acesso): nada abre antes da tela de completar o perfil.
   const completar = destinoPorPendencia(pendencias)
-  if (completar) return <Navigate to={completar} replace />
+  if (completar) return <Navigate to={completar} replace state={{ de: pathname + search }} />
   // Só abre telas que vieram no menu da pessoa (GET /auth/permissoes), além do perfil. Tela fora do menu
   // mostra "sem acesso"; endereço que não existe cai na rota "*" (tela "página não existe").
   const semAcesso = situacaoDaSecao(pathname.split('/')[1], nav) === 'sem-acesso'

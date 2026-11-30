@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { destinoAposEntrar } from '../lib/rotas'
 import CascaConta from '../components/CascaConta'
 import { useApp } from '../context/AppContext'
 import alerts from '../lib/alerts'
@@ -34,6 +35,8 @@ const valoresDe = u => ({
 export default function CompletarPerfil() {
   const { me, pendencias, setPendencias, sair, refresh } = useApp()
   const navigate = useNavigate()
+  // Depois de completar, volta ao endereço que a pessoa pediu (guardado pelo Layout), senão ao início.
+  const destino = destinoAposEntrar(useLocation().state?.de)
   const [atual, setAtual] = useState(null)
   const [v, setV] = useState(null)
   const [salvando, setSalvando] = useState(false)
@@ -54,7 +57,7 @@ export default function CompletarPerfil() {
   }, [me])
 
   if (!me) return <Navigate to="/login" replace />
-  if (!pendencias.length) return <Navigate to="/" replace />
+  if (!pendencias.length) return <Navigate to={destino} replace />
 
   const set = (k, valor) => setV(atualV => ({ ...atualV, [k]: valor }))
 
@@ -72,7 +75,7 @@ export default function CompletarPerfil() {
         return
       }
       setPendencias([])
-      navigate('/', { replace: true })
+      navigate(destino, { replace: true })
     } catch (error) {
       alerts.error('Não foi possível salvar', error.message)
     } finally {
