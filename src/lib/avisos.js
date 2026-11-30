@@ -71,6 +71,14 @@ export function haQuanto(quando, agora = new Date()) {
   return fm(iso(t))
 }
 
+/** Linha de baixo do item: projeto; em "Para aprovar", quem enviou e quando; na capacitação, a hora. */
+export function detalheAcao(item, agora = new Date()) {
+  if (item.motivo === 'para_aprovar' && item.pedidoPor)
+    return `${item.pedidoPor.nome} enviou${item.pedidoEm ? ` ${haQuanto(item.pedidoEm, agora)}` : ''}`
+  if (item.capacitacao) return item.capacitacao.hora ? `às ${horaCurta(item.capacitacao.hora)}` : ''
+  return item.tarefa?.projeto?.nome || ''
+}
+
 const linkTarefa = (tarefa, comProjeto) =>
   `/tarefas?tarefa=${tarefa.codigo}${comProjeto && tarefa.projeto ? `&projeto=${tarefa.projeto.codigo}` : ''}`
 

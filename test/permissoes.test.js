@@ -45,7 +45,7 @@ test('abasConfiguracoes mostra só as abas que a pessoa pode usar', () => {
   const pode = lista => p => lista.includes(p)
   assert.deepEqual(
     abasConfiguracoes(pode(['config.estrutura', 'permissoes.gerir'])).map(([k]) => k),
-    ['areas', 'cargos', 'senioridades', 'classes', 'permissoes'],
+    ['areas', 'cargos', 'senioridades', 'classes', 'avisos', 'permissoes'],
   )
   assert.deepEqual(
     abasConfiguracoes(pode(['config.dificuldade'])).map(([k]) => k),

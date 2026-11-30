@@ -56,6 +56,7 @@ const ABAS = [
   ['cargos', 'Cargos', 'config.estrutura'],
   ['senioridades', 'Senioridades', 'config.estrutura'],
   ['classes', 'Classes de projeto', 'config.estrutura'],
+  ['avisos', 'Avisos', 'config.estrutura'],
   ['permissoes', 'Permissões', 'permissoes.gerir'],
 ]
 

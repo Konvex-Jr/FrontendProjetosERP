@@ -1,6 +1,16 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { destinoAcao, destinoAviso, fraseEquipe, fraseNovidade, haQuanto, seloAcao, textoNumero, tituloAcao } from '../src/lib/avisos.js'
+import {
+  destinoAcao,
+  detalheAcao,
+  destinoAviso,
+  fraseEquipe,
+  fraseNovidade,
+  haQuanto,
+  seloAcao,
+  textoNumero,
+  tituloAcao,
+} from '../src/lib/avisos.js'
 
 const tarefa = (titulo = 'Ata') => ({ codigo: 't1', titulo, dataFim: '2026-11-25', projeto: { codigo: 'p1', nome: 'Projeto Alfa' } })
 const capacitacao = { codigo: 'c1', titulo: 'Excel', data: '2026-12-03', hora: '14:00' }
@@ -77,6 +87,16 @@ describe('haQuanto', () => {
   it('ontem e data', () => {
     assert.equal(guardar(haQuanto(new Date(2026, 10, 29, 9, 0).toISOString(), agora)), 'ontem')
     assert.equal(guardar(haQuanto(new Date(2026, 10, 25, 9, 0).toISOString(), agora)), '25/11')
+  })
+})
+
+describe('detalheAcao', () => {
+  const agora = new Date(2026, 10, 30, 15, 0)
+  it('projeto, quem enviou e hora da capacitação', () => {
+    assert.equal(guardar(detalheAcao({ motivo: 'vence_hoje', tarefa: tarefa() }, agora)), 'Projeto Alfa')
+    const pedidoEm = new Date(2026, 10, 30, 14, 0).toISOString()
+    assert.equal(guardar(detalheAcao({ motivo: 'para_aprovar', pedidoPor: bia, pedidoEm, tarefa: tarefa() }, agora)), 'Bia enviou há 1 h')
+    assert.equal(guardar(detalheAcao({ motivo: 'capacitacao', quando: 'hoje', capacitacao }, agora)), 'às 14h')
   })
 })
 

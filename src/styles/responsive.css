@@ -392,6 +392,10 @@
   .av-sino { position: static }
   .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: 16px }
   .av-fechar { display: inline-flex }
+  /* Botões de "Para aprovar" descem para baixo do texto, alinhados ao título. */
+  .av-acao { flex-wrap: wrap }
+  .av-acao .av-botoes { width: 100%; justify-content: flex-end; padding: 0 8px 6px }
+  .av-acao .av-botoes .btn { min-height: 36px }
 }
 
 /* Cartão "Ocupação da semana": base em layout.css */
