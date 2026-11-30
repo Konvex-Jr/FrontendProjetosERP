@@ -101,3 +101,6 @@ export function destinoAviso(aviso) {
 
 /** Número do sininho: vazio sem nada, "99+" acima de 99. */
 export const textoNumero = n => (!n || n < 1 ? '' : n > 99 ? '99+' : String(n))
+
+/** Texto do limite de sobrecarga em Configurações (singular com 1). */
+export const textoLimiteSobrecarga = n => `Sobrecarga: mais de ${n} ${Number(n) === 1 ? 'tarefa aberta' : 'tarefas abertas'} na semana`

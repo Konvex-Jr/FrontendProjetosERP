@@ -8,6 +8,7 @@ import {
   fraseNovidade,
   haQuanto,
   seloAcao,
+  textoLimiteSobrecarga,
   textoNumero,
   tituloAcao,
 } from '../src/lib/avisos.js'
@@ -132,6 +133,13 @@ describe('sem ponto médio', () => {
   it('nenhum texto tem "·"', () => {
     assert.ok(textos.length > 10)
     for (const t of textos) assert.ok(!JSON.stringify(t).includes('·'), t)
+  })
+})
+
+describe('limite de sobrecarga', () => {
+  it('singular com 1, plural nos outros', () => {
+    assert.equal(textoLimiteSobrecarga(1), 'Sobrecarga: mais de 1 tarefa aberta na semana')
+    assert.equal(textoLimiteSobrecarga(8), 'Sobrecarga: mais de 8 tarefas abertas na semana')
   })
 })
 

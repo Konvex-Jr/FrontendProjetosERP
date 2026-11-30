@@ -11,6 +11,7 @@ import { configuracoes } from '../services/pessoas'
 import { abasConfiguracoes } from '../lib/permissoes'
 import GradePermissoes from '../components/GradePermissoes'
 import { configAvisos } from '../services/configAvisos'
+import { textoLimiteSobrecarga } from '../lib/avisos'
 
 const LIDERA = [
   ['false', 'Não'],
@@ -286,7 +287,7 @@ export default function Configuracoes() {
         avisos ? (
           <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
             <div className="me-auto">
-              <b>Sobrecarga: mais de {avisos.limiteSobrecarga} tarefas abertas na semana</b>
+              <b>{textoLimiteSobrecarga(avisos.limiteSobrecarga)}</b>
               <small className="d-block">Quem passar deste número aparece em “Equipe” no sininho de gerentes e diretores.</small>
             </div>
             {editarBotao(editarLimite)}
