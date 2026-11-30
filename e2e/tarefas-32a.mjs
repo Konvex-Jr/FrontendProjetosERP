@@ -5,7 +5,7 @@
  *
  *   1. Caio arrasta um cartão para cima na coluna de entrada e recarrega: a ordem fica
  *   2. Caio arrasta para Concluído: cai em Em análise (pedido de revisão)
- *   3. troca de conta na mesma aba (Caio -> Bia): "Tarefa para aprovar" no sininho, "Aprovar" na ficha -> Concluído
+ *   3. troca de conta na mesma aba (Caio -> Bia): "Para aprovar" no sininho, "Aprovar" na ficha -> Concluído
  *   4. Bia (líder e responsável) arrasta a própria para Concluído: cai em Em análise, sem "Aprovar" para ela;
  *      troca para quem aprova pela gestão (Gabi, ou a diretora se Gabi não aprova) e aprova pela ficha
  *   5. tarefa vencida mostra o selo de atraso; em análise não
@@ -172,7 +172,14 @@ const nova = async opcoes => {
   const ctx = await browser.newContext(opcoes)
   const page = await ctx.newPage()
   paginaAtual = page
-  page.on('console', m => m.type() === 'error' && errosConsole.push(m.text()))
+  // 401 de /auth/retomar na tela de login (sem cookie de retomada) é esperado.
+  let retomar401 = 0
+  page.on('response', r => r.status() === 401 && /\/auth\/retomar$/.test(r.url()) && retomar401++)
+  page.on('console', m => {
+    if (m.type() !== 'error') return
+    if (/status of 401/.test(m.text()) && retomar401 > 0) return retomar401--
+    errosConsole.push(m.text())
+  })
   page.on('pageerror', e => errosConsole.push(e.message))
   return page
 }
@@ -221,7 +228,11 @@ try {
     await page.click('.av-sino > button')
     const painel = page.locator('.av-painel')
     await painel.waitFor({ timeout: 10000 })
-    const aviso = painel.locator('.av-item', { hasText: `Tarefa para aprovar: “${titulo('A')}”` })
+    // Sininho da 32c: o pedido fica em "Precisa de você" com o selo "Para aprovar".
+    const aviso = painel
+      .locator('.av-acao', { hasText: titulo('A') })
+      .filter({ hasText: 'Para aprovar' })
+      .locator('.av-item')
     await aviso.first().waitFor({ timeout: 10000 })
     await aviso.first().click()
     // O aviso leva à tela Tarefas com a ficha aberta.
@@ -311,7 +322,13 @@ try {
 } finally {
   await browser?.close().catch(() => {})
   try {
-    for (const t of Object.values(criadas)) await api('DELETE', `/tarefas/${t.codigo}`)
+    // Concluída não se exclui (32b): volta à entrada antes de ir para a lixeira.
+    const entrada = detalhe.colunas.find(c => c.papel === 'entrada').codigo
+    for (const t of Object.values(criadas)) {
+      const atual = await tarefaApi(t.codigo).catch(() => null)
+      if (atual?.status === 'concluida') await api('PATCH', `/tarefas/${t.codigo}/coluna`, { codigoColuna: entrada })
+      await api('DELETE', `/tarefas/${t.codigo}`)
+    }
     console.log(`limpeza: ${Object.keys(criadas).length} tarefas apagadas`)
   } catch (e) {
     falhou = true
