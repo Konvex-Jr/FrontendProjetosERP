@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { fm, prog } from '../lib/utils'
 import Ic from '../components/Icon'
@@ -197,6 +198,24 @@ export default function Projetos() {
     [tipo, setTipo] = useState(''),
     [areaId, setAreaId] = useState('')
   const gestor = pode('projetos.editar')
+  const visoes = pode('gestao.visoes')
+  // `?visao=alocacao` (vem da seção "Equipe" do sininho, 32c): abre a Alocação, só para quem tem as visões da gestão.
+  const [busca, setBusca] = useSearchParams()
+  const visaoPedida = busca.get('visao')
+  useEffect(() => {
+    if (!visaoPedida) return
+    // Reação ao endereço (sistema externo): a visão precisa mudar aqui.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (visaoPedida === 'alocacao' && visoes) setPv('alocacao')
+    setBusca(
+      b => {
+        const n = new URLSearchParams(b)
+        n.delete('visao')
+        return n
+      },
+      { replace: true },
+    )
+  }, [visaoPedida, visoes, setBusca])
   const tela = dadosDaTela({ pode })
   const { dados, carregando, recarregar } = useCarregar(tela.carregar, [tela.chave], { chave: tela.chave })
 
@@ -349,7 +368,7 @@ export default function Projetos() {
           Linhas
         </button>
         {/* Visões da gestão (sessão 28a; desde a 31a, pela permissão gestao.visoes): Alocação e Campinho. */}
-        {pode('gestao.visoes') && (
+        {visoes && (
           <>
             <button className={'btn btn-g' + (pv == 'campinho' ? ' on' : '')} onClick={() => setPv('campinho')}>
               Campinho
@@ -367,9 +386,9 @@ export default function Projetos() {
         )}
       </PageBar>
       {pv != 'alocacao' && filtroGrupo}
-      {gestor && pv == 'alocacao' ? (
+      {visoes && pv == 'alocacao' ? (
         <Alocacao lista={lista} gente={gente} />
-      ) : gestor && pv == 'campinho' ? (
+      ) : visoes && pv == 'campinho' ? (
         <Campinho projetos={linhas} lista={lista} />
       ) : pv == 'grid' ? (
         <div className="row g-3">

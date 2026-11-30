@@ -89,7 +89,7 @@ async function entrar(page, email, senha, manter = false) {
   await page.goto(`${APP}/#/login`)
   await page.fill('input[type=email]', email)
   await page.fill('input[type=password]', senha)
-  if (manter) await page.getByLabel('Manter conectado por 15 dias').check()
+  if (manter) await page.getByLabel('Manter conectado').check()
   await page.press('input[type=password]', 'Enter')
   await page.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
 }
@@ -205,6 +205,8 @@ try {
   await passo('3. esqueci a senha: mensagem fixa, nova senha, link de uso único', async () => {
     await sair(nina)
     await nina.getByRole('link', { name: 'Esqueci a senha' }).click()
+    // A tela carrega à parte (lazy): sem esperar, o fill caía no campo de e-mail do login.
+    await nina.getByRole('heading', { name: 'Esqueci a senha' }).waitFor({ timeout: 15000 })
     const desde = new Date()
     await nina.fill('input[type=email]', NINA_MAIUSCULA)
     await nina.getByRole('button', { name: 'Enviar link' }).click()

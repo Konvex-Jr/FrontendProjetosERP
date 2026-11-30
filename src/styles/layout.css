@@ -540,14 +540,8 @@ html.tt *::after {
   line-height: 14px; text-align: center; font-variant-numeric: tabular-nums;
   border: 2px solid var(--c); box-sizing: border-box; transition: none
 }
-.av-sino .tg .av-ponto {
-  inset: auto; top: 3px; right: 3px; display: block; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--ac); border: 2px solid var(--c); box-sizing: border-box; transition: none
-}
-/* Com número, o ponto some (o número já chama a atenção). */
-.av-sino .tg .av-n ~ .av-ponto { display: none }
 .av-painel {
-  position: absolute; right: 0; top: calc(100% + 10px); width: 360px; max-height: 70vh; overflow-y: auto;
+  position: absolute; right: 0; top: calc(100% + 10px); width: 400px; max-height: 70vh; overflow-y: auto;
   background: var(--bs-body-bg, #fff); color: var(--tx); border: 1px solid var(--ln); border-radius: 12px;
   box-shadow: 0 18px 40px -16px #07142b66; padding: 12px; z-index: 20; text-align: left
 }
@@ -562,9 +556,25 @@ html.tt *::after {
 .av-item:hover:not(:disabled) { background: var(--bg) }
 .av-item:disabled { cursor: default }
 .av-item.nao-lido { font-weight: 700 }
-.av-sub { padding-left: 22px; font-size: 13px }
-.av-sub small { display: block; color: var(--mu); font-weight: 400 }
 .av-vazio { color: var(--mu); margin: 8px 0 }
+/* "Precisa de você": selo, título e projeto; em "Para aprovar", os botões ao lado. */
+.av-acao { display: flex; align-items: center; gap: 6px }
+.av-acao .av-item { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0 }
+.av-texto { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.av-texto small { display: block; color: var(--mu); font-weight: 400; font-size: 12px }
+.av-botoes { display: inline-flex; gap: 4px; flex-shrink: 0 }
+.av-selo {
+  flex-shrink: 0; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600;
+  white-space: nowrap; color: var(--tx); border-left: 3px solid transparent; margin-top: 1px
+}
+.av-selo-perigo { background: var(--kc-vermelho-b); border-left-color: var(--kc-vermelho) }
+.av-selo-alerta { background: var(--kc-laranja-b); border-left-color: var(--kc-laranja) }
+.av-selo-info { background: var(--kc-azul-b); border-left-color: var(--kc-azul) }
+/* Novidades e Equipe: foto, frase e quando. */
+.av-novidade { display: flex; align-items: center; gap: 8px }
+.av-novidade .av { flex-shrink: 0 }
+.av-sem-autor { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--bg) }
+.av-quando { flex-shrink: 0; color: var(--mu); font-weight: 400; font-size: 12px }
 
 /* Cartão "Ocupação da semana" (Dashboard da gestão) */
 .ocup-lista {

@@ -10,6 +10,8 @@ import Esqueleto from '../components/Esqueleto'
 import { configuracoes } from '../services/pessoas'
 import { abasConfiguracoes } from '../lib/permissoes'
 import GradePermissoes from '../components/GradePermissoes'
+import { configAvisos } from '../services/configAvisos'
+import { textoLimiteSobrecarga } from '../lib/avisos'
 
 const LIDERA = [
   ['false', 'Não'],
@@ -26,17 +28,19 @@ const SIM_NAO = [
  */
 export function dadosDaTela(contexto) {
   const veGrade = Boolean(contexto?.pode?.('permissoes.gerir'))
+  const veAvisos = Boolean(contexto?.pode?.('config.estrutura'))
   return {
-    chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}`,
+    chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}:${veAvisos ? 'avisos' : 'sem-avisos'}`,
     carregar: async () => {
-      const [areas, cargos, senioridades, grade, classes] = await Promise.all([
+      const [areas, cargos, senioridades, grade, classes, avisos] = await Promise.all([
         configuracoes.areas(),
         configuracoes.cargos(),
         configuracoes.senioridades(),
         veGrade ? configuracoes.permissoes() : null,
         configuracoes.classes(),
+        veAvisos ? configAvisos.obter() : null,
       ])
-      return { areas, cargos, senioridades, grade, classes }
+      return { areas, cargos, senioridades, grade, classes, avisos }
     },
   }
 }
@@ -58,7 +62,7 @@ export default function Configuracoes() {
       </>
     )
 
-  const { areas, cargos, senioridades, grade, classes = [] } = dados
+  const { areas, cargos, senioridades, grade, classes = [], avisos } = dados
   const nomeArea = codigo => areas.find(a => a.codigo === codigo)?.nome || '—'
 
   const salvar = async (acao, sucesso) => {
@@ -168,6 +172,25 @@ export default function Configuracoes() {
       v => salvar(() => configuracoes.salvarClasse(c?.codigo, { nome: v.nome, ordem: Number(v.ordem) }), 'Classe salva'),
     )
 
+  // Limite do sininho (32c): acima dele a pessoa aparece em "Equipe" para quem tem as visões da gestão.
+  const editarLimite = () =>
+    form(
+      'Limite de sobrecarga',
+      [
+        {
+          k: 'limiteSobrecarga',
+          l: 'Tarefas abertas na semana',
+          t: 'number',
+          min: 1,
+          max: 99,
+          step: 1,
+          h: 'Entre 1 e 99.',
+        },
+      ],
+      { limiteSobrecarga: avisos?.limiteSobrecarga ?? 8 },
+      v => salvar(() => configAvisos.salvar(Number(v.limiteSobrecarga)), 'Limite salvo'),
+    )
+
   const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
   // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
   const excluirSenioridade = async s => {
@@ -260,7 +283,19 @@ export default function Configuracoes() {
       <div className="mb-3">
         <Seg items={abas} value={aba} onChange={setAba} />
       </div>
-      {aba === 'permissoes' ? (
+      {aba === 'avisos' ? (
+        avisos ? (
+          <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
+            <div className="me-auto">
+              <b>{textoLimiteSobrecarga(avisos.limiteSobrecarga)}</b>
+              <small className="d-block">Quem passar deste número aparece em “Equipe” no sininho de gerentes e diretores.</small>
+            </div>
+            {editarBotao(editarLimite)}
+          </div>
+        ) : (
+          <Esqueleto />
+        )
+      ) : aba === 'permissoes' ? (
         grade ? (
           <GradePermissoes
             key={grade.colunas.map(c => `${c.chave}:${[...c.permissoes].sort().join(',')}`).join('|')}

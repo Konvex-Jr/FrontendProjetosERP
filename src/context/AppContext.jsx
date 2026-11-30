@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { destinoAposEntrar } from '../lib/rotas'
 import { iso, path } from '../lib/utils'
 import { comTravaDeSessao, request, retomarSessao, sessao } from '../services/api'
 import alerts from '../lib/alerts'
@@ -140,7 +141,8 @@ export function AppProvider({ children }) {
   }
 
   // Fluxo único de entrada (login e Criar senha): `obter` devolve a resposta no formato do login.
-  const executarEntrada = async obter => {
+  // `de`: endereço que a pessoa pediu antes de cair no login (guardado pelo Layout); conferido por `destinoAposEntrar`.
+  const executarEntrada = async (obter, de) => {
     setLoading(true)
     try {
       const result = await obter()
@@ -153,7 +155,7 @@ export function AppProvider({ children }) {
       setAcesso(permissoes)
       setPendencias(result.usuario.pendenciasPerfil || [])
       setMe(result.usuario.codigo)
-      navigate('/')
+      navigate(destinoAposEntrar(de))
       window.scrollTo(0, 0)
       alerts.toastSuccess(`Boas-vindas, ${result.usuario.nome.split(' ')[0]}!`)
     } catch (error) {
@@ -166,15 +168,17 @@ export function AppProvider({ children }) {
     }
   }
 
-  const entrar = (email, senha, manterConectado = false) =>
-    executarEntrada(() =>
-      // Na mesma trava do retomar e do logout: o cookie de lembrete é um só para todas as abas.
-      comTravaDeSessao(() =>
-        request('/auth/login', {
-          method: 'POST',
-          body: { email: email.trim().toLowerCase(), senha, manterConectado: Boolean(manterConectado) },
-        }),
-      ),
+  const entrar = (email, senha, manterConectado = false, de = null) =>
+    executarEntrada(
+      () =>
+        // Na mesma trava do retomar e do logout: o cookie de lembrete é um só para todas as abas.
+        comTravaDeSessao(() =>
+          request('/auth/login', {
+            method: 'POST',
+            body: { email: email.trim().toLowerCase(), senha, manterConectado: Boolean(manterConectado) },
+          }),
+        ),
+      de,
     )
 
   // Sessão que já veio pronta da API (Criar senha): mesma resposta do login.

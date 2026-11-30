@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { destinoPorPendencia, podeAbrirSecao, situacaoDaSecao } from '../src/lib/rotas.js'
+import { destinoAposEntrar, destinoPorPendencia, podeAbrirSecao, situacaoDaSecao } from '../src/lib/rotas.js'
 
 const nav = [['projetos', 'Projetos', '/projetos']]
 
@@ -34,4 +34,22 @@ test('a guarda ignora maiúsculas, como o React Router', () => {
 
 test('endereço antigo da agenda (fora do menu desde 25/11) passa pela guarda e vai ao Dashboard', () => {
   assert.equal(situacaoDaSecao('agenda', [['dashboard', 'Dashboard', '/']]), 'liberada')
+})
+
+test('destinoAposEntrar volta ao endereço interno pedido', () => {
+  assert.equal(destinoAposEntrar('/tarefas?tarefa=t1&projeto=p1'), '/tarefas?tarefa=t1&projeto=p1')
+  assert.equal(destinoAposEntrar('/projetos/abc'), '/projetos/abc')
+  assert.equal(destinoAposEntrar('/'), '/')
+})
+
+test('destinoAposEntrar recusa o que não é caminho interno', () => {
+  for (const de of [undefined, null, '', 42, {}, 'tarefas', 'https://mal.com', '//mal.com', '/\\mal.com', 'javascript:alert(1)']) {
+    assert.equal(destinoAposEntrar(de), '/', String(de))
+  }
+})
+
+test('destinoAposEntrar não volta para telas de conta', () => {
+  for (const de of ['/login', '/LOGIN?x=1', '/senha/abc', '/esqueci-senha', '/completar-perfil']) {
+    assert.equal(destinoAposEntrar(de), '/', de)
+  }
 })

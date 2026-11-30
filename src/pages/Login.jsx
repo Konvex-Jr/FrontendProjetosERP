@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { destinoAposEntrar } from '../lib/rotas'
 import { useApp } from '../context/AppContext'
 import CascaConta from '../components/CascaConta'
 
@@ -9,16 +10,17 @@ import CascaConta from '../components/CascaConta'
  */
 export default function Login() {
   const { me, entrar, loading } = useApp()
+  const { state } = useLocation()
   const [em, setEm] = useState(''),
     [sn, setSn] = useState(''),
     [manter, setManter] = useState(false),
     [verSenha, setVerSenha] = useState(false)
-  if (me) return <Navigate to="/" replace />
+  if (me) return <Navigate to={destinoAposEntrar(state?.de)} replace />
 
   const send = async event => {
     event.preventDefault()
     try {
-      await entrar(em, sn, manter)
+      await entrar(em, sn, manter, state?.de)
     } catch {
       /* O contexto apresenta o alerta de erro. */
     }

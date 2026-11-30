@@ -41,3 +41,18 @@ export const ROTA_COMPLETAR_PERFIL = '/completar-perfil'
 export function destinoPorPendencia(pendencias) {
   return pendencias?.length ? ROTA_COMPLETAR_PERFIL : null
 }
+
+/** Telas de onde não se volta depois de entrar (voltar a elas daria volta infinita ou tela sem sentido logado). */
+const SEM_VOLTA = ['/login', '/senha/', '/esqueci-senha', ROTA_COMPLETAR_PERFIL]
+
+/**
+ * Para onde ir depois de entrar (ou de completar o perfil): o endereço guardado quando a pessoa caiu no login
+ * (`state.de`, ex.: link do e-mail `/tarefas?tarefa=X&projeto=Y`). Só caminho interno: começa com "/" e não com
+ * "//" nem "/\"; senão (ou vazio, ou tela de conta) vai ao início.
+ */
+export function destinoAposEntrar(de) {
+  if (typeof de !== 'string' || !de.startsWith('/') || de.startsWith('//') || de.startsWith('/\\')) return '/'
+  const caminho = de.split(/[?#]/)[0].toLowerCase()
+  if (SEM_VOLTA.some(r => (r.endsWith('/') ? caminho.startsWith(r) : caminho === r))) return '/'
+  return de
+}

@@ -391,7 +391,13 @@
 @media (max-width: 575.98px) {
   .av-sino { position: static }
   .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: 16px }
+  /* O painel mora no topo (z-index 8); aberto, o topo passa da barra de menu de baixo (9) para cobri-la. */
+  .hd:has(.av-painel) { z-index: 10 }
   .av-fechar { display: inline-flex }
+  /* Botões de "Para aprovar" descem para baixo do texto, alinhados ao título. */
+  .av-acao { flex-wrap: wrap }
+  .av-acao .av-botoes { width: 100%; justify-content: flex-end; padding: 0 8px 6px }
+  .av-acao .av-botoes .btn { min-height: 36px }
 }
 
 /* Cartão "Ocupação da semana": base em layout.css */

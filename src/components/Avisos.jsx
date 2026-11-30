@@ -1,22 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Ic from './Icon'
+import Avatar from './Avatar'
+import alerts from '../lib/alerts'
 import { avisos } from '../services/avisos'
-import { destinoAviso, temAlerta, textoAviso } from '../lib/avisos'
-import { fm } from '../lib/utils'
+import {
+  destinoAcao,
+  destinoAviso,
+  detalheAcao,
+  fraseEquipe,
+  fraseNovidade,
+  haQuanto,
+  seloAcao,
+  textoNumero,
+  tituloAcao,
+} from '../lib/avisos'
 
 const INTERVALO = 120000
-const GRUPOS_DE_TAREFAS = ['tarefas_atrasadas', 'tarefas_a_vencer']
 
-// A sobrecarga saiu na 32b (a 32c refaz o sininho): a situação vem pronta da API.
-const linhasDaSituacao = situacao => situacao || []
+const chaveAcao = (item, i) => `${item.motivo}:${item.tarefa?.codigo || item.capacitacao?.codigo || i}`
 
-/** Sininho da barra do topo: avisos gravados ("Novos") e situação de agora ("Agora"). */
+/**
+ * Sininho da barra do topo (32c): "Precisa de você" (o que pede ação agora), "Novidades" (avisos gravados)
+ * e "Equipe" (pessoas acima do limite, só para as visões da gestão). O número soma as duas primeiras.
+ */
 export default function Avisos({ me }) {
   const [aberto, setAberto] = useState(false)
   const [dados, setDados] = useState(null)
-  const [expandido, setExpandido] = useState({})
+  const [aprovando, setAprovando] = useState(null)
   const raiz = useRef(null)
+  const sino = useRef(null)
   const pessoa = useRef(me)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -26,7 +39,7 @@ export default function Avisos({ me }) {
   if (dona !== me) {
     setDona(me)
     setDados(null)
-    setExpandido({})
+    setAprovando(null)
     setAberto(false)
   }
   useEffect(() => {
@@ -59,27 +72,35 @@ export default function Avisos({ me }) {
     if (aberto) carregar()
   }, [aberto, carregar])
 
+  const fechar = useCallback((devolverFoco = true) => {
+    setAberto(false)
+    if (devolverFoco) sino.current?.focus()
+  }, [])
+
   useEffect(() => {
     if (!aberto) return undefined
-    const esc = e => e.key === 'Escape' && setAberto(false)
-    const fora = e => raiz.current && !raiz.current.contains(e.target) && setAberto(false)
+    const esc = e => e.key === 'Escape' && fechar()
+    const fora = e => raiz.current && !raiz.current.contains(e.target) && fechar(false)
     document.addEventListener('keydown', esc)
     document.addEventListener('mousedown', fora)
     return () => {
       document.removeEventListener('keydown', esc)
       document.removeEventListener('mousedown', fora)
     }
-  }, [aberto])
+  }, [aberto, fechar])
 
-  const naoLidos = dados?.naoLidos || 0
-  const gravados = dados?.gravados || []
-  const situacao = linhasDaSituacao(dados?.situacao)
+  const numero = dados?.numero || 0
+  const acao = dados?.acao || []
+  const novidades = dados?.novidades || []
+  const equipe = dados?.equipe || []
+  const naoLidas = novidades.filter(n => !n.lido).length
+  const agora = new Date()
 
   const ir = destino => {
-    setAberto(false)
+    fechar(false)
     if (destino) navigate(destino)
   }
-  const abrirGravado = async item => {
+  const abrirNovidade = async item => {
     const quem = me
     try {
       await avisos.marcarLidos([item.codigo])
@@ -91,13 +112,14 @@ export default function Avisos({ me }) {
         d =>
           d && {
             ...d,
-            naoLidos: item.lido ? d.naoLidos : Math.max(0, d.naoLidos - 1),
-            gravados: d.gravados.map(g => (g.codigo === item.codigo ? { ...g, lido: true } : g)),
+            numero: item.lido ? d.numero : Math.max(0, d.numero - 1),
+            novidades: d.novidades.map(g => (g.codigo === item.codigo ? { ...g, lido: true } : g)),
           },
       )
       ir(destinoAviso(item))
     }
   }
+  // "Marcar tudo como lido" só mexe nas novidades; "Precisa de você" sai sozinho quando a situação muda.
   const marcarTudo = async () => {
     const quem = me
     try {
@@ -105,76 +127,121 @@ export default function Avisos({ me }) {
     } catch {
       return
     }
-    if (pessoa.current === quem) setDados(d => d && { ...d, naoLidos: 0, gravados: d.gravados.map(g => ({ ...g, lido: true })) })
+    if (pessoa.current === quem)
+      setDados(
+        d =>
+          d && {
+            ...d,
+            numero: Math.max(0, d.numero - d.novidades.filter(g => !g.lido).length),
+            novidades: d.novidades.map(g => ({ ...g, lido: true })),
+          },
+      )
+  }
+  // Aprovar pelo painel: a regra vale no back. Com erro, recarrega também (a regra pode ter mudado).
+  const aprovar = async item => {
+    const quem = me
+    setAprovando(item.tarefa.codigo)
+    try {
+      await avisos.aprovar(item.tarefa.codigo)
+      if (pessoa.current === quem) alerts.toastSuccess('Tarefa aprovada', `"${item.tarefa.titulo}" foi concluída.`)
+    } catch (error) {
+      if (pessoa.current === quem) alerts.toastWarning('Não foi possível aprovar', error.message)
+    }
+    if (pessoa.current === quem) setAprovando(null)
+    await carregar()
   }
 
-  const vazio = !gravados.length && !situacao.length
+  const vazio = !acao.length && !novidades.length && !equipe.length
   return (
     <div className="av-sino" ref={raiz}>
       <button
+        ref={sino}
         className="tg"
-        aria-label={`Avisos (${naoLidos} não lidos)`}
+        aria-label={numero ? `Avisos (${numero} para ver)` : 'Avisos'}
         aria-expanded={aberto}
         title="Avisos"
-        onClick={() => setAberto(a => !a)}
+        onClick={() => (aberto ? fechar(false) : setAberto(true))}
       >
         <Ic k="sino" />
-        {naoLidos > 0 && <span className="av-n">{naoLidos > 99 ? '99+' : naoLidos}</span>}
-        {temAlerta(dados?.situacao) && <span className="av-ponto" aria-hidden="true" />}
+        {numero > 0 && <span className="av-n">{textoNumero(numero)}</span>}
       </button>
       {aberto && (
         <div className="av-painel" role="dialog" aria-label="Avisos">
           <div className="av-topo">
             <b>Avisos</b>
-            {naoLidos > 0 && (
+            {naoLidas > 0 && (
               <button className="btn btn-g btn-sm" onClick={marcarTudo}>
                 Marcar tudo como lido
               </button>
             )}
-            <button className="btn btn-g btn-sm av-fechar" aria-label="Fechar avisos" onClick={() => setAberto(false)}>
+            <button className="btn btn-g btn-sm av-fechar" aria-label="Fechar avisos" onClick={() => fechar()}>
               <Ic k="x" />
             </button>
           </div>
-          {vazio && <p className="av-vazio">Nada por aqui.</p>}
-          {gravados.length > 0 && (
-            <section>
-              <h6>Novos</h6>
-              {gravados.map(g => (
-                <button key={g.codigo} className={'av-item' + (g.lido ? '' : ' nao-lido')} onClick={() => abrirGravado(g)}>
-                  {textoAviso(g)}
+          {vazio && <p className="av-vazio">Tudo em dia</p>}
+          {acao.length > 0 && (
+            <section aria-label="Precisa de você">
+              <h6>Precisa de você ({acao.length})</h6>
+              {acao.map((item, i) => {
+                const selo = seloAcao(item)
+                const detalhe = detalheAcao(item, agora)
+                const destino = destinoAcao(item)
+                return (
+                  <div key={chaveAcao(item, i)} className="av-acao">
+                    <button className="av-item" onClick={() => ir(destino)}>
+                      <span className={`av-selo av-selo-${selo.tom}`}>{selo.texto}</span>
+                      <span className="av-texto">
+                        {tituloAcao(item)}
+                        {detalhe && <small>{detalhe}</small>}
+                      </span>
+                    </button>
+                    {item.motivo === 'para_aprovar' && (
+                      <span className="av-botoes">
+                        {item.podeAprovar && (
+                          <button
+                            className="btn btn-primary btn-sm"
+                            aria-label={`Aprovar a tarefa "${item.tarefa.titulo}"`}
+                            disabled={aprovando === item.tarefa.codigo}
+                            onClick={() => aprovar(item)}
+                          >
+                            {aprovando === item.tarefa.codigo ? 'Aprovando…' : 'Aprovar'}
+                          </button>
+                        )}
+                        <button
+                          className="btn btn-g btn-sm"
+                          aria-label={`Abrir a tarefa "${item.tarefa.titulo}"`}
+                          onClick={() => ir(destino)}
+                        >
+                          Abrir
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </section>
+          )}
+          {novidades.length > 0 && (
+            <section aria-label="Novidades">
+              <h6>Novidades</h6>
+              {novidades.map(n => (
+                <button key={n.codigo} className={'av-item av-novidade' + (n.lido ? '' : ' nao-lido')} onClick={() => abrirNovidade(n)}>
+                  {n.autor ? <Avatar pessoa={n.autor} /> : <span className="av-sem-autor" aria-hidden="true" />}
+                  <span className="av-texto">{fraseNovidade(n)}</span>
+                  <small className="av-quando">{haQuanto(n.criadoEm, agora)}</small>
                 </button>
               ))}
             </section>
           )}
-          {situacao.length > 0 && (
-            <section>
-              <h6>Agora</h6>
-              {situacao.map((s, i) => {
-                const chave = s.tipo + (s.codigoUsuario || s.capacitacao?.codigo || i)
-                if (GRUPOS_DE_TAREFAS.includes(s.tipo)) {
-                  const aberta = !!expandido[s.tipo]
-                  return (
-                    <div key={chave}>
-                      <button className="av-item" aria-expanded={aberta} onClick={() => setExpandido(e => ({ ...e, [s.tipo]: !aberta }))}>
-                        {textoAviso(s)}
-                      </button>
-                      {aberta &&
-                        s.tarefas.map(t => (
-                          <button key={t.codigo} className="av-item av-sub" onClick={() => ir(`/tarefas?tarefa=${t.codigo}`)}>
-                            {t.titulo}
-                            <small>{[t.projeto?.nome, t.dataFim ? `prazo ${fm(t.dataFim)}` : ''].filter(Boolean).join(', ')}</small>
-                          </button>
-                        ))}
-                    </div>
-                  )
-                }
-                const destino = destinoAviso(s)
-                return (
-                  <button key={chave} className="av-item" onClick={() => ir(destino)} disabled={!destino}>
-                    {textoAviso(s)}
-                  </button>
-                )
-              })}
+          {equipe.length > 0 && (
+            <section aria-label="Equipe">
+              <h6>Equipe</h6>
+              {equipe.map(p => (
+                <button key={p.codigo} className="av-item av-novidade" onClick={() => ir('/projetos?visao=alocacao')}>
+                  <Avatar pessoa={p} />
+                  <span className="av-texto">{fraseEquipe(p)}</span>
+                </button>
+              ))}
             </section>
           )}
         </div>

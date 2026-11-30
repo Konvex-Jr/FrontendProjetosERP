@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
@@ -58,6 +58,56 @@ const NUMEROS = [
   ['emAnalise', 'Em análise'],
   ['projetos', 'Projetos'],
 ]
+
+/**
+ * "Receber avisos por e-mail" (32c): grava na hora; com erro, volta ao valor anterior e mostra o motivo.
+ * Só no próprio perfil (a gestão não muda o de outra pessoa).
+ */
+function InterruptorEmail({ inicial, aoGravar }) {
+  const [ligado, setLigado] = useState(inicial !== false)
+  const [gravando, setGravando] = useState(false)
+  // Troca de conta com o PUT em voo: a resposta (ou o erro) da pessoa anterior não aparece para a nova.
+  const { me } = useApp()
+  const pessoa = useRef(me)
+  useEffect(() => {
+    pessoa.current = me
+  }, [me])
+  const alternar = async () => {
+    const quem = me
+    const antes = ligado
+    setLigado(!antes)
+    setGravando(true)
+    try {
+      await minhaConta.editarPerfil({ avisosEmail: !antes })
+      if (pessoa.current !== quem) return
+      alerts.toastSuccess(antes ? 'E-mails de avisos desligados' : 'E-mails de avisos ligados')
+      aoGravar()
+    } catch (error) {
+      if (pessoa.current !== quem) return
+      setLigado(antes)
+      alerts.error('Não foi possível salvar', error.message)
+    } finally {
+      if (pessoa.current === quem) setGravando(false)
+    }
+  }
+  return (
+    <div className="form-check form-switch mt-3 mb-0">
+      <input
+        className="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="avisos-email"
+        checked={ligado}
+        disabled={gravando}
+        onChange={alternar}
+      />
+      <label className="form-check-label" htmlFor="avisos-email">
+        Receber avisos por e-mail
+      </label>
+      <small className="d-block">Tarefa recebida, aprovação, devolução e prazos chegam no seu e-mail da Konvex.</small>
+    </div>
+  )
+}
 
 /** Tarefas do período (sessão 32b: contagem no lugar da %). `inicial` = semana atual, vinda do perfil. */
 function CartaoOcupacao({ codigo, inicial }) {
@@ -455,6 +505,7 @@ export default function Perfil() {
               meu && <small className="d-block mt-3">Adicione seus links em Editar meus dados.</small>
             )}
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
+            {meu && <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />}
             {meu && (
               <div className="d-flex flex-wrap gap-2 mt-3">
                 <button className="btn btn-g btn-sm" onClick={() => setTrocandoFoto(true)}>

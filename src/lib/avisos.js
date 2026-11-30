@@ -1,43 +1,106 @@
-import { fm } from './utils.js'
+import { fm, iso } from './utils.js'
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
+/** "14:00" → "14h"; "14:30" → "14h30". */
+const horaCurta = hora => {
+  if (!hora) return ''
+  const [h, m] = String(hora).split(':')
+  return `${Number(h)}h${m && m !== '00' ? m : ''}`
+}
 
-/** Texto curto de um aviso (gravado ou da situação). A API já traz os nomes. */
-export function textoAviso(item) {
-  switch (item.tipo) {
+/** "03/12 às 14h" (sem hora: só a data). */
+const quandoCapacitacao = c => (c.hora ? `${fm(c.data)} às ${horaCurta(c.hora)}` : fm(c.data))
+
+/**
+ * Selo de um item de "Precisa de você". Tom: perigo (vermelho), alerta (laranja de acento),
+ * info (azul da Konvex).
+ */
+export function seloAcao(item) {
+  switch (item.motivo) {
+    case 'atrasada':
+      return { texto: `Atrasada há ${item.dias} ${item.dias === 1 ? 'dia' : 'dias'}`, tom: 'perigo' }
+    case 'para_aprovar':
+      return { texto: 'Para aprovar', tom: 'info' }
+    case 'vence_hoje':
+      return { texto: 'Vence hoje', tom: 'alerta' }
+    case 'vence_amanha':
+      return { texto: 'Vence amanhã', tom: 'info' }
+    case 'capacitacao':
+      return { texto: item.quando === 'hoje' ? 'Capacitação hoje' : 'Capacitação amanhã', tom: item.quando === 'hoje' ? 'alerta' : 'info' }
+    default:
+      return { texto: '', tom: 'info' }
+  }
+}
+
+/** Título do item de "Precisa de você" (tarefa ou capacitação). */
+export const tituloAcao = item => item.tarefa?.titulo || item.capacitacao?.titulo || ''
+
+/** Frase completa de uma novidade (aviso gravado). A API já traz os nomes. */
+export function fraseNovidade(aviso) {
+  const quem = aviso.autor?.nome
+  const titulo = aviso.tarefa ? `"${aviso.tarefa.titulo}"` : ''
+  switch (aviso.tipo) {
     case 'tarefa_recebida':
-      return `${item.autor ? `${item.autor.nome} te deu` : 'Você recebeu'} “${item.tarefa.titulo}”`
+      return quem ? `${quem} passou a tarefa ${titulo} para você` : `Você recebeu a tarefa ${titulo}`
     case 'tarefa_para_aprovar':
-      return `Tarefa para aprovar: “${item.tarefa.titulo}”${item.autor ? `, de ${item.autor.nome}` : ''}`
+      return quem ? `${quem} pediu aprovação de ${titulo}` : `Pedido de aprovação de ${titulo}`
     case 'tarefa_aprovada':
-      return `Tarefa aprovada: “${item.tarefa.titulo}”`
+      return quem ? `${quem} aprovou ${titulo}` : `A tarefa ${titulo} foi aprovada`
     case 'tarefa_devolvida':
-      return `Tarefa devolvida: “${item.tarefa.titulo}”${item.autor ? `, por ${item.autor.nome}` : ''}`
+      return quem ? `${quem} devolveu ${titulo}` : `A tarefa ${titulo} foi devolvida`
     case 'capacitacao_nova':
-      return `Nova capacitação: ${item.capacitacao.titulo}, ${fm(item.capacitacao.data)}`
-    case 'capacitacao_proxima':
-      return `Capacitação: ${item.capacitacao.titulo}, ${fm(item.capacitacao.data)} às ${item.capacitacao.hora}`
-    case 'tarefas_atrasadas':
-      return plural(item.tarefas.length, 'tarefa atrasada', 'tarefas atrasadas')
-    case 'tarefas_a_vencer':
-      return plural(item.tarefas.length, 'tarefa a vencer', 'tarefas a vencer')
+      return `Capacitação nova: ${aviso.capacitacao.titulo}, ${quandoCapacitacao(aviso.capacitacao)}`
     default:
       return ''
   }
 }
 
-// Avisos de uma tarefa da própria pessoa (ela é responsável): abre em "Minhas tarefas".
-const DA_PESSOA = ['tarefa_recebida', 'tarefa_aprovada', 'tarefa_devolvida']
+/** Frase de uma pessoa acima do limite (seção "Equipe"). */
+export const fraseEquipe = p => `${p.nome} está com ${p.carga} ${p.carga === 1 ? 'tarefa aberta' : 'tarefas abertas'} nesta semana`
+
+/** Quanto tempo desde `quando` (ISO): agora, há N min, há N h, ontem ou dd/mm. */
+export function haQuanto(quando, agora = new Date()) {
+  const t = new Date(quando)
+  const agoraT = new Date(agora)
+  const min = Math.floor((agoraT - t) / 60000)
+  if (min < 1) return 'agora'
+  if (min < 60) return `há ${min} min`
+  if (min < 24 * 60) return `há ${Math.floor(min / 60)} h`
+  const ontem = new Date(agoraT)
+  ontem.setDate(ontem.getDate() - 1)
+  if (iso(t) === iso(ontem)) return 'ontem'
+  return fm(iso(t))
+}
+
+/** Linha de baixo do item: projeto; em "Para aprovar", quem enviou e quando; na capacitação, a hora. */
+export function detalheAcao(item, agora = new Date()) {
+  if (item.motivo === 'para_aprovar' && item.pedidoPor)
+    return `${item.pedidoPor.nome} enviou${item.pedidoEm ? ` ${haQuanto(item.pedidoEm, agora)}` : ''}`
+  if (item.capacitacao) return item.capacitacao.hora ? `às ${horaCurta(item.capacitacao.hora)}` : ''
+  return item.tarefa?.projeto?.nome || ''
+}
+
+const linkTarefa = (tarefa, comProjeto) =>
+  `/tarefas?tarefa=${tarefa.codigo}${comProjeto && tarefa.projeto ? `&projeto=${tarefa.projeto.codigo}` : ''}`
 
 /**
- * Rota do aviso; null quando é um grupo (a tela abre a lista). "Tarefa para aprovar" é de outra pessoa:
- * leva também o projeto, para a tela Tarefas procurar nele em vez de "Minhas tarefas".
+ * Rota de um item de "Precisa de você". Atrasada e a vencer são da própria pessoa ("Minhas tarefas");
+ * "Para aprovar" é tarefa de outra pessoa: leva o projeto, para a tela Tarefas procurar nele.
  */
-export function destinoAviso(item) {
-  if (DA_PESSOA.includes(item.tipo)) return `/tarefas?tarefa=${item.tarefa.codigo}`
-  if (item.tipo === 'tarefa_para_aprovar') return `/tarefas?tarefa=${item.tarefa.codigo}&projeto=${item.tarefa.projeto.codigo}`
-  if (item.tipo === 'capacitacao_nova' || item.tipo === 'capacitacao_proxima') return `/capacitacoes/${item.capacitacao.codigo}`
+export function destinoAcao(item) {
+  if (item.capacitacao) return `/capacitacoes/${item.capacitacao.codigo}`
+  if (item.tarefa) return linkTarefa(item.tarefa, item.motivo === 'para_aprovar')
   return null
 }
 
-export const temAlerta = situacao => (situacao || []).some(i => i.tipo === 'tarefas_atrasadas')
+/** Rota de uma novidade (mesma regra: "para aprovar" leva o projeto). */
+export function destinoAviso(aviso) {
+  if (aviso.capacitacao) return `/capacitacoes/${aviso.capacitacao.codigo}`
+  if (aviso.tarefa) return linkTarefa(aviso.tarefa, aviso.tipo === 'tarefa_para_aprovar')
+  return null
+}
+
+/** Número do sininho: vazio sem nada, "99+" acima de 99. */
+export const textoNumero = n => (!n || n < 1 ? '' : n > 99 ? '99+' : String(n))
+
+/** Texto do limite de sobrecarga em Configurações (singular com 1). */
+export const textoLimiteSobrecarga = n => `Sobrecarga: mais de ${n} ${Number(n) === 1 ? 'tarefa aberta' : 'tarefas abertas'} na semana`
