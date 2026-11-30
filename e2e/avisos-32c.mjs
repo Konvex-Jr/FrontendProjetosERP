@@ -13,6 +13,7 @@
  *   6. Caio desliga o e-mail no perfil; Bia passa outra tarefa; nenhum e-mail dela chega ao Caio em 70 s
  *   7. 375 px, tema escuro: painel da Bia com "Para aprovar" em tela cheia, sem rolagem horizontal; Esc fecha
  *      e o foco volta ao sino
+ *   8. deslogado, abre o link do e-mail do passo 2 (`/#/tarefas?tarefa=X&projeto=Y`), entra e a ficha da tarefa abre
  *
  * Pré-requisitos: dados fictícios no backend, API de dev gravando e-mails em .emails-dev (EMAILS_DEV) e
  * Playwright à parte:
@@ -182,6 +183,7 @@ try {
   page.on('pageerror', e => errosConsole.push(e.message))
 
   let antesCaio = 0
+  let linkEmail = ''
   await passo('1. Bia passa uma tarefa ao Caio pela tela', async () => {
     antesCaio = (await api('GET', '/avisos', null, tokenCaio)).numero
     await entrar(page, ...BIA)
@@ -203,7 +205,8 @@ try {
       .waitFor({ timeout: 10000 })
     await page.screenshot({ path: `${PRINTS}avisos-32c-2.png` })
     const email = await esperarEmail(`Nova tarefa para você: ${titulo('A')}`)
-    exigir(/Abrir tarefa: .*#\/tarefas\?tarefa=/.test(email.texto), 'e-mail sem o link "Abrir tarefa"')
+    exigir(/Abrir tarefa: .*#\/tarefas\?tarefa=[^&\s]+&projeto=[^&\s]+/.test(email.texto), 'e-mail sem o link "Abrir tarefa" com o projeto')
+    linkEmail = /Abrir tarefa: \S*(#\/tarefas\?\S+)/.exec(email.texto)[1]
     exigir(!/·/.test(email.assunto + email.texto), 'e-mail com "·"')
     await page.keyboard.press('Escape')
   })
@@ -254,13 +257,13 @@ try {
     await entrar(page, ...PRESIDENTE)
     await page.goto(`${APP}/#/configuracoes`)
     await page.locator('main button.btn-g', { hasText: /^Avisos$/ }).click() // a aba, não o sino
-    await page.getByText(/^Sobrecarga: mais de \d+ tarefas abertas na semana$/).waitFor({ timeout: 15000 })
+    await page.getByText(/^Sobrecarga: mais de \d+ tarefas? abertas? na semana$/).waitFor({ timeout: 15000 })
     await page.getByRole('button', { name: 'Editar' }).click()
     const dlg = page.locator('.modal-content', { hasText: 'Limite de sobrecarga' })
     await dlg.waitFor({ timeout: 10000 })
     await dlg.getByLabel('Tarefas abertas na semana').fill('1')
     await dlg.getByRole('button', { name: 'Salvar' }).click()
-    await page.getByText('Sobrecarga: mais de 1 tarefas abertas na semana').waitFor({ timeout: 15000 })
+    await page.getByText('Sobrecarga: mais de 1 tarefa aberta na semana').waitFor({ timeout: 15000 })
     exigir((await api('GET', '/config/avisos')).limiteSobrecarga === 1, 'limite não foi gravado')
     const painel = await abrirPainel(page)
     const equipe = painel.locator('section[aria-label="Equipe"]')
@@ -330,6 +333,22 @@ try {
     await painel.waitFor({ state: 'detached', timeout: 5000 })
     exigir(await p.evaluate(() => document.activeElement?.matches('.av-sino button.tg')), 'foco não voltou ao sino')
     await ctx2.close()
+  })
+
+  await passo('8. deslogado abre o link do e-mail, entra e a tarefa abre', async () => {
+    exigir(linkEmail, 'sem o link do e-mail do passo 2')
+    // O .env de dev manda os links para outra porta: usa só o trecho depois do "#".
+    await page.goto(`${APP}/${linkEmail}`)
+    await page.waitForSelector('input[type=email]', { timeout: 15000 })
+    await page.fill('input[type=email]', CAIO[0])
+    await page.fill('input[type=password]', CAIO[1])
+    await page.press('input[type=password]', 'Enter')
+    const ficha = page.getByRole('dialog', { name: 'Detalhes da tarefa' })
+    await ficha.waitFor({ timeout: 15000 })
+    exigir((await ficha.getByLabel('Título da tarefa').inputValue()) === titulo('A'), 'abriu outra tarefa')
+    exigir(page.url().includes('/tarefas'), `URL: ${page.url()}`)
+    await page.keyboard.press('Escape')
+    await sair(page)
   })
 } finally {
   await browser?.close()
