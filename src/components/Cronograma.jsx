@@ -193,15 +193,15 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
   const { dados: pausas } = useCarregar(() => servicoPausas.listar(), [me], { chave: `pausas:${me}` })
   if (!fases || !pausas) return <Esqueleto />
 
+  const hoje = hojeEmSaoPaulo()
   const c = montarCronograma({
     projeto: { inicio: projeto.dataInicio, fim: projeto.dataFim, membros },
     fases,
     tarefas,
     pausas,
     gente,
-    hoje: hojeEmSaoPaulo(),
+    hoje,
   })
-  const hoje = hojeEmSaoPaulo()
   const semanas = c.semanas
   const primeira = semanas[0]?.segunda
   const organiza = papel.organiza

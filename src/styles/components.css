@@ -3089,7 +3089,20 @@ tr.linha-acima td {
 }
 
 .cr-fase-nome {
-    flex: 1
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+/* A célula fixa da fase corta o que não cabe (no celular a coluna é estreita); o ⋯ fica dentro dela. */
+.cr-tab td.cr-tarefa.cr-fase-td {
+    overflow: hidden
+}
+
+.cr-fase-menu {
+    flex: none
 }
 
 .cr-fase-n {

@@ -146,8 +146,11 @@ export default function Projeto() {
     setArquivadasEstado(v)
     guardarPreferencia(me, 'arquivadas:projeto', v)
   }
-  // O cronograma (33a) mostra também as arquivadas (concluídas há mais de 14 dias).
-  const comArquivadas = arquivadas || pt === 'cronograma'
+  // Projeto geral da área não tem cronograma (33a): sabido pela lista do app ou depois da primeira carga.
+  const [geralVisto, setGeralVisto] = useState(null)
+  const geralJa = geralVisto === pid || D.p.some(x => x.id == pid && x.geralDaArea)
+  // O cronograma (33a) mostra também as arquivadas (concluídas há mais de 14 dias); no geral, nunca.
+  const comArquivadas = arquivadas || (pt === 'cronograma' && !geralJa)
   const { dados, carregando, recarregar } = useCarregar(
     () => carregarProjeto(pid, gestor, { arquivadas: comArquivadas }),
     [pid, gestor, veClientes, comArquivadas],
@@ -156,6 +159,12 @@ export default function Projeto() {
       chave: `projeto:${pid}:${gestor}:${veClientes}:${comArquivadas ? 'arq' : ''}`,
     },
   )
+  const geralCarregado = Boolean(dados?.projeto?.geralDaArea) && dados.projeto.codigo == pid
+  // Ajuste durante a renderização (padrão do React): soube agora que é geral, guarda e sai do cronograma.
+  if (geralCarregado && geralVisto !== pid) {
+    setGeralVisto(pid)
+    if (pt === 'cronograma') setPt('kanban')
+  }
   // Fases do cronograma (33a): vão para a janela da tarefa. Chave com a pessoa e o projeto (memória por aba).
   // Só quem abre o projeto completo lê as fases (cartão = 403). A chave inclui o estado para recarregar quando o projeto chegar.
   const projetoCompleto = Boolean(dados?.projeto && !dados.projeto.cartao)
