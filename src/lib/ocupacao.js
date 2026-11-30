@@ -23,9 +23,8 @@ export const ordenarPorLivre = lista =>
 /** Lista da API de ocupação → { codigo: contagem }. */
 export const contagemPorPessoa = lista => Object.fromEntries((Array.isArray(lista) ? lista : []).map(o => [o.codigoUsuario, o]))
 
-/** Pessoas com "(7 abertas)" no nome (contagem por código); quem não tem contagem fica igual. */
-export const comContagem = (pessoas, mapa = {}) =>
-  pessoas.map(u => (mapa[u.id] ? { ...u, nome: `${u.nome} (${textoContagem(mapa[u.id]).toLowerCase()})` } : u))
+/** Pessoas com `detalhe` = "7 abertas..." (contagem por código); o nome fica limpo para o chip não estourar a caixa. */
+export const comContagem = (pessoas, mapa = {}) => pessoas.map(u => (mapa[u.id] ? { ...u, detalhe: textoContagem(mapa[u.id]) } : u))
 
 /** Cartão da gestão: `livres` = até 5 com menos abertas; `comAtrasadas` = quem tem atrasadas (mais atrasadas primeiro). */
 export function resumoOcupacao(lista) {

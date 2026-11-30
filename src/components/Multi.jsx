@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { chip } from '../lib/utils'
 
-/** Múltipla escolha com busca (responsáveis, equipe). `opts` = [{ id, nome, perfil? }]; `value` = lista de ids. */
+/** Múltipla escolha com busca (responsáveis, equipe). `opts` = [{ id, nome, detalhe? }]; `detalhe` só aparece na lista; `value` = lista de ids. */
 export default function Multi({ opts, value, onChange }) {
   const [o, setO] = useState(false),
     [q, setQ] = useState(''),
@@ -44,7 +44,10 @@ export default function Multi({ opts, value, onChange }) {
           {L.map(u => (
             <div key={u.id} className={'mo' + (value.includes(u.id) ? ' on' : '')} onClick={() => tg(u.id)}>
               <input type="checkbox" className="form-check-input m-0" readOnly checked={value.includes(u.id)} />
-              {u.nome}
+              <span className="mo-nome">
+                {u.nome}
+                {u.detalhe && <small className="mo-detalhe">{u.detalhe}</small>}
+              </span>
             </div>
           ))}
           {!L.length && (
