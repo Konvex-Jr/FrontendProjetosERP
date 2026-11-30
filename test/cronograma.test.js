@@ -47,6 +47,18 @@ test('dependência fora da lista é omitida; as demais viram nº', () => {
   assert.deepEqual(r.grupos[0].tarefas[1].dependeDeN, [1])
 })
 
+test('dependências em ordem crescente de nº', () => {
+  const r = montarCronograma({
+    ...base,
+    tarefas: [
+      t('a', { faseId: 'A' }),
+      t('b', { faseId: 'A', inicio: '2026-11-11' }),
+      t('c', { faseId: 'A', inicio: '2026-11-12', dependeDe: ['b', 'a'] }),
+    ],
+  })
+  assert.deepEqual(r.grupos[0].tarefas[2].dependeDeN, [1, 2])
+})
+
 test('tarefa de 30/11 com horário conta como dia 30', () => {
   const r = montarCronograma({ ...base, tarefas: [t('a', { faseId: 'A', inicio: '2026-11-30T15:00:00Z', fim: '2026-11-30T15:00:00Z' })] })
   assert.equal(r.grupos[0].inicio, '2026-11-30')

@@ -115,7 +115,10 @@ export function montarCronograma({ projeto, fases = [], tarefas = [], pausas = [
         diasUteis: diasUteis(dia(t.inicio), dia(t.fim), pa),
         pessoas: (t.responsaveis || []).length,
         perfil: perfilDe(t.responsaveis, gente),
-        dependeDeN: (t.dependeDe || []).map(id => numeros.get(id)).filter(x => x !== undefined),
+        dependeDeN: (t.dependeDe || [])
+          .map(id => numeros.get(id))
+          .filter(x => x !== undefined)
+          .sort((a, b) => a - b),
         atrasada: t.status !== 'concluida' && t.status !== 'analise' && !!hojeIso && dia(t.fim) < hojeIso,
       })),
     }
