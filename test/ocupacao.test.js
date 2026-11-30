@@ -38,8 +38,11 @@ test('contagemPorPessoa e comContagem', () => {
         { id: 'b', nome: 'Bia' },
       ],
       mapa,
-    ).map(u => u.nome),
-    ['Ana (2 abertas)', 'Bia'],
+    ).map(u => [u.nome, u.detalhe]),
+    [
+      ['Ana', '2 abertas'],
+      ['Bia', undefined],
+    ],
   )
   assert.deepEqual(contagemPorPessoa(null), {})
 })

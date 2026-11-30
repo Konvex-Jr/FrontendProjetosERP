@@ -399,6 +399,23 @@ svg.i {
     margin-left: auto
 }
 
+.mo-nome {
+    display: flex;
+    flex-direction: column;
+    min-width: 0
+}
+
+.mo .mo-detalhe {
+    margin-left: 0;
+    color: var(--mu)
+}
+
+.mc .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left
+}
+
 .modal-backdrop {
     animation: fin .2s;
     backdrop-filter: blur(4px)
