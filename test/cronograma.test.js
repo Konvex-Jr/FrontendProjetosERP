@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { montarCronograma } from '../src/lib/cronograma.js'
+import { hojeEmSaoPaulo, montarCronograma } from '../src/lib/cronograma.js'
 
 const gente = [
   { id: 'u1', senioridade: 'senior', senioridadeRef: { nome: 'Sênior' } },
@@ -120,4 +120,9 @@ test('semanas: pausa inteira, feriado e intervalo', () => {
     r.datasImportantes.map(d => d.tipo),
     ['inicio', 'conclusao', 'feriado', 'pausa', 'prazo'],
   )
+})
+
+test('hoje em São Paulo, não em UTC', () => {
+  assert.equal(hojeEmSaoPaulo(new Date('2026-12-01T02:30:00Z')), '2026-11-30')
+  assert.equal(hojeEmSaoPaulo(new Date('2026-12-01T03:30:00Z')), '2026-12-01')
 })

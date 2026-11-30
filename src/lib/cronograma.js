@@ -144,3 +144,62 @@ export function montarCronograma({ projeto, fases = [], tarefas = [], pausas = [
 }
 
 export { ehDiaUtil }
+
+/** Dia de hoje em São Paulo, AAAA-MM-DD (o `hoje` do cronograma; nunca o dia em UTC). */
+export function hojeEmSaoPaulo(agora = new Date()) {
+  const partes = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(agora)
+      .map(p => [p.type, p.value]),
+  )
+  return `${partes.year}-${partes.month}-${partes.day}`
+}
+
+/** Posição de [inicio, fim] na grade, em semanas contadas da primeira segunda (`ate` já inclui o dia do fim). */
+export function trechoNaGrade(primeiraSegunda, inicio, fim) {
+  const semanas = s => (tempo(dia(s)) - tempo(primeiraSegunda)) / DIA / 7
+  return { de: semanas(inicio), ate: semanas(fim) + 1 / 7 }
+}
+
+/** Pausas (não feriados) que cortam [inicio, fim], recortadas ao trecho: a barra fica clara nelas. */
+export function pausasNoTrecho(inicio, fim, pausas = []) {
+  const i = dia(inicio)
+  const f = dia(fim)
+  return pausas
+    .filter(p => p.tipo === 'pausa' && dia(p.inicio) <= f && dia(p.fim) >= i)
+    .map(p => ({ inicio: dia(p.inicio) < i ? i : dia(p.inicio), fim: dia(p.fim) > f ? f : dia(p.fim) }))
+}
+
+// Lista de fases para o PUT /projetos/:codigo/fases: a ordem da lista é a ordem das fases.
+const paraGravar = f => ({
+  ...(f.codigo ? { codigo: f.codigo } : {}),
+  nome: String(f.nome || '').trim(),
+  entrega: String(f.entrega || '').trim() || null,
+  cor: f.cor,
+})
+const naOrdem = fases => [...(fases || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+
+/** Fases com `fase` trocada (mesmo código) ou acrescentada no fim. */
+export function comFase(fases, fase) {
+  const lista = naOrdem(fases).map(paraGravar)
+  const i = fase.codigo ? lista.findIndex(f => f.codigo === fase.codigo) : -1
+  if (i < 0) return [...lista, paraGravar(fase)]
+  return lista.map((f, j) => (j === i ? paraGravar(fase) : f))
+}
+
+/** Fases sem a de `codigo` (as tarefas dela vão para "Sem fase" na API). */
+export const semFase = (fases, codigo) =>
+  naOrdem(fases)
+    .filter(f => f.codigo !== codigo)
+    .map(paraGravar)
+
+/** Fases com a de `codigo` andando `delta` posições (fora dos limites, a mesma ordem). */
+export function moverFase(fases, codigo, delta) {
+  const lista = naOrdem(fases).map(paraGravar)
+  const i = lista.findIndex(f => f.codigo === codigo)
+  const j = i + delta
+  if (i < 0 || j < 0 || j >= lista.length) return lista
+  const [fase] = lista.splice(i, 1)
+  lista.splice(j, 0, fase)
+  return lista
+}

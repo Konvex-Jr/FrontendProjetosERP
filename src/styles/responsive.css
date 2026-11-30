@@ -1,7 +1,7 @@
 /*
  * Padrão responsivo (sessão 11a). Regras de celular e tablet ficam todas aqui.
  * Pontos de quebra (os do Bootstrap):
- *   até 991.98px  → menu vira barra inferior (layout.css); cronograma com nomes fixos ao rolar
+ *   até 991.98px  → menu vira barra inferior (layout.css)
  *   até 575.98px  → barra com até 4 itens + "Mais" (gaveta com todos os itens e nomes)
  *   até 575.98px  → celular: tabelas viram cartões, modais em tela cheia, filtros em 2 colunas,
  *                   kanban com colunas de 85% e encaixe, cabeçalho compacto.
@@ -97,19 +97,6 @@
   /* Com um modal aberto a barra some (ela ficava por cima do modal). */
   body:has(.modal.d-block) #menu {
     display: none
-  }
-
-  /* Cronograma: coluna de nomes menor e fixa ao rolar. */
-  .gr {
-    grid-template-columns: 140px 1fr;
-    min-width: 640px
-  }
-
-  .gl {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--c)
   }
 }
 
@@ -464,5 +451,25 @@
     grid-column: 1 / -1;
     grid-row: auto;
     justify-self: end;
+  }
+}
+
+/* Cronograma do projeto (33a): no celular, só as colunas essenciais; a coluna Tarefa já é fixa ao rolar. */
+@media (max-width: 575.98px) {
+  .cr-opc {
+    display: none
+  }
+
+  .cr-tab .cr-tarefa {
+    min-width: 140px;
+    max-width: 150px
+  }
+
+  .cr-resumo {
+    grid-template-columns: 1fr 1fr
+  }
+
+  .cr-card b {
+    font-size: 16px
   }
 }

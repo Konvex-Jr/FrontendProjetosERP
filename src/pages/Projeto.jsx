@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { DAY, d, fm, hj, nm } from '../lib/utils'
+import { fm, hj } from '../lib/utils'
 import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
 import KanbanEtapas from '../components/KanbanEtapas'
+import Cronograma from '../components/Cronograma'
 import ColunasModal from '../components/ColunasModal'
 import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
@@ -14,7 +15,7 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
 import { projetos, rotuloPrioridade } from '../services/projetos'
-import { acoesTarefa, criarDaJanela, faseDesatualizada, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
+import { acoesTarefa, criarDaJanela, faseDesatualizada, papelNasTarefas, quadroDesatualizado, tarefas } from '../services/tarefas'
 import { rascunhoNovo } from '../lib/rascunhoTarefa'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import { gravarProjeto } from '../lib/gravarProjeto'
@@ -119,14 +120,16 @@ function EquipeCalculada({ projeto }) {
 }
 
 /**
- * Página de um projeto (/projetos/:id), com as abas Tarefas (kanban ou Gantt), Visão geral, Equipe e Biblioteca.
+ * Página de um projeto (/projetos/:id), com as abas Tarefas (kanban ou cronograma), Visão geral, Equipe e Biblioteca.
  * Nas tarefas, gestão e líder organizam; quem está na equipe atual cria e conclui as suas (papelNasTarefas).
  */
 export default function Projeto() {
   const { D, form, go, me, nav, pode, refresh } = useApp(),
     { id } = useParams(),
     pid = id
-  const [pt, setPt] = useState('kanban'),
+  const [busca] = useSearchParams()
+  // `?visao=cronograma` (projeto recém-criado) abre direto no cronograma.
+  const [pt, setPt] = useState(() => (busca.get('visao') === 'cronograma' ? 'cronograma' : 'kanban')),
     [tk, setTk] = useState(null),
     [criando, setCriando] = useState(null),
     [prazo, setPrazo] = useState(''),
@@ -143,12 +146,14 @@ export default function Projeto() {
     setArquivadasEstado(v)
     guardarPreferencia(me, 'arquivadas:projeto', v)
   }
+  // O cronograma (33a) mostra também as arquivadas (concluídas há mais de 14 dias).
+  const comArquivadas = arquivadas || pt === 'cronograma'
   const { dados, carregando, recarregar } = useCarregar(
-    () => carregarProjeto(pid, gestor, { arquivadas }),
-    [pid, gestor, veClientes, arquivadas],
+    () => carregarProjeto(pid, gestor, { arquivadas: comArquivadas }),
+    [pid, gestor, veClientes, comArquivadas],
     {
       // `clientes.ver` na chave (31b): ganhar a permissão não pode reaproveitar o projeto sem os contatos (salvar os apagaria).
-      chave: `projeto:${pid}:${gestor}:${veClientes}:${arquivadas ? 'arq' : ''}`,
+      chave: `projeto:${pid}:${gestor}:${veClientes}:${comArquivadas ? 'arq' : ''}`,
     },
   )
   // Fases do cronograma (33a): vão para a janela da tarefa. Chave com a pessoa e o projeto (memória por aba).
@@ -185,6 +190,8 @@ export default function Projeto() {
   }
   const p = { id: projeto.codigo, nome: projeto.nome, membros: projeto.participacoes.filter(x => !x.dataSaida).map(x => x.usuario.codigo) }
   const ehGeral = Boolean(projeto.geralDaArea)
+  // Projeto geral da área não tem cronograma (33a).
+  const naCronograma = pt === 'cronograma' && !ehGeral
   const papel = papelNasTarefas({ me, gestao: pode('tarefas.gerirTodas'), projeto })
   // `todas` vai para a janela da tarefa (dependências); quadro e cronograma mostram só as do filtro de prazo.
   const todas = dados.tarefas,
@@ -210,13 +217,6 @@ export default function Projeto() {
   }
   const acoes = acoesTarefa(salvarTarefa)
 
-  // Escala do Gantt: do primeiro início ao último fim (+1 dia); `pc` converte data em %, `hp` é a posição de hoje.
-  const a = Math.min(...T.map(t => +d(t.inicio))),
-    z = Math.max(...T.map(t => +d(t.fim))) + DAY,
-    L = z - a,
-    pc = x => ((x - a) / L) * 100,
-    hp = pc(+h)
-
   // Grava as colunas e recarrega. A gravação que deu certo continua certa mesmo se a recarga falhar;
   // no 409 o erro devolvido é o do 409 (a janela recomeça do quadro recarregado).
   const gravarColunas = async corpo => {
@@ -232,23 +232,28 @@ export default function Projeto() {
   // Filtro de prazo (só na tela) acima do quadro e do cronograma; "Editar colunas" ao lado, no quadro.
   const barraTarefas = () => (
     <div className="fl d-flex flex-wrap gap-2 mb-2">
-      <select className="form-select w-auto" aria-label="Prazo" value={prazo} onChange={e => setPrazo(e.target.value)}>
-        {PRAZOS.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-      {pt == 'kanban' && papel.organiza && (
+      {/* O cronograma mostra todas as tarefas (o nº é do cronograma inteiro): sem filtro de prazo nem arquivadas. */}
+      {!naCronograma && (
+        <select className="form-select w-auto" aria-label="Prazo" value={prazo} onChange={e => setPrazo(e.target.value)}>
+          {PRAZOS.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+      )}
+      {!naCronograma && papel.organiza && (
         <button className="btn btn-g" onClick={() => setEditandoColunas(true)}>
           <Ic k="edit" />
           Editar colunas
         </button>
       )}
-      <label className="form-check m-0 align-self-center">
-        <input type="checkbox" className="form-check-input" checked={arquivadas} onChange={e => setArquivadas(e.target.checked)} />
-        <span className="form-check-label">Mostrar arquivadas</span>
-      </label>
+      {!naCronograma && (
+        <label className="form-check m-0 align-self-center">
+          <input type="checkbox" className="form-check-input" checked={arquivadas} onChange={e => setArquivadas(e.target.checked)} />
+          <span className="form-check-label">Mostrar arquivadas</span>
+        </label>
+      )}
       <LixeiraProjeto codigoProjeto={pid} versao={todas.map(t => t.id).join(',')} aoRestaurar={aoSalvar} />
     </div>
   )
@@ -267,53 +272,42 @@ export default function Projeto() {
     </>
   )
 
-  const gantt = () =>
-    !T.length ? (
-      <div className="card card-body">{prazo ? 'Nenhuma tarefa com este prazo.' : 'Nenhuma tarefa ainda. Use “Nova tarefa”.'}</div>
-    ) : (
-      <div className="card gt">
-        {T.map(t => {
-          const dep = todas.find(x => x.id == (t.dependeDe || [])[0]),
-            x1 = dep && pc(+d(dep.fim) + DAY),
-            x2 = dep && pc(+d(t.inicio))
-          return (
-            <div className="gr" key={t.id}>
-              <div className="gl">
-                {t.titulo}
-                <br />
-                <small style={{ fontWeight: 400 }}>{nm(D, t.responsaveis)}</small>
-                {dep && (
-                  <small className="gdl" title={'Depende de ' + dep.titulo}>
-                    <Ic k="link" />
-                    depende de {dep.titulo}
-                  </small>
-                )}
-              </div>
-              <div className="gc">
-                {hp >= 0 && hp <= 100 && <i className="hj" style={{ left: hp + '%' }} />}
-                {dep && (
-                  <>
-                    <i className="gdp" style={{ left: x1 + '%' }} />
-                    <i
-                      className={'gdd' + (x2 < x1 ? ' bad' : '')}
-                      style={{ left: Math.min(x1, x2) + '%', width: Math.abs(x2 - x1) + '%' }}
-                    />
-                  </>
-                )}
-                <div
-                  className={'gb ' + (t.status == 'concluida' ? 'c' : t.status == 'pendente' ? 'p' : '')}
-                  title={fm(t.inicio) + ' a ' + fm(t.fim)}
-                  style={{ left: pc(+d(t.inicio)) + '%', width: ((+d(t.fim) + DAY - +d(t.inicio)) / L) * 100 + '%' }}
-                />
-              </div>
-            </div>
-          )
-        })}
-        <small className="mt-2">
-          Vermelho: hoje. Verde: concluída. Azul: em andamento. Âmbar: pendente. Linha tracejada: dependência entre tarefas.
-        </small>
-      </div>
-    )
+  // Cronograma (33a): todas as tarefas fora da lixeira, inclusive arquivadas; sem o filtro de prazo.
+  const gravarFases = async lista => {
+    try {
+      await projetos.gravarFases(pid, lista)
+    } catch (e) {
+      // 409 CRONOGRAMA_MUDOU: recarrega antes de avisar, para a pessoa conferir o que mudou.
+      if (e.status === 409) await aoSalvar().catch(() => {})
+      throw e
+    }
+    await aoSalvar().catch(() => {})
+  }
+  const criarRapida = async ({ titulo, inicio, fim, faseId }) => {
+    const rascunho = rascunhoNovo({ projetoId: pid, organiza: papel.organiza, membros: p.membros, me, colunas })
+    try {
+      await tarefas.criar(pid, { ...rascunho, titulo, inicio, fim, faseId })
+      alerts.toastSuccess('Tarefa criada')
+      await aoSalvar()
+    } catch (error) {
+      if (faseDesatualizada(error)) await aoSalvar().catch(() => {})
+      alerts.error('Não foi possível criar a tarefa', error.message)
+      return false
+    }
+  }
+  const cronograma = () => (
+    <Cronograma
+      projeto={projeto}
+      membros={p.membros}
+      fases={fases}
+      tarefas={todas}
+      gente={D.u}
+      papel={papel}
+      abrir={setTk}
+      gravarFases={gravarFases}
+      criarRapida={criarRapida}
+    />
+  )
 
   const editarProjeto = () =>
     form(
@@ -397,12 +391,14 @@ export default function Projeto() {
         </div>
         {aba == 'tarefas' && (
           <div className="d-flex flex-wrap gap-2">
-            <button className={'btn btn-g' + (pt == 'kanban' ? ' on' : '')} onClick={() => setPt('kanban')}>
+            <button className={'btn btn-g' + (!naCronograma ? ' on' : '')} onClick={() => setPt('kanban')}>
               Kanban
             </button>
-            <button className={'btn btn-g' + (pt == 'gantt' ? ' on' : '')} onClick={() => setPt('gantt')}>
-              Cronograma
-            </button>
+            {!ehGeral && (
+              <button className={'btn btn-g' + (naCronograma ? ' on' : '')} onClick={() => setPt('cronograma')}>
+                Cronograma
+              </button>
+            )}
             {papel.participa && (
               <button className="btn btn-primary" onClick={() => add()}>
                 <Ic k="plus" />
@@ -416,7 +412,7 @@ export default function Projeto() {
         <Seg items={abas} value={aba} onChange={setAba} />
       </div>
       {aba == 'tarefas' && barraTarefas()}
-      {aba == 'tarefas' && (pt == 'kanban' ? kanban() : gantt())}
+      {aba == 'tarefas' && (naCronograma ? cronograma() : kanban())}
       {aba == 'geral' && geral()}
       {aba == 'biblioteca' && temBiblioteca && <ItensDoProjeto projeto={projeto} />}
       {aba == 'equipe' && ehGeral && <EquipeCalculada projeto={projeto} />}

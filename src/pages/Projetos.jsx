@@ -256,7 +256,8 @@ export default function Projetos() {
         }
         const dados = v
         const r = await executar(() => gravarProjeto(dados, p), p ? 'Projeto atualizado' : 'Projeto criado')
-        if (r && !p) go('projeto', r.codigo)
+        // Projeto novo abre já no cronograma (33a), para lançar fases e tarefas.
+        if (r && !p) go('projeto', `${r.codigo}?visao=cronograma`)
         return r === false ? false : undefined
       },
       { largo: podeClientes },
