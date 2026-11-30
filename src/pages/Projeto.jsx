@@ -152,9 +152,13 @@ export default function Projeto() {
     },
   )
   // Fases do cronograma (33a): vão para a janela da tarefa. Chave com a pessoa e o projeto (memória por aba).
-  const { dados: fases, recarregar: recarregarFases } = useCarregar(() => projetos.listarFases(pid), [pid, me], {
-    chave: `fases:${me}:${pid}`,
-  })
+  // Só quem abre o projeto completo lê as fases (cartão = 403). A chave inclui o estado para recarregar quando o projeto chegar.
+  const projetoCompleto = Boolean(dados?.projeto && !dados.projeto.cartao)
+  const { dados: fases, recarregar: recarregarFases } = useCarregar(
+    () => (projetoCompleto ? projetos.listarFases(pid) : Promise.resolve([])),
+    [pid, me, projetoCompleto],
+    { chave: `fases:${me}:${pid}:${projetoCompleto ? 'completo' : 'sem'}` },
+  )
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -428,7 +432,7 @@ export default function Projeto() {
           me={me}
           t={criando}
           colunas={colunas}
-          fases={fases || []}
+          fases={fases}
           p={p}
           T={todas}
           criar={(rascunho, arquivos) => criarDaJanela(rascunho, arquivos, { aoCriar: aoSalvar, abrir: setTk })}
@@ -444,7 +448,7 @@ export default function Projeto() {
           t={todas.find(x => x.id == tk)}
           colunas={colunas}
           mover={acoes.mover}
-          fases={fases || []}
+          fases={fases}
           p={p}
           T={todas}
           close={() => setTk(null)}
