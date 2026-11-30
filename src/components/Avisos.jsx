@@ -2,20 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Ic from './Icon'
 import { avisos } from '../services/avisos'
-import { destinoAviso, temAlerta, textoAviso } from '../lib/avisos'
-import { fm } from '../lib/utils'
+import { destinoAviso, fraseNovidade, textoNumero } from '../lib/avisos'
 
 const INTERVALO = 120000
-const GRUPOS_DE_TAREFAS = ['tarefas_atrasadas', 'tarefas_a_vencer']
-
-// A sobrecarga saiu na 32b (a 32c refaz o sininho): a situação vem pronta da API.
-const linhasDaSituacao = situacao => situacao || []
 
 /** Sininho da barra do topo: avisos gravados ("Novos") e situação de agora ("Agora"). */
 export default function Avisos({ me }) {
   const [aberto, setAberto] = useState(false)
   const [dados, setDados] = useState(null)
-  const [expandido, setExpandido] = useState({})
   const raiz = useRef(null)
   const pessoa = useRef(me)
   const navigate = useNavigate()
@@ -26,7 +20,6 @@ export default function Avisos({ me }) {
   if (dona !== me) {
     setDona(me)
     setDados(null)
-    setExpandido({})
     setAberto(false)
   }
   useEffect(() => {
@@ -71,9 +64,8 @@ export default function Avisos({ me }) {
     }
   }, [aberto])
 
-  const naoLidos = dados?.naoLidos || 0
-  const gravados = dados?.gravados || []
-  const situacao = linhasDaSituacao(dados?.situacao)
+  const naoLidos = dados?.numero || 0
+  const gravados = dados?.novidades || []
 
   const ir = destino => {
     setAberto(false)
@@ -91,8 +83,8 @@ export default function Avisos({ me }) {
         d =>
           d && {
             ...d,
-            naoLidos: item.lido ? d.naoLidos : Math.max(0, d.naoLidos - 1),
-            gravados: d.gravados.map(g => (g.codigo === item.codigo ? { ...g, lido: true } : g)),
+            numero: item.lido ? d.numero : Math.max(0, d.numero - 1),
+            novidades: d.novidades.map(g => (g.codigo === item.codigo ? { ...g, lido: true } : g)),
           },
       )
       ir(destinoAviso(item))
@@ -105,10 +97,18 @@ export default function Avisos({ me }) {
     } catch {
       return
     }
-    if (pessoa.current === quem) setDados(d => d && { ...d, naoLidos: 0, gravados: d.gravados.map(g => ({ ...g, lido: true })) })
+    if (pessoa.current === quem)
+      setDados(
+        d =>
+          d && {
+            ...d,
+            numero: (d.numero || 0) - d.novidades.filter(g => !g.lido).length,
+            novidades: d.novidades.map(g => ({ ...g, lido: true })),
+          },
+      )
   }
 
-  const vazio = !gravados.length && !situacao.length
+  const vazio = !gravados.length
   return (
     <div className="av-sino" ref={raiz}>
       <button
@@ -119,8 +119,7 @@ export default function Avisos({ me }) {
         onClick={() => setAberto(a => !a)}
       >
         <Ic k="sino" />
-        {naoLidos > 0 && <span className="av-n">{naoLidos > 99 ? '99+' : naoLidos}</span>}
-        {temAlerta(dados?.situacao) && <span className="av-ponto" aria-hidden="true" />}
+        {naoLidos > 0 && <span className="av-n">{textoNumero(naoLidos)}</span>}
       </button>
       {aberto && (
         <div className="av-painel" role="dialog" aria-label="Avisos">
@@ -141,40 +140,9 @@ export default function Avisos({ me }) {
               <h6>Novos</h6>
               {gravados.map(g => (
                 <button key={g.codigo} className={'av-item' + (g.lido ? '' : ' nao-lido')} onClick={() => abrirGravado(g)}>
-                  {textoAviso(g)}
+                  {fraseNovidade(g)}
                 </button>
               ))}
-            </section>
-          )}
-          {situacao.length > 0 && (
-            <section>
-              <h6>Agora</h6>
-              {situacao.map((s, i) => {
-                const chave = s.tipo + (s.codigoUsuario || s.capacitacao?.codigo || i)
-                if (GRUPOS_DE_TAREFAS.includes(s.tipo)) {
-                  const aberta = !!expandido[s.tipo]
-                  return (
-                    <div key={chave}>
-                      <button className="av-item" aria-expanded={aberta} onClick={() => setExpandido(e => ({ ...e, [s.tipo]: !aberta }))}>
-                        {textoAviso(s)}
-                      </button>
-                      {aberta &&
-                        s.tarefas.map(t => (
-                          <button key={t.codigo} className="av-item av-sub" onClick={() => ir(`/tarefas?tarefa=${t.codigo}`)}>
-                            {t.titulo}
-                            <small>{[t.projeto?.nome, t.dataFim ? `prazo ${fm(t.dataFim)}` : ''].filter(Boolean).join(', ')}</small>
-                          </button>
-                        ))}
-                    </div>
-                  )
-                }
-                const destino = destinoAviso(s)
-                return (
-                  <button key={chave} className="av-item" onClick={() => ir(destino)} disabled={!destino}>
-                    {textoAviso(s)}
-                  </button>
-                )
-              })}
             </section>
           )}
         </div>
