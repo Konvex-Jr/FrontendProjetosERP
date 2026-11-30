@@ -11,6 +11,8 @@ import {
   textoNumero,
   tituloAcao,
 } from '../src/lib/avisos.js'
+import { avisos } from '../src/services/avisos.js'
+import { sessao } from '../src/services/api.js'
 
 const tarefa = (titulo = 'Ata') => ({ codigo: 't1', titulo, dataFim: '2026-11-25', projeto: { codigo: 'p1', nome: 'Projeto Alfa' } })
 const capacitacao = { codigo: 'c1', titulo: 'Excel', data: '2026-12-03', hora: '14:00' }
@@ -130,5 +132,24 @@ describe('sem ponto médio', () => {
   it('nenhum texto tem "·"', () => {
     assert.ok(textos.length > 10)
     for (const t of textos) assert.ok(!JSON.stringify(t).includes('·'), t)
+  })
+})
+
+describe('aprovar pelo painel', () => {
+  it('manda statusEsperado analise (painel velho não conclui tarefa que saiu de análise)', async () => {
+    const original = globalThis.fetch
+    const chamadas = []
+    globalThis.fetch = async (url, init) => {
+      chamadas.push({ url: String(url).replace(/^https?:\/\/[^/]+/, ''), method: init.method, body: JSON.parse(init.body) })
+      return { ok: true, status: 200, text: async () => '{}' }
+    }
+    sessao.salvar({ token: 'tk', refreshToken: 'rt' })
+    try {
+      await avisos.aprovar('t9')
+    } finally {
+      globalThis.fetch = original
+      sessao.limpar()
+    }
+    assert.deepEqual(chamadas, [{ url: '/tarefas/t9/status', method: 'PATCH', body: { status: 'concluida', statusEsperado: 'analise' } }])
   })
 })

@@ -101,7 +101,9 @@ export const tarefas = {
   },
   criar: (codigoProjeto, t) => send('POST', '/tarefas', corpoNovaTarefa(codigoProjeto, t)),
   editar: (t, antes) => send('PUT', `/tarefas/${t.id}`, corpoTarefa(t, antes)),
-  alterarStatus: (codigo, status) => send('PATCH', `/tarefas/${codigo}/status`, { status }),
+  /** `statusEsperado` (32c, opcional): o back recusa com 409 TAREFA_MUDOU se a tarefa não estiver mais nele. */
+  alterarStatus: (codigo, status, statusEsperado) =>
+    send('PATCH', `/tarefas/${codigo}/status`, statusEsperado ? { status, statusEsperado } : { status }),
   /** Coluna e posição (32a): `antesDe` = tarefa que fica logo depois; null = fim da coluna. */
   mover: (codigo, codigoColuna, antesDe = null) => send('PATCH', `/tarefas/${codigo}/coluna`, { codigoColuna, antesDe: antesDe ?? null }),
   corrigirConclusao: (codigo, data) => send('PATCH', `/tarefas/${codigo}/conclusao`, { dataConclusao: dataApi(data) }),
