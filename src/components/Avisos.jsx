@@ -200,13 +200,18 @@ export default function Avisos({ me }) {
                         {item.podeAprovar && (
                           <button
                             className="btn btn-primary btn-sm"
+                            aria-label={`Aprovar a tarefa "${item.tarefa.titulo}"`}
                             disabled={aprovando === item.tarefa.codigo}
                             onClick={() => aprovar(item)}
                           >
                             {aprovando === item.tarefa.codigo ? 'Aprovando…' : 'Aprovar'}
                           </button>
                         )}
-                        <button className="btn btn-g btn-sm" onClick={() => ir(destino)}>
+                        <button
+                          className="btn btn-g btn-sm"
+                          aria-label={`Abrir a tarefa "${item.tarefa.titulo}"`}
+                          onClick={() => ir(destino)}
+                        >
                           Abrir
                         </button>
                       </span>

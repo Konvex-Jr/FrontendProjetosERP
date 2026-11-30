@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
@@ -66,19 +66,28 @@ const NUMEROS = [
 function InterruptorEmail({ inicial, aoGravar }) {
   const [ligado, setLigado] = useState(inicial !== false)
   const [gravando, setGravando] = useState(false)
+  // Troca de conta com o PUT em voo: a resposta (ou o erro) da pessoa anterior não aparece para a nova.
+  const { me } = useApp()
+  const pessoa = useRef(me)
+  useEffect(() => {
+    pessoa.current = me
+  }, [me])
   const alternar = async () => {
+    const quem = me
     const antes = ligado
     setLigado(!antes)
     setGravando(true)
     try {
       await minhaConta.editarPerfil({ avisosEmail: !antes })
+      if (pessoa.current !== quem) return
       alerts.toastSuccess(antes ? 'E-mails de avisos desligados' : 'E-mails de avisos ligados')
       aoGravar()
     } catch (error) {
+      if (pessoa.current !== quem) return
       setLigado(antes)
       alerts.error('Não foi possível salvar', error.message)
     } finally {
-      setGravando(false)
+      if (pessoa.current === quem) setGravando(false)
     }
   }
   return (
