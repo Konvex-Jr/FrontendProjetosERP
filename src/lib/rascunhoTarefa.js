@@ -43,7 +43,7 @@ function responsaveisNoProjeto(responsaveis, { organiza, membros, me }) {
 }
 
 /**
- * Rascunho de uma tarefa nova (modo criação da janela): campos vazios, prioridade P3 e a coluna clicada
+ * Rascunho de uma tarefa nova (modo criação da janela): campos vazios e a coluna clicada
  * (`colunaId`) ou a de entrada. `responsaveis` e as datas são os padrões da tela que abriu.
  */
 export function rascunhoNovo({ projetoId, organiza, membros, me, colunas, responsaveis = [], colunaId, inicio = '', fim = '' }) {
@@ -51,7 +51,6 @@ export function rascunhoNovo({ projetoId, organiza, membros, me, colunas, respon
     projetoId,
     titulo: '',
     descricao: '',
-    prioridade: 'P3',
     inicio,
     fim,
     responsaveis: responsaveisNoProjeto(responsaveis, { organiza, membros, me }),

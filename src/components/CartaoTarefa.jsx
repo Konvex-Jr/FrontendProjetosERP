@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chip, fm, PC } from '../lib/utils'
+import { chip, fm } from '../lib/utils'
 import { atrasada, permitido } from '../lib/quadro'
 import { origemTarefa } from '../services/tarefas'
 import Clipe from './Clipe'
@@ -93,7 +93,6 @@ export default function CartaoTarefa({
       }}
     >
       <span className="d-flex flex-wrap gap-1 align-items-center">
-        <span className={chip(PC[t.prioridade])}>{t.prioridade}</span>
         {lt && (
           <span className="selo-atraso" title={'Prazo: ' + fm(t.fim)}>
             Venceu em {fm(t.fim)}
@@ -119,8 +118,11 @@ export default function CartaoTarefa({
               {t.checklist.filter(x => x.feito).length}/{t.checklist.length}
             </span>
           )}
-          {t.dependeDe && (
-            <span className="bd" title="Depende de outra tarefa">
+          {(t.dependeDe || []).length > 0 && (
+            <span
+              className="bd"
+              title={t.dependeDe.length > 1 ? 'Depende de ' + t.dependeDe.length + ' tarefas' : 'Depende de outra tarefa'}
+            >
               <Ic k="link" />
             </span>
           )}

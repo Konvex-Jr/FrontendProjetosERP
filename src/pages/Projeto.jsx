@@ -14,7 +14,7 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
 import { projetos, rotuloPrioridade } from '../services/projetos'
-import { acoesTarefa, criarDaJanela, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
+import { acoesTarefa, criarDaJanela, faseDesatualizada, papelNasTarefas, quadroDesatualizado } from '../services/tarefas'
 import { rascunhoNovo } from '../lib/rascunhoTarefa'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import { gravarProjeto } from '../lib/gravarProjeto'
@@ -151,6 +151,10 @@ export default function Projeto() {
       chave: `projeto:${pid}:${gestor}:${veClientes}:${arquivadas ? 'arq' : ''}`,
     },
   )
+  // Fases do cronograma (33a): vão para a janela da tarefa. Chave com a pessoa e o projeto (memória por aba).
+  const { dados: fases, recarregar: recarregarFases } = useCarregar(() => projetos.listarFases(pid), [pid, me], {
+    chave: `fases:${me}:${pid}`,
+  })
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -171,6 +175,7 @@ export default function Projeto() {
   if (projeto.cartao) return <CartaoProjeto projeto={projeto} voltar={voltar} />
   // Depois de salvar: recarrega o projeto e os dados compartilhados (tarefas, avatares, painel).
   const aoSalvar = async () => {
+    recarregarFases().catch(() => {})
     await recarregar()
     refresh().catch(() => {})
   }
@@ -193,7 +198,8 @@ export default function Projeto() {
       await aoSalvar()
     } catch (error) {
       // Coluna apagada ou quadro mudado por outra pessoa: mostra o aviso da API e recarrega o quadro.
-      if (quadroDesatualizado(error)) await aoSalvar().catch(() => {})
+      // Fase apagada por outra pessoa (FASE_INVALIDA): o aoSalvar recarrega também as fases do seletor.
+      if (quadroDesatualizado(error) || faseDesatualizada(error)) await aoSalvar().catch(() => {})
       alerts.error('Não foi possível salvar', error.message)
       return false
     }
@@ -263,7 +269,7 @@ export default function Projeto() {
     ) : (
       <div className="card gt">
         {T.map(t => {
-          const dep = todas.find(x => x.id == t.dependeDe),
+          const dep = todas.find(x => x.id == (t.dependeDe || [])[0]),
             x1 = dep && pc(+d(dep.fim) + DAY),
             x2 = dep && pc(+d(t.inicio))
           return (
@@ -422,6 +428,7 @@ export default function Projeto() {
           me={me}
           t={criando}
           colunas={colunas}
+          fases={fases || []}
           p={p}
           T={todas}
           criar={(rascunho, arquivos) => criarDaJanela(rascunho, arquivos, { aoCriar: aoSalvar, abrir: setTk })}
@@ -437,6 +444,7 @@ export default function Projeto() {
           t={todas.find(x => x.id == tk)}
           colunas={colunas}
           mover={acoes.mover}
+          fases={fases || []}
           p={p}
           T={todas}
           close={() => setTk(null)}

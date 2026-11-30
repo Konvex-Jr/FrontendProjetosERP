@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../context/AppContext'
-import { DAY, PC, chip, d, fm, hj, nm, prog } from '../lib/utils'
+import { DAY, chip, d, fm, hj, nm, prog } from '../lib/utils'
 import Burn from '../components/Burn'
 import Table from '../components/Table'
 import Indicadores from '../components/Indicadores'
@@ -120,7 +120,6 @@ export default function Estrategia() {
               {G[tab].length ? (
                 G[tab].map(t => (
                   <div className="ag" key={t.id} onClick={() => go('projeto', t.projetoId)}>
-                    <span className={chip(PC[t.prioridade])}>{t.prioridade}</span>
                     <div>
                       <b>{t.titulo}</b>
                       <small>

@@ -13,8 +13,8 @@ export const COLUNAS = COLUNAS_SEMANA
 /** Segunda-feira da semana de hoje e a coluna de cada tarefa (ver `semanasDe`). */
 export const semanas = D => semanasDe(D.c.hoje)
 
-// Ordem dentro da coluna: prioridade (P1 primeiro) e depois prazo (sem ordem manual aqui; ela é do quadro do projeto).
-const ordem = (a, b) => (a.prioridade > b.prioridade ? 1 : a.prioridade < b.prioridade ? -1 : a.fim > b.fim ? 1 : -1)
+// Ordem dentro da coluna: prazo (sem ordem manual aqui; ela é do quadro do projeto).
+const ordem = (a, b) => (a.fim > b.fim ? 1 : a.fim < b.fim ? -1 : 0)
 
 /** O que a pessoa pode na tarefa, para o quadro por semana. */
 const podeNa = (t, papel) => ({

@@ -67,6 +67,10 @@ export const projetos = {
   editar: (codigo, dados) => send('PUT', `/projetos/${codigo}`, corpoProjeto(dados)),
   alterarStatus: (codigo, status) => send('PATCH', `/projetos/${codigo}/status`, { status }),
   excluir: codigo => send('DELETE', `/projetos/${codigo}`),
+  /** Fases do cronograma (33a): [{ codigo, nome, entrega, cor, ordem }]. */
+  listarFases: codigo => get(`/projetos/${codigo}/fases`),
+  /** `fases` = [{ codigo?, nome, entrega?, cor }] na ordem desejada; 409 `CRONOGRAMA_MUDOU` se mudou por outra pessoa. */
+  gravarFases: (codigo, fases) => send('PUT', `/projetos/${codigo}/fases`, { fases }),
   /** Colunas do quadro: `corpo` vem de `corpoColunas`; devolve as colunas salvas. */
   gravarColunas: (codigo, corpo) => send('PUT', `/projetos/${codigo}/colunas`, corpo),
   /** Líder do projeto: código de alguém da equipe atual, ou null para tirar. */

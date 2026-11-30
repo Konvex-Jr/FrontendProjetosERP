@@ -52,8 +52,10 @@ test('adaptProject and adaptTask normalize nested resource references and dates'
     dataInicio: '2026-10-02',
     dataFim: '2026-10-03',
     status: 'andamento',
-    prioridade: 'P2',
-    dependeDe: { codigo: 'task-0' },
+    dependeDe: ['task-0'],
+    codigoFase: 'fase-1',
+    prontoQuando: 'Revisado',
+    horasEstimadas: 6.5,
     responsaveis: [{ codigo: 'user-1' }],
     checklist: [{ codigo: 'item-1', texto: 'Cobrir 422', feito: 1 }],
   })
@@ -62,7 +64,16 @@ test('adaptProject and adaptTask normalize nested resource references and dates'
   assert.equal(project.inicio, '2026-10-01')
   assert.equal(task.projetoId, 'project-1')
   assert.equal('iniciativaId' in task || 'iniciativaNome' in task, false)
-  assert.equal(task.dependeDe, 'task-0')
+  assert.deepEqual(task.dependeDe, ['task-0'])
+  assert.equal(task.faseId, 'fase-1')
+  assert.equal(task.prontoQuando, 'Revisado')
+  assert.equal(task.horas, 6.5)
+  assert.equal('prioridade' in task, false)
+  const vazia = adaptTask({ codigo: 't' })
+  assert.deepEqual(vazia.dependeDe, [])
+  assert.equal(vazia.faseId, null)
+  assert.equal(vazia.horas, null)
+  assert.equal(vazia.prontoQuando, '')
   assert.deepEqual(task.responsaveis, ['user-1'])
   assert.deepEqual(task.checklist, [{ id: 'item-1', texto: 'Cobrir 422', feito: true, responsavel: undefined }])
   assert.equal(task.quantidadeAnexos, 0)

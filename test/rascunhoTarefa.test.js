@@ -6,7 +6,6 @@ const tarefa = {
   id: 't1',
   titulo: 'Relatório',
   descricao: null,
-  prioridade: 'P3',
   inicio: '2026-11-10',
   fim: '2026-11-20',
   responsaveis: ['u1'],
@@ -47,11 +46,11 @@ test('mudouRascunho: etapa e data de conclusão contam', () => {
 
 test('mudouRascunho: campo apagado volta a vazio sem contar como alteração', () => {
   assert.equal(mudouRascunho(tarefa, { ...tarefa, descricao: '' }), false)
-  assert.equal(mudouRascunho({ ...tarefa, dependeDe: undefined }, { ...tarefa }), false)
+  assert.equal(mudouRascunho({ ...tarefa, dependeDe: [] }, { ...tarefa }), false)
 })
 
 test('mudouRascunho: anexo escolhido na criação conta', () => {
-  const inicial = { titulo: '', prioridade: 'P3', responsaveis: [], checklist: [] }
+  const inicial = { titulo: '', responsaveis: [], checklist: [] }
   assert.equal(mudouRascunho(inicial, { ...inicial }), false)
   assert.equal(mudouRascunho(inicial, { ...inicial }, [{ name: 'ata.pdf' }]), true)
   assert.equal(mudouRascunho(inicial, { ...inicial, titulo: 'Nova' }), true)
@@ -78,7 +77,7 @@ test('rascunhoNovo: participante começa como responsável, na coluna de entrada
   )
   assert.equal(r.coluna, colunas[0])
   assert.equal(r.projetoId, 'p1')
-  assert.equal(r.prioridade, 'P3')
+  assert.equal('prioridade' in r, false)
   assert.deepEqual(r.checklist, [])
   assert.equal(r.inicio, '')
 })
