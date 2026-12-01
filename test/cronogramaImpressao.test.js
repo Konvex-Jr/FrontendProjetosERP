@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   cartoesResumo,
+  dentroDaGrade,
   linhaDaFase,
   marcosDoCronograma,
   mesesDaGrade,
@@ -109,4 +110,13 @@ test('marcos: prazo final e conclusão prevista, só os que existem', () => {
     { tipo: 'conclusao', texto: 'Conclusão prevista', data: '2026-12-01' },
   ])
   assert.deepEqual(marcosDoCronograma({ prazoFinal: null, conclusaoPrevista: null }), [])
+})
+
+test('dentroDaGrade: hoje fora do período não ganha linha no PDF', () => {
+  const semanas = [{ segunda: '2026-11-09' }, { segunda: '2026-11-16' }]
+  assert.equal(dentroDaGrade(semanas, '2026-11-09'), true)
+  assert.equal(dentroDaGrade(semanas, '2026-11-22'), true)
+  assert.equal(dentroDaGrade(semanas, '2026-11-23'), false)
+  assert.equal(dentroDaGrade(semanas, '2026-11-08'), false)
+  assert.equal(dentroDaGrade([], '2026-11-10'), false)
 })

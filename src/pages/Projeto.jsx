@@ -284,7 +284,11 @@ export default function Projeto() {
   // Cronograma (33a): todas as tarefas fora da lixeira, inclusive arquivadas; sem o filtro de prazo.
   const gravarFases = async lista => {
     try {
-      await projetos.gravarFases(pid, lista)
+      await projetos.gravarFases(
+        pid,
+        lista,
+        (fases || []).map(f => f.codigo),
+      )
     } catch (e) {
       // 409 CRONOGRAMA_MUDOU: recarrega antes de avisar, para a pessoa conferir o que mudou.
       if (e.status === 409) await aoSalvar().catch(() => {})

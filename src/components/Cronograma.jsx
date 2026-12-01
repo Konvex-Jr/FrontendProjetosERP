@@ -73,6 +73,16 @@ function BotaoPdf({ gerar }) {
   )
 }
 
+/**
+ * Células vazias à direita do calendário, uma por coluna (sem colSpan): as três últimas são .cr-opc, que somem no
+ * celular junto com Perfil, Depende de e Responsáveis do cabeçalho. `sem` = quantas das primeiras a linha já desenhou.
+ */
+function CelulasDireita({ sem = 0 }) {
+  return Array.from({ length: COLUNAS_DIREITA - sem }, (_, i) => (
+    <td key={i} className={i + sem >= COLUNAS_DIREITA - 3 ? 'cr-opc' : undefined} />
+  ))
+}
+
 /** Barra de um trecho no calendário, com as datas e o trecho em pausa mais claro. */
 function Barra({ primeira, inicio, fim, pausas, fase }) {
   if (!inicio || !fim) return null
@@ -155,7 +165,8 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
           </button>
         )}
       </td>
-      <td colSpan={COLUNAS_ESQUERDA - 2} className="cr-rapida-td">
+      {/* Span de 3 + uma célula .cr-opc no fim: no celular .cr-opc some e a linha segue com as colunas do cabeçalho. */}
+      <td colSpan={COLUNAS_ESQUERDA - 3} className="cr-rapida-td">
         {aberta && (
           <div className="cr-rapida-form">
             <CampoData
@@ -182,10 +193,11 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
           </div>
         )}
       </td>
+      <td className="cr-opc" />
       {semanas.map(s => (
         <td key={s.segunda} className={'cr-sem' + (s.pausa ? ' cr-pau' : '')} />
       ))}
-      <td colSpan={COLUNAS_DIREITA} />
+      <CelulasDireita />
     </tr>
   )
 }
@@ -378,18 +390,19 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                         )}
                       </div>
                     </td>
-                    <td colSpan={COLUNAS_ESQUERDA - 2} className="cr-fase-td">
+                    <td colSpan={COLUNAS_ESQUERDA - 3} className="cr-fase-td">
                       <div className="cr-fase-txt">
                         <span>{g.inicio ? `de ${curta(g.inicio)} a ${curta(g.fim)}` : '—'}</span>
                         {fase?.entrega && <span className="cr-entrega">{fase.entrega}</span>}
                         {g.progresso != null && <span className="cr-pct">{g.progresso}%</span>}
                       </div>
                     </td>
+                    <td className="cr-opc" />
                     <Calendario semanas={semanas} hoje={hoje}>
                       {primeira && <Barra fase primeira={primeira} inicio={g.inicio} fim={g.fim} pausas={pausas} />}
                     </Calendario>
                     <td className="cr-num cr-fase-du">{g.diasUteis ?? '—'}</td>
-                    <td colSpan={COLUNAS_DIREITA - 1} />
+                    <CelulasDireita sem={1} />
                   </tr>,
                   ...g.tarefas.map(t => (
                     <tr

@@ -44,6 +44,13 @@ export function cartoesResumo(c) {
   ]
 }
 
+/** O dia cai dentro da grade (da primeira segunda ao último domingo)? Fora dela, nada de linha de hoje. */
+export function dentroDaGrade(semanas, d) {
+  if (!semanas?.length || !d) return false
+  const t = tempo(dia(d))
+  return t >= tempo(semanas[0].segunda) && t < tempo(semanas[semanas.length - 1].segunda) + 7 * DIA
+}
+
 /** Posição de [inicio, fim] (inclusivos) na grade, em % da largura do calendário; cortada nas bordas. */
 export function posicaoNaGrade(semanas, inicio, fim) {
   if (!semanas?.length || !inicio || !fim) return null

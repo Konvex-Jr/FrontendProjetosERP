@@ -70,7 +70,8 @@ export const projetos = {
   /** Fases do cronograma (33a): [{ codigo, nome, entrega, cor, ordem }]. */
   listarFases: codigo => get(`/projetos/${codigo}/fases`),
   /** `fases` = [{ codigo?, nome, entrega?, cor }] na ordem desejada; 409 `CRONOGRAMA_MUDOU` se mudou por outra pessoa. */
-  gravarFases: (codigo, fases) => send('PUT', `/projetos/${codigo}/fases`, { fases }),
+  // `conhecidas`: códigos das fases que a tela tinha; se outra pessoa criou ou excluiu fase, 409.
+  gravarFases: (codigo, fases, conhecidas) => send('PUT', `/projetos/${codigo}/fases`, { fases, ...(conhecidas ? { conhecidas } : {}) }),
   /** Colunas do quadro: `corpo` vem de `corpoColunas`; devolve as colunas salvas. */
   gravarColunas: (codigo, corpo) => send('PUT', `/projetos/${codigo}/colunas`, corpo),
   /** Líder do projeto: código de alguém da equipe atual, ou null para tirar. */

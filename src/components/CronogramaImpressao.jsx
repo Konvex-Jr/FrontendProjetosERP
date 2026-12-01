@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { pausasNoTrecho } from '../lib/cronograma'
 import {
   cartoesResumo,
+  dentroDaGrade,
   curta,
   diaDaSemana,
   linhaDaFase,
@@ -52,7 +53,7 @@ function Calendario({ semanas, pausas, versao, inicio, fim, marco, comPausas = t
   const barra = posicaoNaGrade(semanas, inicio, fim)
   const larguraPx = barra ? (barra.largura / 100) * LARGURA_CAL[versao] : 0
   const claros = barra && comPausas ? pausasNoTrecho(dia(inicio), dia(fim), pausas) : []
-  const h = hoje ? posicaoNaGrade(semanas, hoje, hoje) : null
+  const h = dentroDaGrade(semanas, hoje) ? posicaoNaGrade(semanas, hoje, hoje) : null
   return (
     <div className="ci-cal" style={{ backgroundSize: `calc(100% / ${n}) 100%` }}>
       {semanas.map((s, i) =>
@@ -160,24 +161,27 @@ function VisaoGeral({ c, pausas, ordem }) {
           </tr>
         </thead>
         <tbody>
-          {c.grupos.map(g => {
-            const l = linhaDaFase(g, ordem(g))
-            return (
-              <tr key={g.fase?.codigo || 'sem'} className={'kc-' + (g.fase?.cor || 'cinza')}>
-                <td className="ci-fase-nome">
-                  <small>{l.rotulo}</small>
-                  {l.nome || 'Tarefas sem fase'}
-                </td>
-                <td>{l.entrega || '—'}</td>
-                <td>{longa(g.inicio)}</td>
-                <td className="ci-prazo">{dataComDia(g.fim)}</td>
-                <td className="ci-num">{g.diasUteis ?? '—'}</td>
-                <td className="ci-cal-td">
-                  <Calendario semanas={semanas} pausas={pausas} versao="geral" inicio={g.inicio} fim={g.fim} />
-                </td>
-              </tr>
-            )
-          })}
+          {/* Sem fase fica fora da Visão geral (vai para o cliente; spec 5.5). */}
+          {c.grupos
+            .filter(g => g.fase)
+            .map(g => {
+              const l = linhaDaFase(g, ordem(g))
+              return (
+                <tr key={g.fase?.codigo || 'sem'} className={'kc-' + (g.fase?.cor || 'cinza')}>
+                  <td className="ci-fase-nome">
+                    <small>{l.rotulo}</small>
+                    {l.nome || 'Tarefas sem fase'}
+                  </td>
+                  <td>{l.entrega || '—'}</td>
+                  <td>{longa(g.inicio)}</td>
+                  <td className="ci-prazo">{dataComDia(g.fim)}</td>
+                  <td className="ci-num">{g.diasUteis ?? '—'}</td>
+                  <td className="ci-cal-td">
+                    <Calendario semanas={semanas} pausas={pausas} versao="geral" inicio={g.inicio} fim={g.fim} />
+                  </td>
+                </tr>
+              )
+            })}
           {pausasNoPeriodo.map(p => (
             <tr key={p.codigo || p.inicio} className="ci-linha-pausa kc-cinza">
               <td className="ci-fase-nome">

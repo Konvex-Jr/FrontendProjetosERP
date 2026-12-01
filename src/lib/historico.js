@@ -71,6 +71,20 @@ function acao(e) {
       return 'mandou para a lixeira'
     case 'restaurada':
       return 'restaurou da lixeira'
+    // Cronograma (33a): a fase e as dependências vêm só com códigos, então o texto não diz os nomes.
+    case 'fase':
+      return d.depois ? 'mudou a fase' : 'tirou da fase'
+    case 'pronto_quando':
+      return d.depois ? `mudou o pronto quando para ${aspas(d.depois)}` : 'apagou o pronto quando'
+    case 'horas':
+      return d.depois != null ? `mudou as horas estimadas para ${String(d.depois).replace('.', ',')} h` : 'apagou as horas estimadas'
+    case 'dependencias': {
+      const mais = d.incluidas?.length || 0
+      const menos = d.retiradas?.length || 0
+      if (mais && !menos) return mais === 1 ? 'ligou uma dependência' : `ligou ${mais} dependências`
+      if (menos && !mais) return menos === 1 ? 'tirou uma dependência' : `tirou ${menos} dependências`
+      return 'mudou as dependências'
+    }
     default:
       return 'mudou a tarefa'
   }
