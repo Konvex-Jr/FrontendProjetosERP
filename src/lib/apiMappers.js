@@ -100,6 +100,7 @@ export function adaptTask(task) {
     faseId: task.codigoFase ?? null,
     prontoQuando: task.prontoQuando || '',
     horas: task.horasEstimadas ?? null,
+    requisitos: (task.requisitos || []).map(String),
     responsaveis: (task.responsaveis || []).map(userCode),
     quantidadeAnexos: task.quantidadeAnexos ?? 0,
     coluna: task.coluna ? adaptColuna(task.coluna) : null,
