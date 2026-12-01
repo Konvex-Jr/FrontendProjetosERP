@@ -6,6 +6,7 @@ import alerts from '../lib/alerts'
 import { comFase, hojeEmSaoPaulo, montarCronograma, moverFase, pausasNoTrecho, semFase, trechoNaGrade } from '../lib/cronograma'
 import { pausas as servicoPausas } from '../services/pausas'
 import { comFeriadosNacionais } from '../lib/feriados'
+import { daTarefa, faixas } from '../lib/requisitos'
 import ActionMenu from './ActionMenu'
 import abrirFase from './FasesModal'
 import Ic from './Icon'
@@ -20,7 +21,7 @@ const STATUS = { pendente: 'A fazer', andamento: 'Em andamento', analise: 'Em an
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 // Colunas antes do calendário (nº, Tarefa, Pronto quando, Início, Prazo limite, Status) e depois dele (como na planilha).
 const COLUNAS_ESQUERDA = 6
-const COLUNAS_DIREITA = 6
+const COLUNAS_DIREITA = 7
 
 const dia = s => (s ? String(s).slice(0, 10) : null)
 const semana = s => DIAS[new Date(`${s}T00:00:00Z`).getUTCDay()]
@@ -80,7 +81,7 @@ function BotaoPdf({ gerar }) {
  */
 function CelulasDireita({ sem = 0 }) {
   return Array.from({ length: COLUNAS_DIREITA - sem }, (_, i) => (
-    <td key={i} className={i + sem >= COLUNAS_DIREITA - 3 ? 'cr-opc' : undefined} />
+    <td key={i} className={i + sem >= COLUNAS_DIREITA - 4 ? 'cr-opc' : undefined} />
   ))
 }
 
@@ -207,10 +208,10 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
  * Cronograma do projeto (sessão 33a): resumo, grade por semana com as fases e a linha rápida.
  * `projeto` é o da API; `membros` os códigos da equipe atual; `tarefas` todas as do projeto fora da lixeira
  * (inclusive arquivadas); `gente` as pessoas (senioridade do Perfil). `papel` decide quem organiza as fases
- * (`organiza`) e quem cria tarefas (`participa`). `gravarFases(lista)` grava a lista inteira e recarrega
+ * e cria tarefas pela linha rápida (`organiza`, 33b: o cronograma é do líder e da gestão; os demais só consultam). `gravarFases(lista)` grava a lista inteira e recarrega
  * (409 `CRONOGRAMA_MUDOU` já recarregado); `criarRapida(dados)` cria a tarefa e devolve false se falhou.
  */
-export default function Cronograma({ projeto, membros, fases, tarefas, gente, papel, abrir, gravarFases, criarRapida }) {
+export default function Cronograma({ projeto, membros, fases, tarefas, gente, papel, abrir, gravarFases, criarRapida, requisitos = [] }) {
   const { form, me } = useApp()
   const { dados: cadastradas } = useCarregar(() => servicoPausas.listar(), [me], { chave: `pausas:${me}` })
   // Versão do PDF sendo impressa ('geral' | 'detalhado'); o documento só existe enquanto imprime.
@@ -234,7 +235,6 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
   const semanas = c.semanas
   const primeira = semanas[0]?.segunda
   const organiza = papel.organiza
-  const participa = papel.participa
   // Sem nenhuma fase nem tarefa, a grade mostra só o "Sem fase" com a linha rápida.
   const grupos = c.grupos.length ? c.grupos : [{ fase: null, inicio: null, fim: null, progresso: null, tarefas: [] }]
 
@@ -345,6 +345,9 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                   Depende de
                 </th>
                 <th rowSpan={2} className="cr-opc">
+                  Requisitos
+                </th>
+                <th rowSpan={2} className="cr-opc">
                   Responsáveis
                 </th>
               </tr>
@@ -442,12 +445,13 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                       <td className="cr-num">{t.pessoas}</td>
                       <td className="cr-opc">{t.perfil}</td>
                       <td className="cr-opc">{t.dependeDeN.join(', ') || '—'}</td>
+                      <td className="cr-opc cr-req">{faixas(daTarefa(t.requisitos, requisitos)) || '—'}</td>
                       <td className="cr-opc">
                         {(t.responsaveis || []).map(id => gente.find(u => u.id == id)?.nome || '—').join(', ') || '—'}
                       </td>
                     </tr>
                   )),
-                  ...(participa
+                  ...(organiza
                     ? [
                         <LinhaRapida
                           key={'r' + (fase?.codigo || 'sem')}

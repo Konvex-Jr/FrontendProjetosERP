@@ -3875,3 +3875,6 @@ button.campo-data-btn:focus-visible {
   display: inline-flex;
   gap: 0.25rem;
 }
+.cr-tab td.cr-req {
+  white-space: nowrap;
+}

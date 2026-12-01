@@ -330,6 +330,7 @@ export default function Projeto() {
       abrir={setTk}
       gravarFases={gravarFases}
       criarRapida={criarRapida}
+      requisitos={requisitos || []}
     />
   )
 
@@ -467,6 +468,7 @@ export default function Projeto() {
           t={criando}
           colunas={colunas}
           fases={fases}
+          requisitos={ehGeral ? null : requisitos || []}
           p={p}
           T={todas}
           criar={(rascunho, arquivos) => criarDaJanela(rascunho, arquivos, { aoCriar: aoSalvar, abrir: setTk })}
@@ -483,6 +485,7 @@ export default function Projeto() {
           colunas={colunas}
           mover={acoes.mover}
           fases={fases}
+          requisitos={ehGeral ? null : requisitos || []}
           p={p}
           T={todas}
           close={() => setTk(null)}
