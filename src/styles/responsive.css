@@ -480,3 +480,14 @@
     height: 40px;
   }
 }
+
+/* Requisitos (33b): no celular o código e as ações ficam na primeira linha, o texto embaixo. */
+@media (max-width: 575.98px) {
+  .req-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .req-texto {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

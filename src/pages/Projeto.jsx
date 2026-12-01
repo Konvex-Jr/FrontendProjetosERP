@@ -6,6 +6,8 @@ import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
 import KanbanEtapas from '../components/KanbanEtapas'
 import Cronograma from '../components/Cronograma'
+import RequisitosProjeto from '../components/RequisitosProjeto'
+import { requisitos as servicoRequisitos } from '../services/requisitos'
 import ColunasModal from '../components/ColunasModal'
 import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
@@ -128,8 +130,8 @@ export default function Projeto() {
     { id } = useParams(),
     pid = id
   const [busca] = useSearchParams()
-  // `?visao=cronograma` (projeto recém-criado) abre direto no cronograma.
-  const [pt, setPt] = useState(() => (busca.get('visao') === 'cronograma' ? 'cronograma' : 'kanban')),
+  // `?visao=cronograma` (projeto recém-criado) abre direto no cronograma; `?visao=requisitos` (33b) nos requisitos.
+  const [pt, setPt] = useState(() => (['cronograma', 'requisitos'].includes(busca.get('visao')) ? busca.get('visao') : 'kanban')),
     [tk, setTk] = useState(null),
     [criando, setCriando] = useState(null),
     [prazo, setPrazo] = useState(''),
@@ -163,7 +165,7 @@ export default function Projeto() {
   // Ajuste durante a renderização (padrão do React): soube agora que é geral, guarda e sai do cronograma.
   if (geralCarregado && geralVisto !== pid) {
     setGeralVisto(pid)
-    if (pt === 'cronograma') setPt('kanban')
+    if (pt === 'cronograma' || pt === 'requisitos') setPt('kanban')
   }
   // Fases do cronograma (33a): vão para a janela da tarefa. Chave com a pessoa e o projeto (memória por aba).
   // Só quem abre o projeto completo lê as fases (cartão = 403). A chave inclui o estado para recarregar quando o projeto chegar.
@@ -172,6 +174,13 @@ export default function Projeto() {
     () => (projetoCompleto ? projetos.listarFases(pid) : Promise.resolve([])),
     [pid, me, projetoCompleto],
     { chave: `fases:${me}:${pid}:${projetoCompleto ? 'completo' : 'sem'}` },
+  )
+  // Requisitos (33b): para a visão própria, a ficha da tarefa e o cronograma. O geral não tem.
+  const comRequisitos = projetoCompleto && !dados?.projeto?.geralDaArea
+  const { dados: requisitos, recarregar: recarregarRequisitos } = useCarregar(
+    () => (comRequisitos ? servicoRequisitos.listar(pid) : Promise.resolve([])),
+    [pid, me, comRequisitos],
+    { chave: `requisitos:${me}:${pid}:${comRequisitos ? 'completo' : 'sem'}` },
   )
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
@@ -194,6 +203,7 @@ export default function Projeto() {
   // Depois de salvar: recarrega o projeto e os dados compartilhados (tarefas, avatares, painel).
   const aoSalvar = async () => {
     recarregarFases().catch(() => {})
+    recarregarRequisitos().catch(() => {})
     await recarregar()
     refresh().catch(() => {})
   }
@@ -201,6 +211,7 @@ export default function Projeto() {
   const ehGeral = Boolean(projeto.geralDaArea)
   // Projeto geral da área não tem cronograma (33a).
   const naCronograma = pt === 'cronograma' && !ehGeral
+  const naRequisitos = pt === 'requisitos' && !ehGeral
   const papel = papelNasTarefas({ me, gestao: pode('tarefas.gerirTodas'), projeto })
   // `todas` vai para a janela da tarefa (dependências); quadro e cronograma mostram só as do filtro de prazo.
   const todas = dados.tarefas,
@@ -404,12 +415,17 @@ export default function Projeto() {
         </div>
         {aba == 'tarefas' && (
           <div className="d-flex flex-wrap gap-2">
-            <button className={'btn btn-g' + (!naCronograma ? ' on' : '')} onClick={() => setPt('kanban')}>
+            <button className={'btn btn-g' + (!naCronograma && !naRequisitos ? ' on' : '')} onClick={() => setPt('kanban')}>
               Kanban
             </button>
             {!ehGeral && (
               <button className={'btn btn-g' + (naCronograma ? ' on' : '')} onClick={() => setPt('cronograma')}>
                 Cronograma
+              </button>
+            )}
+            {!ehGeral && (
+              <button className={'btn btn-g' + (naRequisitos ? ' on' : '')} onClick={() => setPt('requisitos')}>
+                Requisitos
               </button>
             )}
             {papel.participa && (
@@ -424,8 +440,17 @@ export default function Projeto() {
       <div className="mb-3">
         <Seg items={abas} value={aba} onChange={setAba} />
       </div>
-      {aba == 'tarefas' && barraTarefas()}
-      {aba == 'tarefas' && (naCronograma ? cronograma() : kanban())}
+      {aba == 'tarefas' && !naRequisitos && barraTarefas()}
+      {aba == 'tarefas' && naRequisitos && (
+        <RequisitosProjeto
+          pid={pid}
+          lista={requisitos || []}
+          tarefas={todas}
+          organiza={papel.organiza}
+          recarregar={() => recarregarRequisitos()}
+        />
+      )}
+      {aba == 'tarefas' && !naRequisitos && (naCronograma ? cronograma() : kanban())}
       {aba == 'geral' && geral()}
       {aba == 'biblioteca' && temBiblioteca && <ItensDoProjeto projeto={projeto} />}
       {aba == 'equipe' && ehGeral && <EquipeCalculada projeto={projeto} />}
