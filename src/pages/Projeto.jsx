@@ -445,6 +445,7 @@ export default function Projeto() {
       {aba == 'tarefas' && naRequisitos && (
         <RequisitosProjeto
           pid={pid}
+          projeto={projeto}
           lista={requisitos || []}
           tarefas={todas}
           organiza={papel.organiza}

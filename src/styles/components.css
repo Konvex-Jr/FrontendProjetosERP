@@ -3129,6 +3129,33 @@ tr.linha-acima td {
         white-space: nowrap
     }
 
+    /* PDF dos requisitos (33c): A4 retrato; lista longa pode quebrar dentro do tipo, nunca no meio de um item. */
+    .imp-req .ci-cabeca h1 {
+        margin: 0
+    }
+
+    .imp-req .ci-requisitos {
+        margin-top: 10px
+    }
+
+    .imp-req .ci-req-grupo {
+        break-inside: auto;
+        margin-bottom: 14px
+    }
+
+    .imp-req .ci-req-grupo h3 {
+        font-size: 11pt;
+        margin: 10px 0 4px;
+        padding-bottom: 3px;
+        border-bottom: 1px solid #dee3e9;
+        break-after: avoid
+    }
+
+    .imp-req .ci-req-grupo dl div {
+        grid-template-columns: 56px 1fr;
+        padding: 3px 0
+    }
+
     .ci-datas .ci-data-prazo dt,
     .ci-datas .ci-data-prazo dd {
         color: #c64545;
