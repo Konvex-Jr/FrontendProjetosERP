@@ -3,6 +3,8 @@ import alerts from '../lib/alerts'
 import { pausas as servico } from '../services/pausas'
 import Ic from './Icon'
 import Table from './Table'
+import { useState } from 'react'
+import { feriadosNacionais } from '../lib/feriados'
 
 const TIPOS = [
   ['feriado', 'Feriado'],
@@ -100,6 +102,41 @@ export default function PausasKonvex({ lista, recarregar }) {
         rows={ordenadas.map(p => ({ ...p, id: p.codigo }))}
         vazio="Nenhuma pausa ou feriado. Use “Nova pausa ou feriado”."
       />
+      <FeriadosNacionais />
     </>
+  )
+}
+
+/** Feriados nacionais (33b): calculados pelo sistema, só leitura; o ano atual e o próximo. */
+function FeriadosNacionais() {
+  const atual = new Date().getFullYear()
+  const [ano, setAno] = useState(atual)
+  return (
+    <section className="mt-4" aria-labelledby="feriados-nacionais">
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h3 id="feriados-nacionais" className="h6 fw-bold mb-0 me-auto">
+          Feriados nacionais de {ano}
+        </h3>
+        <div className="d-flex gap-1" role="group" aria-label="Ano">
+          {[atual, atual + 1].map(a => (
+            <button key={a} className={'btn btn-g btn-sm' + (a === ano ? ' on' : '')} aria-pressed={a === ano} onClick={() => setAno(a)}>
+              {a}
+            </button>
+          ))}
+        </div>
+      </div>
+      <small className="d-block mb-2">
+        Entram sozinhos em todos os cronogramas, inclusive os que mudam de data a cada ano (Carnaval, Sexta-feira Santa e Corpus Christi).
+        Cadastre acima só os feriados locais e as pausas.
+      </small>
+      <Table
+        cols={[
+          { k: 'nome', l: 'Feriado' },
+          { k: 'inicio', l: 'Data', render: p => data(p.inicio) },
+        ]}
+        rows={feriadosNacionais(ano).map(p => ({ ...p, id: p.codigo }))}
+        vazio="Nenhum feriado."
+      />
+    </section>
   )
 }

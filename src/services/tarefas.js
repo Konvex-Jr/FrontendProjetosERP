@@ -31,6 +31,7 @@ const horasApi = v => {
 
 const lista = v => (Array.isArray(v) ? v : [])
 const mesmaLista = (a, b) => JSON.stringify(lista(a)) === JSON.stringify(lista(b))
+const mesmoConjunto = (a, b) => lista(a).length === lista(b).length && lista(a).every(c => lista(b).includes(c))
 
 /** De onde a tarefa é: o nome do projeto. */
 export const origemTarefa = t => t.projetoNome || 'Projeto'
@@ -47,6 +48,7 @@ export const corpoNovaTarefa = (codigoProjeto, t) => ({
   ...(t.prontoQuando?.trim() ? { prontoQuando: t.prontoQuando.trim() } : {}),
   ...(horasApi(t.horas) != null ? { horasEstimadas: horasApi(t.horas) } : {}),
   ...(lista(t.dependeDe).length ? { dependeDe: t.dependeDe } : {}),
+  ...(lista(t.requisitos).length ? { requisitos: t.requisitos } : {}),
   checklist: (t.checklist || []).map(i => ({
     texto: i.texto,
     feito: Boolean(i.feito),
@@ -69,6 +71,8 @@ export const corpoTarefa = (t, antes) => ({
   ...((t.faseId ?? null) !== (antes?.faseId ?? null) ? { codigoFase: t.faseId ?? null } : {}),
   ...((t.prontoQuando || '').trim() !== (antes?.prontoQuando || '').trim() ? { prontoQuando: (t.prontoQuando || '').trim() || null } : {}),
   ...(horasApi(t.horas) !== horasApi(antes?.horas) ? { horasEstimadas: horasApi(t.horas) } : {}),
+  // Requisitos (33b): só se mudou (a ordem não conta).
+  ...(!mesmoConjunto(t.requisitos, antes?.requisitos) ? { requisitos: lista(t.requisitos) } : {}),
   checklist: (t.checklist || []).map(i => ({
     codigo: i.id,
     texto: i.texto,
@@ -198,12 +202,15 @@ export function papelNasTarefas({ me, gestao, projeto }) {
   const participa = organiza || membros.includes(me)
   const podeStatus = t => (t?.pode ? Boolean(t.pode.mudarStatus) : organiza || (participa && (t.responsaveis || []).includes(me)))
   const podeEditar = t => (t?.pode ? Boolean(t.pode.editar) : organiza || (Boolean(me) && membros.includes(me) && t.criadaPorId === me))
+  // Fase, pronto quando, horas, dependências e requisitos (33b): líder e gestão; no geral, quem edita.
+  const podeCronograma = t => (t?.pode ? Boolean(t.pode.cronograma) : organiza || Boolean(projeto?.geralDaArea))
   return {
     lider,
     organiza,
     participa,
     podeStatus,
     podeEditar,
+    podeCronograma,
     podeMarcar: t => podeStatus(t) || podeEditar(t),
     podeAprovar: t => Boolean(t?.pode?.aprovar),
     // Retirar o próprio pedido do Em análise (32a): o responsável; sem `pode`, quem muda a situação.

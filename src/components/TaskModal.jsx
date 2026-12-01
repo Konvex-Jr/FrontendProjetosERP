@@ -3,6 +3,7 @@ import Ic from './Icon'
 import HistoricoTarefa from './HistoricoTarefa'
 import Anexos from './Anexos'
 import Multi from './Multi'
+import { ordenar, rotulo } from '../lib/requisitos'
 import { Prog } from './Ui'
 import SeloEtapa from './SeloEtapa'
 import Avatar from './Avatar'
@@ -193,6 +194,7 @@ export default function TaskModal({
   projetoDe,
   acoes,
   fases,
+  requisitos,
 }) {
   const criando = modo === 'criar'
   const [inicial, setOriginal] = useState(() => ({ ...t })),
@@ -215,7 +217,9 @@ export default function TaskModal({
   // Na criação, quem abriu a janela preenche tudo e marca os itens no rascunho (a API aplica a regra dos responsáveis).
   const podeEditar = criando || papel.podeEditar(t),
     podeStatus = criando || papel.podeStatus(t),
-    podeMarcar = criando || papel.podeMarcar(t)
+    podeMarcar = criando || papel.podeMarcar(t),
+    // 33b: fase, pronto quando, horas, dependências e requisitos são do líder e da gestão (no geral, de quem edita).
+    podeCronograma = papel.podeCronograma ? papel.podeCronograma(criando ? {} : t) : true
   // Aprovação (32a): tarefa em análise espera quem aprova; o responsável pode retirar o pedido.
   const emAnalise = !criando && t.status == 'analise',
     aprova = !criando && Boolean(papel.podeAprovar?.(t))
@@ -341,6 +345,7 @@ export default function TaskModal({
         membros: novo.p?.membros,
         me,
         colunas: novo.colunas,
+        podeCronograma: novo.papel.podeCronograma ? novo.papel.podeCronograma({}) : true,
       }),
     )
   }
@@ -668,40 +673,42 @@ export default function TaskModal({
                     </L>
                   )}
                   <fieldset disabled={!podeEditar}>
-                    {fases && (
-                      <L l="Fase">
-                        <select
-                          className="form-select mt-1"
-                          value={draft.faseId || ''}
-                          onChange={e => patch({ faseId: e.target.value || null })}
-                        >
-                          <option value="">Sem fase</option>
-                          {fases.map(f => (
-                            <option key={f.codigo} value={f.codigo}>
-                              {f.nome}
-                            </option>
-                          ))}
-                        </select>
+                    <fieldset disabled={!podeCronograma}>
+                      {fases && (
+                        <L l="Fase">
+                          <select
+                            className="form-select mt-1"
+                            value={draft.faseId || ''}
+                            onChange={e => patch({ faseId: e.target.value || null })}
+                          >
+                            <option value="">Sem fase</option>
+                            {fases.map(f => (
+                              <option key={f.codigo} value={f.codigo}>
+                                {f.nome}
+                              </option>
+                            ))}
+                          </select>
+                        </L>
+                      )}
+                      <L l="Pronto quando">
+                        <input
+                          className="form-control mt-1"
+                          maxLength={300}
+                          value={draft.prontoQuando || ''}
+                          onChange={e => patch({ prontoQuando: e.target.value })}
+                        />
                       </L>
-                    )}
-                    <L l="Pronto quando">
-                      <input
-                        className="form-control mt-1"
-                        maxLength={300}
-                        value={draft.prontoQuando || ''}
-                        onChange={e => patch({ prontoQuando: e.target.value })}
-                      />
-                    </L>
-                    <L l="Horas estimadas">
-                      <input
-                        className="form-control mt-1"
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        value={draft.horas ?? ''}
-                        onChange={e => patch({ horas: e.target.value })}
-                      />
-                    </L>
+                      <L l="Horas estimadas">
+                        <input
+                          className="form-control mt-1"
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={draft.horas ?? ''}
+                          onChange={e => patch({ horas: e.target.value })}
+                        />
+                      </L>
+                    </fieldset>
                     <L l="Início">
                       <CampoData
                         className="form-control mt-1"
@@ -724,7 +731,7 @@ export default function TaskModal({
                       <Multi opts={gente} value={draft.responsaveis || []} onChange={mudarResponsaveis} />
                     </fieldset>
                     {!criando && (
-                      <fieldset className="mb-3">
+                      <fieldset className="mb-3" disabled={!podeCronograma}>
                         <div className="form-label">Depende de</div>
                         <Multi
                           opts={opts.map(c => ({ id: c.id, nome: c.titulo }))}
@@ -732,6 +739,21 @@ export default function TaskModal({
                           onChange={v => patch({ dependeDe: v })}
                         />
                       </fieldset>
+                    )}
+                    {requisitos && (requisitos.length > 0 || (draft.requisitos || []).length > 0) && (
+                      <fieldset className="mb-3" disabled={!podeCronograma}>
+                        <div className="form-label">Requisitos</div>
+                        <Multi
+                          opts={ordenar(requisitos).map(r => ({ id: r.codigo, nome: `${rotulo(r)} ${r.texto}` }))}
+                          value={draft.requisitos || []}
+                          onChange={v => patch({ requisitos: v })}
+                        />
+                      </fieldset>
+                    )}
+                    {!podeCronograma && !criando && (
+                      <small className="d-block mb-3">
+                        Fase, pronto quando, horas, dependências e requisitos são do líder do projeto e da gestão.
+                      </small>
                     )}
                   </fieldset>
                   {deps.length > 0 && (

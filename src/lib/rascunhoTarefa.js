@@ -63,7 +63,7 @@ export function rascunhoNovo({ projetoId, organiza, membros, me, colunas, respon
  * Troca o projeto do rascunho de criação: refaz os responsáveis pela regra do novo projeto,
  * tira dos itens quem deixou de ser responsável e volta para a coluna de entrada do novo quadro.
  */
-export function noProjeto(rascunho, { projetoId, organiza, membros, me, colunas }) {
+export function noProjeto(rascunho, { projetoId, organiza, membros, me, colunas, podeCronograma = true }) {
   const responsaveis = responsaveisNoProjeto(rascunho.responsaveis, { organiza, membros, me })
   return {
     ...rascunho,
@@ -73,5 +73,11 @@ export function noProjeto(rascunho, { projetoId, organiza, membros, me, colunas 
       i.responsavel && !responsaveis.includes(i.responsavel) ? { ...i, responsavel: undefined } : i,
     ),
     coluna: colunaDeEntrada(colunas),
+    // 33b: fase, requisitos e dependências são do projeto anterior; pronto quando e horas só ficam com permissão
+    // (senão ficariam no rascunho com o campo travado e a API recusaria com CRONOGRAMA_SO_LIDER).
+    faseId: null,
+    requisitos: [],
+    dependeDe: [],
+    ...(podeCronograma ? {} : { prontoQuando: '', horas: null }),
   }
 }

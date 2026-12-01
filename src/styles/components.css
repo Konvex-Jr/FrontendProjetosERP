@@ -3085,6 +3085,50 @@ tr.linha-acima td {
         margin: 0
     }
 
+    /* Requisitos do projeto no fim do PDF (33b) */
+    .ci-requisitos {
+        margin-top: 16px;
+        break-before: auto
+    }
+
+    .ci-req-grupo {
+        break-inside: avoid;
+        margin-bottom: 8px
+    }
+
+    .ci-req-grupo h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        color: #0e2340;
+        margin: 6px 0 2px
+    }
+
+    .ci-req-grupo dl {
+        margin: 0
+    }
+
+    .ci-req-grupo dl div {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 8px;
+        padding: 1px 0;
+        break-inside: avoid
+    }
+
+    .ci-req-grupo dt {
+        font-weight: 700;
+        color: #0e2340
+    }
+
+    .ci-req-grupo dd {
+        margin: 0;
+        white-space: pre-wrap
+    }
+
+    .ci-det td.ci-req {
+        white-space: nowrap
+    }
+
     .ci-datas .ci-data-prazo dt,
     .ci-datas .ci-data-prazo dd {
         color: #c64545;
@@ -3824,4 +3868,57 @@ button.campo-data-btn:focus-visible {
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--ln)
+}
+
+/* Requisitos do projeto (sessão 33b) */
+.req-tipo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--ln);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.req-sigla {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--mu);
+}
+.req-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.req-item {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ln);
+}
+.req-item:last-child {
+  border-bottom: 0;
+}
+.req-cod {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--act);
+}
+.req-texto {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.req-n {
+  color: var(--mu);
+  white-space: nowrap;
+}
+.req-acoes {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.cr-tab td.cr-req {
+  white-space: nowrap;
 }
