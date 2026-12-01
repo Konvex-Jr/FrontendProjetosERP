@@ -5,6 +5,7 @@ import useCarregar from '../lib/useCarregar'
 import alerts from '../lib/alerts'
 import { comFase, hojeEmSaoPaulo, montarCronograma, moverFase, pausasNoTrecho, semFase, trechoNaGrade } from '../lib/cronograma'
 import { pausas as servicoPausas } from '../services/pausas'
+import { comFeriadosNacionais } from '../lib/feriados'
 import ActionMenu from './ActionMenu'
 import abrirFase from './FasesModal'
 import Ic from './Icon'
@@ -211,13 +212,17 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
  */
 export default function Cronograma({ projeto, membros, fases, tarefas, gente, papel, abrir, gravarFases, criarRapida }) {
   const { form, me } = useApp()
-  const { dados: pausas } = useCarregar(() => servicoPausas.listar(), [me], { chave: `pausas:${me}` })
+  const { dados: cadastradas } = useCarregar(() => servicoPausas.listar(), [me], { chave: `pausas:${me}` })
   // Versão do PDF sendo impressa ('geral' | 'detalhado'); o documento só existe enquanto imprime.
   const [pdf, setPdf] = useState(null)
   const fecharPdf = useCallback(() => setPdf(null), [])
-  if (!fases || !pausas) return <Esqueleto />
+  if (!fases || !cadastradas) return <Esqueleto />
 
   const hoje = hojeEmSaoPaulo()
+  // Feriados nacionais (33b) do ano do início ao ano seguinte ao último dia que a grade pode mostrar.
+  const ano = s => Number(String(s || hoje).slice(0, 4))
+  const ultimo = [projeto.dataFim, hoje, ...tarefas.map(t => t.fim)].filter(Boolean).reduce((m, s) => Math.max(m, ano(s)), 0)
+  const pausas = comFeriadosNacionais(cadastradas, Math.min(ano(projeto.dataInicio), ano(hoje)), ultimo + 1)
   const c = montarCronograma({
     projeto: { inicio: projeto.dataInicio, fim: projeto.dataFim, membros },
     fases,
