@@ -43,6 +43,8 @@ const P = {
   entrada: '<path d="M4 12h12M11 7l5 5-5 5M20 4v16"/>',
   move: '<path d="M4 12h16M15 7l5 5-5 5M4 5v14"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  acima: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  abaixo: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',

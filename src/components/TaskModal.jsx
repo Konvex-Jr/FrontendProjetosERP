@@ -15,6 +15,7 @@ import alerts from '../lib/alerts'
 import { conclusaoDoStatus, mudouRascunho, noProjeto } from '../lib/rascunhoTarefa'
 import { colunaDeEntrada } from '../lib/colunas'
 import { conferirArquivo, resumoFalhas, tamanhoLegivel } from '../services/anexos'
+import CampoData from './CampoData'
 
 const L = ({ l, children }) => (
   <label className="form-label w-100 mb-3">
@@ -191,6 +192,7 @@ export default function TaskModal({
   projetos,
   projetoDe,
   acoes,
+  fases,
 }) {
   const criando = modo === 'criar'
   const [inicial, setOriginal] = useState(() => ({ ...t })),
@@ -309,18 +311,20 @@ export default function TaskModal({
   }
   // Cadeia de dependências a partir de `id`; serve para não oferecer uma opção que criaria ciclo (A depende de B, B de A).
   const chain = id => {
-    const o = []
-    let x = T.find(y => y.id == id)
-    while (x && !o.includes(x.id)) {
+    const o = [],
+      fila = [id]
+    while (fila.length) {
+      const x = T.find(y => y.id == fila.pop())
+      if (!x || o.includes(x.id)) continue
       o.push(x.id)
-      x = T.find(y => y.id == x.dependeDe)
+      fila.push(...(x.dependeDe || []))
     }
     return o
   }
   // Dependência só entre tarefas do mesmo projeto (o painel global mistura projetos); a tarefa nova ainda não tem.
   const doProjeto = criando ? [] : T.filter(c => c.projetoId == t.projetoId)
   const opts = doProjeto.filter(c => c.id != t.id && !chain(c.id).includes(t.id)),
-    deps = doProjeto.filter(x => x.dependeDe == t.id)
+    deps = doProjeto.filter(x => (x.dependeDe || []).includes(t.id))
   // Responsáveis: equipe atual do projeto.
   const gente = comContagem(
     D.u.filter(u => (p?.membros || []).includes(u.id)),
@@ -652,9 +656,9 @@ export default function TaskModal({
                   {/* Fora do fieldset: quem só conclui também corrige a data. */}
                   {mostraConclusao && (
                     <L l="Concluída em">
-                      <input
+                      <CampoData
                         className="form-control mt-1"
-                        type="date"
+                        aria-label="Concluída em"
                         value={draft.conclusao || ''}
                         min={draft.inicio || undefined}
                         max={D.c.hoje}
@@ -664,23 +668,55 @@ export default function TaskModal({
                     </L>
                   )}
                   <fieldset disabled={!podeEditar}>
-                    <L l="Prioridade">
-                      <select className="form-select mt-1" value={draft.prioridade} onChange={e => patch({ prioridade: e.target.value })}>
-                        {['P1', 'P2', 'P3', 'P4'].map(x => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                    </L>
-                    <L l="Início">
+                    {fases && (
+                      <L l="Fase">
+                        <select
+                          className="form-select mt-1"
+                          value={draft.faseId || ''}
+                          onChange={e => patch({ faseId: e.target.value || null })}
+                        >
+                          <option value="">Sem fase</option>
+                          {fases.map(f => (
+                            <option key={f.codigo} value={f.codigo}>
+                              {f.nome}
+                            </option>
+                          ))}
+                        </select>
+                      </L>
+                    )}
+                    <L l="Pronto quando">
                       <input
                         className="form-control mt-1"
-                        type="date"
+                        maxLength={300}
+                        value={draft.prontoQuando || ''}
+                        onChange={e => patch({ prontoQuando: e.target.value })}
+                      />
+                    </L>
+                    <L l="Horas estimadas">
+                      <input
+                        className="form-control mt-1"
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={draft.horas ?? ''}
+                        onChange={e => patch({ horas: e.target.value })}
+                      />
+                    </L>
+                    <L l="Início">
+                      <CampoData
+                        className="form-control mt-1"
+                        aria-label="Início"
                         value={draft.inicio}
                         onChange={e => patch({ inicio: e.target.value })}
                       />
                     </L>
                     <L l="Fim">
-                      <input className="form-control mt-1" type="date" value={draft.fim} onChange={e => patch({ fim: e.target.value })} />
+                      <CampoData
+                        className="form-control mt-1"
+                        aria-label="Fim"
+                        value={draft.fim}
+                        onChange={e => patch({ fim: e.target.value })}
+                      />
                     </L>
                     {/* Responsáveis: quem edita a tarefa (32a: criar = toda a equipe, escolhendo gente da equipe). */}
                     <fieldset className="mb-3">
@@ -688,20 +724,14 @@ export default function TaskModal({
                       <Multi opts={gente} value={draft.responsaveis || []} onChange={mudarResponsaveis} />
                     </fieldset>
                     {!criando && (
-                      <L l="Depende de">
-                        <select
-                          className="form-select mt-1"
-                          value={draft.dependeDe || ''}
-                          onChange={e => patch({ dependeDe: e.target.value || undefined })}
-                        >
-                          <option value="">Nenhuma</option>
-                          {opts.map(c => (
-                            <option key={c.id} value={c.id}>
-                              {c.titulo}
-                            </option>
-                          ))}
-                        </select>
-                      </L>
+                      <fieldset className="mb-3">
+                        <div className="form-label">Depende de</div>
+                        <Multi
+                          opts={opts.map(c => ({ id: c.id, nome: c.titulo }))}
+                          value={draft.dependeDe || []}
+                          onChange={v => patch({ dependeDe: v })}
+                        />
+                      </fieldset>
                     )}
                   </fieldset>
                   {deps.length > 0 && (

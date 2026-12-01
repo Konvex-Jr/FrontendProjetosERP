@@ -775,93 +775,6 @@ svg.i {
     font-size: 13px
 }
 
-.gt {
-    overflow-x: auto;
-    padding: 8px 14px
-}
-
-.gr {
-    display: grid;
-    grid-template-columns: 180px 1fr;
-    align-items: center;
-    border-bottom: 1px solid var(--ln);
-    min-height: 44px;
-    min-width: 820px
-}
-
-.gl {
-    padding: 6px 8px;
-    font-weight: 600;
-    font-size: 14px
-}
-
-.gc {
-    position: relative;
-    height: 40px
-}
-
-.gb {
-    position: absolute;
-    top: 10px;
-    height: 20px;
-    border-radius: 8px;
-    background: var(--t);
-    transform-origin: left;
-    animation: gw .8s var(--ez) backwards
-}
-
-.gb.p {
-    background: var(--wa)
-}
-
-.gb.c {
-    background: var(--ok)
-}
-
-.hj {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--er)
-}
-
-.gdp {
-    position: absolute;
-    top: 15px;
-    width: 10px;
-    height: 10px;
-    margin-left: -5px;
-    border-radius: 50%;
-    background: var(--mu)
-}
-
-.gdd {
-    position: absolute;
-    top: 19px;
-    height: 0;
-    border-top: 2px dashed var(--mu)
-}
-
-.gdd.bad {
-    border-color: var(--er)
-}
-
-.gl small.gdl {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 400;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis
-}
-
-.gdl .i {
-    width: 12px;
-    height: 12px
-}
-
 .tt0 {
     font-size: 21px;
     font-weight: 800;
@@ -2764,6 +2677,502 @@ tr.linha-acima td {
     }
 }
 
+/* PDF do cronograma (33a): botão com a escolha da versão (tela). */
+.cr-pdf {
+    position: relative
+}
+
+.cr-pdf-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 240px;
+    padding: 4px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    background: var(--c);
+    box-shadow: 0 8px 24px var(--sh)
+}
+
+.cr-pdf-menu button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tx);
+    text-align: left
+}
+
+.cr-pdf-menu button:hover,
+.cr-pdf-menu button:focus-visible {
+    background: var(--th)
+}
+
+.cr-pdf-menu small {
+    color: var(--mu)
+}
+
+/* PDF do cronograma (33a): A4 paisagem (página com nome; a precificação segue em retrato). */
+@media print {
+    @page cronograma {
+        size: A4 landscape;
+        margin: 8mm
+    }
+
+    /* O PDF é sempre claro: fundo da página e logo original mesmo com o tema escuro ligado. */
+    :root:has(body.com-doc-impressao) {
+        color-scheme: light !important;
+        background: #fff !important
+    }
+
+    .impressao-raiz img[src*='assets/logo'] {
+        filter: none !important
+    }
+
+    .impressao-raiz.imp-crono {
+        page: cronograma;
+        font-size: 8.5pt;
+        line-height: 1.3;
+        /* Tokens do claro mesmo com o tema escuro ligado (o PDF é sempre claro). */
+        --c: #fff;
+        --t: #0e2340;
+        --td: #173458;
+        --mu: #48515e;
+        --ln: #dee3e9;
+        --er: #c64545;
+        --erb: #f8e3e3;
+        --okb: #e3f2ea;
+        --wab: #fbf0d6;
+        --wa: #d18a00;
+        --kc-cinza: #6b7686;
+        --kc-cinza-b: #eceff3;
+        --kc-azul: #3e7fd1;
+        --kc-azul-b: #e4eefb;
+        --kc-verde: #2e8b57;
+        --kc-verde-b: #e3f2ea;
+        --kc-amarelo: #d18a00;
+        --kc-amarelo-b: #fbf0d6;
+        --kc-laranja: #ff6a33;
+        --kc-laranja-b: #fde7de;
+        --kc-vermelho: #c64545;
+        --kc-vermelho-b: #f8e3e3;
+        --kc-roxo: #7b5cc4;
+        --kc-roxo-b: #ece6f8;
+        --kc-rosa: #d2478a;
+        --kc-rosa-b: #fae3ee
+    }
+
+    .imp-crono .imp-topo {
+        padding-bottom: 6px
+    }
+
+    .imp-crono h1 {
+        font-size: 15pt;
+        margin: 0
+    }
+
+    .imp-crono h2 {
+        font-size: 10pt;
+        margin: 10px 0 4px;
+        text-transform: uppercase;
+        letter-spacing: .03em
+    }
+
+    .ci-cabeca {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 24px;
+        margin: 8px 0
+    }
+
+    .ci-cabeca dl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 6px;
+        margin: 0;
+        color: #48515e
+    }
+
+    .ci-cabeca dt {
+        font-weight: 600
+    }
+
+    .ci-cabeca dd {
+        margin: 0 14px 0 0;
+        color: #141c28
+    }
+
+    .ci-cartoes {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        break-inside: avoid
+    }
+
+    .ci-cartao {
+        display: flex;
+        flex-direction: column;
+        padding: 5px 8px;
+        border: 1px solid #dee3e9;
+        border-top: 3px solid #0e2340;
+        border-radius: 4px;
+        background: #f5f6f8
+    }
+
+    .ci-cartao span {
+        font-size: 7pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #48515e
+    }
+
+    .ci-cartao b {
+        font-size: 12pt;
+        color: #0e2340
+    }
+
+    .ci-cartao small {
+        font-size: 7pt;
+        color: #48515e
+    }
+
+    .ci-cartao.ci-prazo {
+        border-top-color: #c64545
+    }
+
+    .ci-cartao.ci-prazo b,
+    .ci-cartao.ci-atraso b {
+        color: #c64545
+    }
+
+    .imp-crono table.ci-tab {
+        table-layout: fixed;
+        width: 100%;
+        border-collapse: collapse
+    }
+
+    .imp-crono .ci-tab th,
+    .imp-crono .ci-tab td {
+        padding: 3px 4px;
+        border-bottom: 1px solid #dee3e9;
+        vertical-align: middle;
+        overflow-wrap: anywhere
+    }
+
+    .imp-crono .ci-tab th {
+        background: #0e2340;
+        color: #fff;
+        font-weight: 600;
+        vertical-align: bottom
+    }
+
+    .imp-crono .ci-tab th.ci-prazo-th {
+        background: #c64545
+    }
+
+    .imp-crono .ci-tab th.ci-cal-th {
+        padding: 0
+    }
+
+    .imp-crono .ci-num {
+        text-align: center
+    }
+
+    .imp-crono .ci-geral td:nth-child(3),
+    .imp-crono .ci-geral td:nth-child(4),
+    .imp-crono .ci-det td:nth-child(4),
+    .imp-crono .ci-det td:nth-child(5) {
+        white-space: nowrap;
+        overflow-wrap: normal
+    }
+
+    .imp-crono .ci-tab td small {
+        display: block;
+        font-size: 6.5pt;
+        color: #48515e
+    }
+
+    .imp-crono .ci-tab td.ci-prazo {
+        font-weight: 700;
+        color: #c64545;
+        background: #f8e3e3
+    }
+
+    .imp-crono .ci-tab td.ci-prazo small {
+        color: #c64545
+    }
+
+    /* Calendário: cada semana é uma faixa; o fundo traça as divisões. */
+    .ci-cal-topo {
+        display: flex;
+        flex-direction: column
+    }
+
+    .ci-meses,
+    .ci-semanas {
+        display: flex
+    }
+
+    .ci-meses span {
+        min-width: 0;
+        padding: 2px 0;
+        overflow: hidden;
+        text-align: center;
+        text-transform: uppercase;
+        font-size: 6.5pt;
+        white-space: nowrap;
+        border-left: 1px solid #ffffff55
+    }
+
+    .ci-semanas span {
+        flex: 1;
+        min-width: 0;
+        padding: 2px 0;
+        overflow: visible;
+        background: #173458;
+        font-size: 6pt;
+        font-weight: 500;
+        white-space: nowrap;
+        text-align: left;
+        text-indent: 1px
+    }
+
+    .ci-semanas span.ci-pau {
+        background: #6b7686
+    }
+
+    .ci-semanas span.ci-fer {
+        box-shadow: inset 0 3px 0 #d18a00
+    }
+
+    .imp-crono .ci-tab td.ci-cal-td {
+        position: relative;
+        padding: 0
+    }
+
+    .ci-cal {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(to right, #e3e7ec 1px, transparent 1px)
+    }
+
+    .ci-cal-pau {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #e6e9ee
+    }
+
+    .ci-hoje {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1.5px;
+        margin-left: -.75px;
+        background: #c64545;
+        z-index: 2
+    }
+
+    .ci-barra {
+        position: absolute;
+        top: 22%;
+        bottom: 22%;
+        min-width: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 3px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--kc);
+        color: #fff;
+        font-size: 6pt;
+        font-weight: 700;
+        z-index: 1
+    }
+
+    .ci-barra span {
+        position: relative;
+        white-space: nowrap
+    }
+
+    .ci-barra .ci-d2 {
+        margin-left: auto
+    }
+
+    .ci-claro {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #ffffff99
+    }
+
+    .ci-barra.ci-marco {
+        min-width: 6px;
+        top: 18%;
+        bottom: 18%
+    }
+
+    .ci-barra.ci-prazo {
+        background: #c64545
+    }
+
+    .ci-barra.ci-conclusao {
+        background: #ff6a33
+    }
+
+    /* Visão geral */
+    .ci-geral tbody tr {
+        height: 26px
+    }
+
+    .ci-geral td.ci-fase-nome {
+        font-weight: 700;
+        color: var(--kc)
+    }
+
+    .ci-fase-nome small {
+        display: block;
+        font-size: 6.5pt;
+        letter-spacing: .04em
+    }
+
+    .ci-linha-pausa td {
+        color: #48515e
+    }
+
+    .ci-linha-marco.ci-prazo td.ci-fase-nome {
+        color: #c64545
+    }
+
+    .ci-linha-marco.ci-conclusao td.ci-fase-nome {
+        color: #c2410c
+    }
+
+    .ci-rodape-geral {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        break-inside: avoid
+    }
+
+    .ci-datas {
+        margin: 0
+    }
+
+    .ci-datas div {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 8px;
+        padding: 1px 0
+    }
+
+    .ci-datas dt {
+        font-weight: 700;
+        color: #0e2340
+    }
+
+    .ci-datas dd {
+        margin: 0
+    }
+
+    .ci-datas .ci-data-prazo dt,
+    .ci-datas .ci-data-prazo dd {
+        color: #c64545;
+        font-weight: 700
+    }
+
+    .ci-como-ler {
+        margin: 0;
+        padding-left: 14px
+    }
+
+    .ci-como-ler li {
+        margin-bottom: 3px
+    }
+
+    /* Detalhado */
+    .ci-legenda {
+        margin: 0 0 6px;
+        color: #48515e
+    }
+
+    .imp-crono-detalhado .ci-tab {
+        font-size: 7pt
+    }
+
+    .imp-crono-detalhado .ci-tab th {
+        font-size: 6.5pt
+    }
+
+    .ci-det tbody tr {
+        height: 24px;
+        break-inside: avoid
+    }
+
+    .ci-det tr.ci-fase > td {
+        background: var(--kc-b)
+    }
+
+    .ci-det tr.ci-fase > td.ci-fase-td {
+        background: var(--kc);
+        color: #fff
+    }
+
+    .ci-fase-td b,
+    .ci-fase-td span {
+        margin-right: 12px;
+        white-space: nowrap
+    }
+
+    .ci-fase-td b:first-child {
+        letter-spacing: .04em
+    }
+
+    .ci-det tr.ci-fase {
+        break-after: avoid
+    }
+
+    .ci-det tr.ci-ok > td:not(.ci-cal-td) {
+        background: #e3f2ea
+    }
+
+    .ci-det tr.ci-and > td:not(.ci-cal-td) {
+        background: #fbf0d6
+    }
+
+    .imp-crono .ci-det td.ci-prazo.ci-atr {
+        background: #f8e3e3
+    }
+
+    .ci-det td.ci-n {
+        font-weight: 700;
+        color: var(--kc)
+    }
+
+    .ci-det td.ci-tit {
+        font-weight: 600
+    }
+
+    .ci-det td.ci-pronto {
+        color: #48515e;
+        font-size: 6.5pt
+    }
+
+    .imp-crono .imp-rodape {
+        margin-top: 10px
+    }
+}
+
 /* Grade de permissões (sessão 31a) */
 .grade-perm .grade-perm-nome {
   min-width: 260px;
@@ -2883,4 +3292,536 @@ tr.linha-acima td {
     z-index: 3;
     padding: 8px 0;
     background: var(--bg)
+}
+
+/* Cronograma do projeto (33a): resumo, grade por semana e linha rápida. Cores das fases = paleta das colunas (.kc-<cor>). */
+.cr-resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px
+}
+
+.cr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--ln);
+    border-top: 3px solid var(--t);
+    border-radius: 6px;
+    background: var(--c)
+}
+
+.cr-card span {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--mu)
+}
+
+.cr-card b {
+    font-size: 19px;
+    line-height: 1.2;
+    color: var(--num)
+}
+
+.cr-card small {
+    font-size: 11px;
+    color: var(--mu)
+}
+
+.cr-card.cr-prazo {
+    border-top-color: var(--er)
+}
+
+.cr-card.cr-prazo b,
+.cr-card.cr-atraso b {
+    color: var(--er)
+}
+
+.cr-grade {
+    padding: 0;
+    overflow: hidden
+}
+
+.cr-rolagem {
+    overflow-x: auto
+}
+
+.cr-tab {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    min-width: max-content
+}
+
+.cr-tab th {
+    padding: 6px 8px;
+    background: var(--t);
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: bottom
+}
+
+.cr-tab th.cr-prazo-th {
+    box-shadow: inset 0 -3px 0 var(--er)
+}
+
+.cr-tab th.cr-mes {
+    padding: 4px 0;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 11px;
+    border-left: 1px solid #ffffff33
+}
+
+.cr-tab th.cr-sem-th {
+    width: var(--cr-sem);
+    min-width: var(--cr-sem);
+    padding: 6px 0 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--td)
+}
+
+.cr-tab th.cr-sem-th.cr-pau {
+    background: var(--kc-cinza)
+}
+
+.cr-tab th.cr-sem-th.cr-fer {
+    box-shadow: inset 0 5px 0 var(--wa)
+}
+
+.cr-tab td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ln);
+    background: var(--c);
+    vertical-align: middle
+}
+
+.cr-tab tr.cr-ok > td:not(.cr-sem) {
+    background: var(--okb)
+}
+
+.cr-tab tr.cr-and > td:not(.cr-sem) {
+    background: var(--wab)
+}
+
+.cr-tab td.cr-sem {
+    width: var(--cr-sem);
+    min-width: var(--cr-sem);
+    padding: 0;
+    border-left: 1px solid var(--col)
+}
+
+.cr-tab td.cr-sem.cr-pau {
+    background: color-mix(in srgb, var(--mu) 16%, var(--c))
+}
+
+.cr-tab td.cr-sem0 {
+    position: relative
+}
+
+.cr-camada {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none
+}
+
+.cr-barra {
+    position: absolute;
+    top: 50%;
+    height: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 5px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--kc);
+    color: var(--c);
+    font-size: 10px;
+    font-weight: 700;
+    pointer-events: auto
+}
+
+.cr-barra span {
+    position: relative;
+    white-space: nowrap
+}
+
+.cr-barra .cr-d2 {
+    margin-left: auto
+}
+
+.cr-barra-fase {
+    height: 8px;
+    padding: 0
+}
+
+.cr-claro {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: color-mix(in srgb, var(--c) 60%, transparent)
+}
+
+.cr-hoje {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--er);
+    z-index: 2
+}
+
+.cr-tab .cr-fixa {
+    position: sticky;
+    z-index: 2
+}
+
+.cr-tab th.cr-fixa {
+    z-index: 3
+}
+
+.cr-tab .cr-n {
+    left: 0;
+    width: 36px;
+    min-width: 36px;
+    text-align: center
+}
+
+.cr-tab td.cr-n {
+    font-weight: 700;
+    color: var(--mu)
+}
+
+.cr-tab .cr-tarefa {
+    left: 36px;
+    min-width: 220px;
+    max-width: 260px;
+    box-shadow: 1px 0 0 var(--ln)
+}
+
+.cr-tit {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tx);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer
+}
+
+.cr-tit:hover,
+.cr-tit:focus-visible {
+    color: var(--act);
+    text-decoration: underline
+}
+
+.cr-tab .cr-pronto {
+    min-width: 160px;
+    max-width: 200px
+}
+
+.cr-tab td.cr-pronto {
+    color: var(--mu);
+    font-size: 11.5px
+}
+
+.cr-tab .cr-data {
+    white-space: nowrap
+}
+
+.cr-tab .cr-data small {
+    display: block;
+    font-size: 10.5px;
+    color: var(--mu)
+}
+
+.cr-tab .cr-prazo {
+    font-weight: 700
+}
+
+.cr-tab tr > td.cr-atr,
+.cr-tab tr > td.cr-atr small {
+    color: var(--er);
+    background: var(--erb)
+}
+
+.cr-tab .cr-num {
+    text-align: center
+}
+
+.cr-tab .cr-st {
+    white-space: nowrap
+}
+
+.cr-tab tr.cr-fase > td {
+    background: var(--kc-b)
+}
+
+.cr-tab tr.cr-fase > td.cr-fase-td {
+    background: var(--kc);
+    color: var(--c)
+}
+
+.cr-fase-txt {
+    display: flex;
+    align-items: center;
+    gap: 14px
+}
+
+.cr-fase-txt > span {
+    white-space: nowrap
+}
+
+.cr-fase-nome {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+/* A célula fixa da fase corta o que não cabe (no celular a coluna é estreita); o ⋯ fica dentro dela. */
+.cr-tab td.cr-tarefa.cr-fase-td {
+    overflow: hidden
+}
+
+.cr-fase-menu {
+    flex: none
+}
+
+.cr-fase-n {
+    letter-spacing: .04em;
+    white-space: nowrap
+}
+
+.cr-entrega {
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.cr-pct {
+    font-weight: 700
+}
+
+.cr-fase-menu .dots {
+    color: inherit
+}
+
+.cr-tab td.cr-rapida-td {
+    padding: 4px 8px
+}
+
+.cr-rapida-td .btn {
+    white-space: nowrap
+}
+
+.cr-rapida-form {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.cr-rapida-form .campo-data {
+    flex: none;
+    width: 150px
+}
+
+.cr-legenda {
+    display: block;
+    padding: 8px 12px;
+    color: var(--mu)
+}
+
+/* ---------- Campo de data dd/mm/aaaa e hora (CampoData.jsx) ----------
+   O input nativo de data segue o idioma do navegador (mm/dd/aaaa em inglês); este é próprio. */
+.campo-data {
+    position: relative;
+    display: block
+}
+
+.campo-data > .form-control {
+    padding-right: 42px;
+    font-variant-numeric: tabular-nums
+}
+
+.campo-data-btn {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mu)
+}
+
+.campo-data-btn .i {
+    width: 18px;
+    height: 18px
+}
+
+button.campo-data-btn:hover:not(:disabled),
+button.campo-data-btn[aria-expanded=true] {
+    color: var(--tx);
+    background: var(--bg)
+}
+
+button.campo-data-btn:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 1px
+}
+
+.campo-data-btn:disabled,
+.campo-hora-ic {
+    pointer-events: none;
+    opacity: .6
+}
+
+.form-control-sm + .campo-data-btn {
+    width: 28px;
+    height: 28px
+}
+
+.cal-pop {
+    position: fixed;
+    z-index: 1090;
+    width: 288px;
+    max-width: calc(100vw - 16px);
+    padding: 12px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    background: var(--c);
+    color: var(--tx);
+    box-shadow: 0 12px 32px var(--sh);
+    font-size: 14px
+}
+
+.cal-topo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px
+}
+
+.cal-seta {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--tx);
+    font-size: 20px;
+    line-height: 1
+}
+
+.cal-seta:hover {
+    background: var(--bg)
+}
+
+.cal-sel {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--ln);
+    border-radius: 4px;
+    background: var(--c);
+    color: var(--tx);
+    font-weight: 600;
+    font-size: 14px
+}
+
+.cal-sel:last-of-type {
+    flex: 0 0 76px
+}
+
+.cal-grade {
+    display: grid;
+    gap: 2px
+}
+
+.cal-linha {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px
+}
+
+.cal-dsem {
+    padding: 4px 0;
+    text-align: center;
+    color: var(--mu);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.cal-dia {
+    width: 100%;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums
+}
+
+.cal-dia.fora {
+    color: var(--mu);
+    opacity: .7
+}
+
+.cal-dia:hover:not(:disabled) {
+    background: var(--bg)
+}
+
+.cal-dia.hoje {
+    border-color: var(--ac);
+    font-weight: 700
+}
+
+.cal-dia.sel,
+.cal-dia.sel:hover {
+    background: var(--t);
+    border-color: var(--t);
+    color: #fff;
+    font-weight: 700
+}
+
+.cal-dia:disabled {
+    opacity: .35;
+    text-decoration: line-through;
+    cursor: not-allowed
+}
+
+.cal-pop button:focus-visible,
+.cal-sel:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 1px
+}
+
+.cal-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--ln)
 }

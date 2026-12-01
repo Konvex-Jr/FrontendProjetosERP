@@ -62,3 +62,15 @@ test('linhaEvento: data e hora locais antes do texto', () => {
   assert.match(linha.quando, /^28\/11 \d{2}:05$/)
   assert.equal(linha.texto, 'Ana Souza aprovou')
 })
+
+test('cronograma (33a): fase, pronto quando, horas e dependências', () => {
+  const t = (tipo, dados) => textoEvento({ tipo, dados, autor: { nome: 'Ana' } })
+  assert.equal(t('fase', { antes: null, depois: 'f1' }), 'Ana mudou a fase')
+  assert.equal(t('fase', { antes: 'f1', depois: null }), 'Ana tirou da fase')
+  assert.equal(t('pronto_quando', { antes: null, depois: 'Site no ar' }), 'Ana mudou o pronto quando para “Site no ar”')
+  assert.equal(t('horas', { antes: 2, depois: 2.5 }), 'Ana mudou as horas estimadas para 2,5 h')
+  assert.equal(t('horas', { antes: 2, depois: null }), 'Ana apagou as horas estimadas')
+  assert.equal(t('dependencias', { incluidas: ['a', 'b'], retiradas: [] }), 'Ana ligou 2 dependências')
+  assert.equal(t('dependencias', { incluidas: [], retiradas: ['a'] }), 'Ana tirou uma dependência')
+  assert.equal(t('dependencias', { incluidas: ['a'], retiradas: ['b'] }), 'Ana mudou as dependências')
+})

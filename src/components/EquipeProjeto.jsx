@@ -11,6 +11,7 @@ import ChipOcupacao from './ChipOcupacao'
 import { contagemPorPessoa } from '../lib/ocupacao'
 import { rotuloStatus } from '../services/pessoas'
 import { rotuloComContagem } from '../lib/alocacao'
+import { hojeEmSaoPaulo } from '../lib/cronograma'
 
 /**
  * Aba Equipe (RF-022, PR-06): função, responsabilidades, ocupação da semana e histórico.
@@ -68,6 +69,27 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
       v => salvar(() => equipe.editar(projeto.codigo, p.codigo, v), 'Participação atualizada'),
     )
 
+  // Sessão 33a: corrigir a entrada (e a saída, de quem já saiu). Nenhuma das duas no futuro.
+  const editarDatas = p => {
+    const hoje = hojeEmSaoPaulo()
+    const dia = d => (d ? String(d).slice(0, 10) : '')
+    form(
+      `Datas de ${p.usuario.nome} no projeto`,
+      [
+        { k: 'dataEntrada', l: 'Entrada no projeto', t: 'date', max: hoje },
+        ...(p.dataSaida ? [{ k: 'dataSaida', l: 'Saída do projeto', t: 'date', max: hoje }] : []),
+      ],
+      { dataEntrada: dia(p.dataEntrada), ...(p.dataSaida ? { dataSaida: dia(p.dataSaida) } : {}) },
+      v => {
+        if (v.dataSaida && v.dataSaida < v.dataEntrada) {
+          alerts.error('Datas inválidas', 'A saída não pode ser antes da entrada.')
+          return false
+        }
+        return salvar(() => equipe.editarDatas(projeto.codigo, p.codigo, v), 'Datas atualizadas')
+      },
+    )
+  }
+
   const encerrar = p =>
     form(
       `Tirar ${p.usuario.nome} da equipe`,
@@ -124,6 +146,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
               <ActionMenu
                 items={[
                   ['edit', 'Editar', () => editar(p)],
+                  ['agenda', 'Editar datas', () => editarDatas(p)],
                   ['star', ehLider(p) ? 'Tirar liderança' : 'Tornar líder', () => definirLider(p)],
                   ['undo', 'Tirar da equipe', () => encerrar(p), 1],
                 ]}
@@ -137,6 +160,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
     { k: 'nome', l: 'Pessoa', get: p => p.usuario.nome, render: pessoa },
     { k: 'funcao', l: 'Função', get: p => p.funcao || '—' },
     { k: 'periodo', l: 'Período', get: p => String(p.dataEntrada), render: p => fd(p.dataEntrada) + ' a ' + fd(p.dataSaida) },
+    ...(gestor ? [{ l: 'Ações', render: p => <ActionMenu items={[['agenda', 'Editar datas', () => editarDatas(p)]]} /> }] : []),
   ]
 
   return (

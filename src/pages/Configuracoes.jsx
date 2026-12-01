@@ -10,6 +10,8 @@ import Esqueleto from '../components/Esqueleto'
 import { configuracoes } from '../services/pessoas'
 import { abasConfiguracoes } from '../lib/permissoes'
 import GradePermissoes from '../components/GradePermissoes'
+import PausasKonvex from '../components/PausasKonvex'
+import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
 import { textoLimiteSobrecarga } from '../lib/avisos'
 
@@ -32,15 +34,17 @@ export function dadosDaTela(contexto) {
   return {
     chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}:${veAvisos ? 'avisos' : 'sem-avisos'}`,
     carregar: async () => {
-      const [areas, cargos, senioridades, grade, classes, avisos] = await Promise.all([
+      const [areas, cargos, senioridades, grade, classes, avisos, pausas] = await Promise.all([
         configuracoes.areas(),
         configuracoes.cargos(),
         configuracoes.senioridades(),
         veGrade ? configuracoes.permissoes() : null,
         configuracoes.classes(),
         veAvisos ? configAvisos.obter() : null,
+        // Pausas e feriados (33a): a aba é de quem tem `config.estrutura`, como Avisos.
+        veAvisos ? servicoPausas.listar() : null,
       ])
-      return { areas, cargos, senioridades, grade, classes, avisos }
+      return { areas, cargos, senioridades, grade, classes, avisos, pausas }
     },
   }
 }
@@ -62,7 +66,7 @@ export default function Configuracoes() {
       </>
     )
 
-  const { areas, cargos, senioridades, grade, classes = [], avisos } = dados
+  const { areas, cargos, senioridades, grade, classes = [], avisos, pausas } = dados
   const nomeArea = codigo => areas.find(a => a.codigo === codigo)?.nome || '—'
 
   const salvar = async (acao, sucesso) => {
@@ -292,6 +296,12 @@ export default function Configuracoes() {
             </div>
             {editarBotao(editarLimite)}
           </div>
+        ) : (
+          <Esqueleto />
+        )
+      ) : aba === 'pausas' ? (
+        pausas ? (
+          <PausasKonvex lista={pausas} recarregar={recarregar} />
         ) : (
           <Esqueleto />
         )

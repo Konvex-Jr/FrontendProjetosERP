@@ -31,6 +31,8 @@ const PROJETO = 'Loja Aurora (e2e)'
 const CONTRATO = 'Contrato Loja Aurora (e2e)'
 const CLASSE = 'ERP (e2e)'
 const HOJE = new Date().toISOString().slice(0, 10)
+/** Campo de data da tela (33a) é texto dd/mm/aaaa. */
+const br = iso => iso.slice(0, 10).split('-').reverse().join('/')
 const FIM = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)
 
 function carregarPlaywright() {
@@ -138,8 +140,8 @@ try {
     await campo(dlg, 'Nome').fill(PROJETO)
     await campo(dlg, 'Classe').selectOption({ label: 'CRM' })
     await campo(dlg, 'Descrição').fill('Projeto do e2e da 31b.')
-    await campo(dlg, 'Início').fill(HOJE)
-    await campo(dlg, 'Fim').fill(FIM)
+    await campo(dlg, 'Início').fill(br(HOJE))
+    await campo(dlg, 'Fim').fill(br(FIM))
     await campo(dlg, 'Área').selectOption({ label: 'Projetos' })
     await campo(dlg, 'Líder').selectOption({ label: bia.nome })
     await dlg.getByRole('button', { name: 'Adicionar cliente' }).click()

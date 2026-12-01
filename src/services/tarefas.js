@@ -18,10 +18,19 @@ const base = t => ({
   titulo: (t.titulo || '').trim(),
   dataInicio: dataApi(t.inicio),
   dataFim: dataApi(t.fim),
-  prioridade: t.prioridade || 'P3',
   descricao: t.descricao || null,
   codigosResponsaveis: t.responsaveis || [],
 })
+
+/** Horas do formulário ("2,5", 3, '') → número ou null (a API valida o intervalo). */
+const horasApi = v => {
+  if (v === '' || v == null) return null
+  const n = Number(String(v).replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+const lista = v => (Array.isArray(v) ? v : [])
+const mesmaLista = (a, b) => JSON.stringify(lista(a)) === JSON.stringify(lista(b))
 
 /** De onde a tarefa é: o nome do projeto. */
 export const origemTarefa = t => t.projetoNome || 'Projeto'
@@ -34,6 +43,10 @@ export const corpoNovaTarefa = (codigoProjeto, t) => ({
   codigoProjeto,
   ...base(t),
   ...(t.colunaId ? { codigoColuna: t.colunaId } : {}),
+  ...(t.faseId ? { codigoFase: t.faseId } : {}),
+  ...(t.prontoQuando?.trim() ? { prontoQuando: t.prontoQuando.trim() } : {}),
+  ...(horasApi(t.horas) != null ? { horasEstimadas: horasApi(t.horas) } : {}),
+  ...(lista(t.dependeDe).length ? { dependeDe: t.dependeDe } : {}),
   checklist: (t.checklist || []).map(i => ({
     texto: i.texto,
     feito: Boolean(i.feito),
@@ -51,7 +64,11 @@ export const corpoTarefa = (t, antes) => ({
   ...base(t),
   status: t.status,
   ...(t.coluna && t.coluna.id !== antes?.coluna?.id ? { codigoColuna: t.coluna.id } : {}),
-  codigoDependencia: t.dependeDe || null,
+  // Cronograma (33a): só o que mudou; omitir mantém, lista vazia limpa as predecessoras.
+  ...(!mesmaLista(t.dependeDe, antes?.dependeDe) ? { dependeDe: lista(t.dependeDe) } : {}),
+  ...((t.faseId ?? null) !== (antes?.faseId ?? null) ? { codigoFase: t.faseId ?? null } : {}),
+  ...((t.prontoQuando || '').trim() !== (antes?.prontoQuando || '').trim() ? { prontoQuando: (t.prontoQuando || '').trim() || null } : {}),
+  ...(horasApi(t.horas) !== horasApi(antes?.horas) ? { horasEstimadas: horasApi(t.horas) } : {}),
   checklist: (t.checklist || []).map(i => ({
     codigo: i.id,
     texto: i.texto,
@@ -69,6 +86,9 @@ export const corpoTarefa = (t, antes) => ({
  * a gravação (409 `QUADRO_MUDOU`). A tela mostra `error.message` e recarrega.
  */
 export const quadroDesatualizado = error => ['COLUNA_DE_OUTRO_PROJETO', 'QUADRO_MUDOU'].includes(error?.codigo)
+
+/** A fase escolhida sumiu ou é de outro projeto (400 `FASE_INVALIDA`): a tela mostra o erro e recarrega as fases. */
+export const faseDesatualizada = error => error?.codigo === 'FASE_INVALIDA'
 
 /** Só o status mudou (mesma etapa)? Então basta o PATCH. Etapa junto vai pela edição. */
 export function soMudouStatus(antes, depois) {
@@ -150,7 +170,7 @@ export async function criarDaJanela(rascunho, arquivos, { aoCriar, abrir }) {
     resultado = await criarComAnexos(rascunho.projetoId, rascunho, arquivos)
   } catch (error) {
     // Coluna apagada ou quadro mudado por outra pessoa: recarrega para a janela pegar as etapas novas.
-    if (quadroDesatualizado(error)) await Promise.resolve(aoCriar?.()).catch(() => {})
+    if (quadroDesatualizado(error) || faseDesatualizada(error)) await Promise.resolve(aoCriar?.()).catch(() => {})
     alerts.error('Não foi possível criar a tarefa', error.message)
     return false
   }

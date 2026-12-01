@@ -16,8 +16,6 @@ export const fm = s => s.slice(8) + '/' + s.slice(5, 7)
 
 /** Tipos de capacitação → rótulo. */
 export const TIPO = { mecanica: 'Mecânica', computacao: 'Computação', eletrica: 'Elétrica' }
-/** Prioridade da tarefa (P1 é a mais urgente) → classe de cor do chip. */
-export const PC = { P1: 'er', P2: 'wa', P3: 'p3', P4: '' }
 /** Status da tarefa → rótulo. */
 export const ST = { pendente: 'Pendente', andamento: 'Em andamento', analise: 'Em análise', concluida: 'Concluída' }
 

@@ -87,6 +87,8 @@ const sair = async page => {
 }
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)
 const HOJE = iso(new Date())
+/** Campo de data da tela (33a) é texto dd/mm/aaaa. */
+const br = iso => iso.slice(0, 10).split('-').reverse().join('/')
 const FIM = iso(new Date(Date.now() + 30 * 864e5))
 
 const janela = page => page.locator('.modal.d-block form')
@@ -155,8 +157,8 @@ try {
     await campo(janela(page), 'Nome').fill(NOME_PROJETO)
     await campo(janela(page), 'Tipo').selectOption('interno')
     await campo(janela(page), 'Descrição').fill('Projeto interno criado pelo e2e.')
-    await campo(janela(page), 'Início').fill(HOJE)
-    await campo(janela(page), 'Fim').fill(FIM)
+    await campo(janela(page), 'Início').fill(br(HOJE))
+    await campo(janela(page), 'Fim').fill(br(FIM))
     await campo(janela(page), 'Área').selectOption({ label: 'Inovação' })
     // Sessão 31b: classe obrigatória no projeto novo.
     await campo(janela(page), 'Classe').selectOption({ label: 'Outro' })
@@ -187,8 +189,8 @@ try {
     exigir(opcoesProjeto.includes(GERAL), 'o geral de Inovação não aparece em "Nova tarefa"')
     await campo(dlg, 'Projeto').selectOption({ label: GERAL })
     await dlg.getByLabel('Título da tarefa').fill(TITULO)
-    await campo(dlg, 'Início').fill(HOJE)
-    await campo(dlg, 'Fim').fill(FIM)
+    await campo(dlg, 'Início').fill(br(HOJE))
+    await campo(dlg, 'Fim').fill(br(FIM))
     await dlg.locator('.ms .mc').click()
     await dlg.locator('.ms .mo').filter({ hasText: 'Caio Membro' }).click()
     await dlg.getByLabel('Título da tarefa').click()
@@ -307,8 +309,8 @@ try {
     exigir(opcoesProjeto.includes(GERAL_EXECUCAO), 'o geral de Execução não aparece em "Nova tarefa" para a Lia')
     await campo(dlg, 'Projeto').selectOption({ label: GERAL_EXECUCAO })
     await dlg.getByLabel('Título da tarefa').fill(TITULO_LIA)
-    await campo(dlg, 'Início').fill(HOJE)
-    await campo(dlg, 'Fim').fill(FIM)
+    await campo(dlg, 'Início').fill(br(HOJE))
+    await campo(dlg, 'Fim').fill(br(FIM))
     await dlg.locator('.ms .mc').click()
     await dlg.locator('.ms .mo').filter({ hasText: 'Bia Membro' }).click()
     await dlg.getByLabel('Título da tarefa').click()

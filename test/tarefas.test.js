@@ -42,9 +42,11 @@ const tarefa = {
   inicio: '2026-11-03',
   fim: '2026-11-07',
   status: 'pendente',
-  prioridade: 'P2',
   responsaveis: ['u1'],
-  dependeDe: undefined,
+  dependeDe: [],
+  faseId: null,
+  prontoQuando: '',
+  horas: null,
   checklist: [{ id: 'c1', texto: 'Levantar', feito: 1 }],
 }
 
@@ -56,15 +58,41 @@ test('dificuldade não vai mais no corpo (sessão 32b)', () => {
 test('corpos da tarefa seguem o contrato da API', () => {
   const nova = corpoNovaTarefa('p1', { titulo: 'X', inicio: '2026-11-03', fim: '2026-11-07' })
   assert.equal(nova.codigoProjeto, 'p1')
-  assert.equal(nova.prioridade, 'P3')
+  assert.equal('prioridade' in nova, false)
   assert.deepEqual(nova.codigosResponsaveis, [])
   assert.equal(nova.dataInicio.slice(0, 10), '2026-11-03')
 
   const corpo = corpoTarefa(tarefa)
   assert.equal(corpo.titulo, 'Requisitos')
   assert.equal(corpo.descricao, null)
-  assert.equal(corpo.codigoDependencia, null)
+  assert.equal('prioridade' in corpo, false)
+  assert.equal('codigoDependencia' in corpo, false)
+  assert.equal('dependeDe' in corpo, false)
   assert.deepEqual(corpo.checklist, [{ codigo: 'c1', texto: 'Levantar', feito: true, codigoResponsavel: null }])
+})
+
+test('campos do cronograma só vão no PUT quando mudaram', () => {
+  const igual = corpoTarefa({ ...tarefa, dependeDe: ['a'], faseId: 'f', horas: 2 }, { ...tarefa, dependeDe: ['a'], faseId: 'f', horas: 2 })
+  for (const k of ['dependeDe', 'codigoFase', 'prontoQuando', 'horasEstimadas']) assert.equal(k in igual, false, k)
+  const mudou = corpoTarefa(
+    { ...tarefa, dependeDe: ['a', 'b'], faseId: null, prontoQuando: ' Pronto ', horas: '' },
+    { ...tarefa, dependeDe: ['a'], faseId: 'f', prontoQuando: 'x', horas: 3 },
+  )
+  assert.deepEqual(mudou.dependeDe, ['a', 'b'])
+  assert.equal(mudou.codigoFase, null)
+  assert.equal(mudou.prontoQuando, 'Pronto')
+  assert.equal(mudou.horasEstimadas, null)
+  assert.deepEqual(corpoTarefa({ ...tarefa, dependeDe: [] }, { ...tarefa, dependeDe: ['a'] }).dependeDe, [])
+  assert.equal(corpoTarefa({ ...tarefa, horas: '2,5' }, tarefa).horasEstimadas, 2.5)
+})
+
+test('tarefa nova manda os campos do cronograma preenchidos', () => {
+  const n = corpoNovaTarefa('p1', { titulo: 'X', faseId: 'f1', prontoQuando: 'ok', horas: 4, dependeDe: ['a'] })
+  assert.equal(n.codigoFase, 'f1')
+  assert.equal(n.prontoQuando, 'ok')
+  assert.equal(n.horasEstimadas, 4)
+  assert.deepEqual(n.dependeDe, ['a'])
+  assert.equal('codigoFase' in corpoNovaTarefa('p1', { titulo: 'X' }), false)
 })
 
 test('salvar usa PATCH quando só o status muda e PUT no resto', async () => {

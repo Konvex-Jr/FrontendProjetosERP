@@ -67,6 +67,11 @@ export const projetos = {
   editar: (codigo, dados) => send('PUT', `/projetos/${codigo}`, corpoProjeto(dados)),
   alterarStatus: (codigo, status) => send('PATCH', `/projetos/${codigo}/status`, { status }),
   excluir: codigo => send('DELETE', `/projetos/${codigo}`),
+  /** Fases do cronograma (33a): [{ codigo, nome, entrega, cor, ordem }]. */
+  listarFases: codigo => get(`/projetos/${codigo}/fases`),
+  /** `fases` = [{ codigo?, nome, entrega?, cor }] na ordem desejada; 409 `CRONOGRAMA_MUDOU` se mudou por outra pessoa. */
+  // `conhecidas`: códigos das fases que a tela tinha; se outra pessoa criou ou excluiu fase, 409.
+  gravarFases: (codigo, fases, conhecidas) => send('PUT', `/projetos/${codigo}/fases`, { fases, ...(conhecidas ? { conhecidas } : {}) }),
   /** Colunas do quadro: `corpo` vem de `corpoColunas`; devolve as colunas salvas. */
   gravarColunas: (codigo, corpo) => send('PUT', `/projetos/${codigo}/colunas`, corpo),
   /** Líder do projeto: código de alguém da equipe atual, ou null para tirar. */
@@ -78,6 +83,12 @@ export const equipe = {
   adicionar: (codigoProjeto, dados) => send('POST', `/projetos/${codigoProjeto}/membros`, corpoParticipacao(dados)),
   editar: (codigoProjeto, codigoParticipacao, dados) =>
     send('PUT', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}`, corpoParticipacao(dados)),
+  /** Sessão 33a: { dataEntrada, dataSaida? } em AAAA-MM-DD; dataSaida só de quem já saiu. */
+  editarDatas: (codigoProjeto, codigoParticipacao, { dataEntrada, dataSaida }) =>
+    send('PATCH', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}/datas`, {
+      dataEntrada,
+      ...(dataSaida ? { dataSaida } : {}),
+    }),
   encerrar: (codigoProjeto, codigoParticipacao, dataSaida) =>
     send('POST', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}/encerrar`, dataSaida ? { dataSaida } : {}),
 }

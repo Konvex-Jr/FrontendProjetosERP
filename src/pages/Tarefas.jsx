@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { DAY, PC, ST, chip, fm, hj, iso, nm } from '../lib/utils'
+import { DAY, ST, fm, hj, iso, nm } from '../lib/utils'
 import { consumir } from '../lib/atalho'
 import { guardarFiltros, lerFiltros } from '../lib/filtrosTarefas'
 import { PRAZOS, noPrazo } from '../lib/prazo'
@@ -235,7 +235,6 @@ export default function Tarefas() {
     { k: 'origem', l: 'Projeto', fl: 'Projeto', get: origemTarefa, filter: true },
     { k: 'resp', l: 'Responsáveis', get: t => nm(D, t.responsaveis) },
     { k: 'fim', l: 'Prazo', render: t => fm(t.fim) },
-    { k: 'prioridade', l: 'Prioridade', filter: true, render: t => <span className={chip(PC[t.prioridade])}>{t.prioridade}</span> },
     {
       k: 'etapa',
       l: 'Etapa',
