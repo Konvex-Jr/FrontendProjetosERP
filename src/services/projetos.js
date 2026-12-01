@@ -82,6 +82,12 @@ export const equipe = {
   adicionar: (codigoProjeto, dados) => send('POST', `/projetos/${codigoProjeto}/membros`, corpoParticipacao(dados)),
   editar: (codigoProjeto, codigoParticipacao, dados) =>
     send('PUT', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}`, corpoParticipacao(dados)),
+  /** Sessão 33a: { dataEntrada, dataSaida? } em AAAA-MM-DD; dataSaida só de quem já saiu. */
+  editarDatas: (codigoProjeto, codigoParticipacao, { dataEntrada, dataSaida }) =>
+    send('PATCH', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}/datas`, {
+      dataEntrada,
+      ...(dataSaida ? { dataSaida } : {}),
+    }),
   encerrar: (codigoProjeto, codigoParticipacao, dataSaida) =>
     send('POST', `/projetos/${codigoProjeto}/membros/${codigoParticipacao}/encerrar`, dataSaida ? { dataSaida } : {}),
 }

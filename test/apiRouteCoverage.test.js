@@ -65,6 +65,7 @@ const routeContracts = [
   ['POST', '/projetos/project-1/membros'],
   ['PUT', '/projetos/project-1/membros/part-1'],
   ['POST', '/projetos/project-1/membros/part-1/encerrar'],
+  ['PATCH', '/projetos/project-1/membros/part-1/datas'],
   ['PUT', '/projetos/project-1/lider'],
   ['PUT', '/projetos/project-1/colunas'],
   ['GET', '/projetos/project-1/fases'],
