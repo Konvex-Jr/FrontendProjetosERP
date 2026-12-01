@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../context/AppContext'
 import useCarregar from '../lib/useCarregar'
 import alerts from '../lib/alerts'
@@ -8,6 +9,8 @@ import ActionMenu from './ActionMenu'
 import abrirFase from './FasesModal'
 import Ic from './Icon'
 import Esqueleto from './Esqueleto'
+import CronogramaImpressao from './CronogramaImpressao'
+import { cartoesResumo, curta, longa } from '../lib/cronogramaImpressao'
 
 /** Largura de uma semana na grade, em px (o CSS usa a mesma em `--cr-sem`). */
 const SEMANA = 44
@@ -18,46 +21,53 @@ const COLUNAS_ESQUERDA = 6
 const COLUNAS_DIREITA = 6
 
 const dia = s => (s ? String(s).slice(0, 10) : null)
-const curta = s => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : '—')
-const longa = s => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '—')
 const semana = s => DIAS[new Date(`${s}T00:00:00Z`).getUTCDay()]
 const horas = n => (Number(n) > 0 ? Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—')
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 /** Cartões do topo (como a planilha da Konvex): marcos, folga, esforço e equipe. */
 function Resumo({ c }) {
-  const folga =
-    c.folga == null
-      ? '—'
-      : c.folga < 0
-        ? `${plural(-c.folga, 'dia útil', 'dias úteis')} de atraso`
-        : plural(c.folga, 'dia útil', 'dias úteis')
-  const cartoes = [
-    ['Início', longa(c.inicio), c.inicio ? semana(c.inicio) : ''],
-    ['Prazo final', longa(c.prazoFinal), c.prazoFinal ? semana(c.prazoFinal) : '', 'prazo'],
-    ['Conclusão prevista', longa(c.conclusaoPrevista), c.conclusaoPrevista ? 'maior prazo entre as tarefas' : 'sem tarefas ainda'],
-    [
-      'Folga até o prazo',
-      folga,
-      c.folga == null ? '' : c.folga < 0 ? 'conclusão depois do prazo final' : 'em dias úteis',
-      c.folga < 0 ? 'atraso' : '',
-    ],
-    [
-      'Esforço',
-      `${c.esforco.horas.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`,
-      `de ${plural(c.esforco.comHoras, 'tarefa', 'tarefas')} com horas`,
-    ],
-    ['Equipe', plural(c.equipe, 'pessoa', 'pessoas'), 'equipe atual do projeto'],
-  ]
   return (
     <div className="cr-resumo">
-      {cartoes.map(([rotulo, valor, nota, tipo]) => (
-        <div className={'cr-card' + (tipo ? ' cr-' + tipo : '')} key={rotulo}>
-          <span>{rotulo}</span>
-          <b>{valor}</b>
-          {nota && <small>{nota}</small>}
+      {cartoesResumo(c).map(k => (
+        <div className={'cr-card' + (k.tipo ? ' cr-' + k.tipo : '')} key={k.rotulo}>
+          <span>{k.rotulo}</span>
+          <b>{k.valor}</b>
+          {k.nota && <small>{k.nota}</small>}
         </div>
       ))}
+    </div>
+  )
+}
+
+/** Botão "PDF" com a escolha da versão (Visão geral para o cliente ou Detalhado). */
+function BotaoPdf({ gerar }) {
+  const [aberto, setAberto] = useState(false)
+  const escolher = v => {
+    setAberto(false)
+    gerar(v)
+  }
+  return (
+    <div
+      className="cr-pdf"
+      onKeyDown={e => e.key === 'Escape' && setAberto(false)}
+      onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setAberto(false)}
+    >
+      <button className="btn btn-g" aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto(v => !v)}>
+        <Ic k="download" />
+        PDF
+      </button>
+      {aberto && (
+        <div className="cr-pdf-menu" role="menu">
+          <button role="menuitem" autoFocus onClick={() => escolher('geral')}>
+            <b>Visão geral</b>
+            <small>Para o cliente: fases, marcos e datas</small>
+          </button>
+          <button role="menuitem" onClick={() => escolher('detalhado')}>
+            <b>Detalhado</b>
+            <small>Todas as tarefas da grade</small>
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -191,6 +201,9 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
 export default function Cronograma({ projeto, membros, fases, tarefas, gente, papel, abrir, gravarFases, criarRapida }) {
   const { form, me } = useApp()
   const { dados: pausas } = useCarregar(() => servicoPausas.listar(), [me], { chave: `pausas:${me}` })
+  // Versão do PDF sendo impressa ('geral' | 'detalhado'); o documento só existe enquanto imprime.
+  const [pdf, setPdf] = useState(null)
+  const fecharPdf = useCallback(() => setPdf(null), [])
   if (!fases || !pausas) return <Esqueleto />
 
   const hoje = hojeEmSaoPaulo()
@@ -253,14 +266,29 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
   return (
     <div className="crono">
       <Resumo c={c} />
-      {organiza && (
-        <div className="d-flex flex-wrap gap-2 mb-2">
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        {organiza && (
           <button className="btn btn-g" onClick={() => editar(null)}>
             <Ic k="plus" />
             Nova fase
           </button>
-        </div>
-      )}
+        )}
+        <BotaoPdf gerar={setPdf} />
+      </div>
+      {pdf &&
+        createPortal(
+          <CronogramaImpressao
+            key={pdf}
+            versao={pdf}
+            c={c}
+            projeto={projeto}
+            clientes={projeto.clientes}
+            pausas={pausas}
+            hoje={hoje}
+            aoFechar={fecharPdf}
+          />,
+          document.body,
+        )}
       <div className="card cr-grade">
         <div className="cr-rolagem" style={{ '--cr-sem': SEMANA + 'px' }}>
           <table className="cr-tab">
