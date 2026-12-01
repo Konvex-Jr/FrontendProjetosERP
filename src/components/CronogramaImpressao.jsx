@@ -1,3 +1,4 @@
+import { daTarefa, faixas, ordenar, rotulo, TIPOS } from '../lib/requisitos'
 import { useEffect, useRef } from 'react'
 import { pausasNoTrecho } from '../lib/cronograma'
 import {
@@ -241,7 +242,7 @@ function VisaoGeral({ c, pausas, ordem }) {
 }
 
 /** Detalhado: a grade inteira da tela, sem nomes de pessoas (só Pessoas e Perfil). */
-function Detalhado({ c, pausas, ordem, hoje }) {
+function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
   const semanas = c.semanas
   const marcos = marcosDoCronograma(c)
   return (
@@ -264,6 +265,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
           <col style={{ width: 46 }} />
           <col style={{ width: 88 }} />
           <col style={{ width: 46 }} />
+          <col style={{ width: 64 }} />
         </colgroup>
         <thead>
           <tr>
@@ -281,6 +283,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
             <th className="ci-num">Pessoas</th>
             <th>Perfil</th>
             <th>Depende de</th>
+            <th>Requisitos</th>
           </tr>
         </thead>
         <tbody>
@@ -308,7 +311,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
                   />
                 </td>
                 <td className="ci-num">{g.diasUteis ?? '—'}</td>
-                <td colSpan={4} />
+                <td colSpan={5} />
               </tr>,
               ...g.tarefas.map(t => (
                 <tr
@@ -339,6 +342,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
                   <td className="ci-num">{t.pessoas}</td>
                   <td>{t.perfil}</td>
                   <td>{t.dependeDeN.join(', ') || '—'}</td>
+                  <td className="ci-req">{faixas(daTarefa(t.requisitos, requisitos)) || '—'}</td>
                 </tr>
               )),
             ]
@@ -351,7 +355,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
               <td className="ci-cal-td">
                 <Calendario semanas={semanas} pausas={pausas} versao="detalhado" hoje={hoje} />
               </td>
-              <td colSpan={5} />
+              <td colSpan={6} />
             </tr>
           )}
           {marcos.map(m => (
@@ -371,7 +375,7 @@ function Detalhado({ c, pausas, ordem, hoje }) {
               <td className="ci-cal-td">
                 <Calendario semanas={semanas} pausas={pausas} versao="detalhado" inicio={m.data} fim={m.data} marco={m.tipo} hoje={hoje} />
               </td>
-              <td colSpan={5} />
+              <td colSpan={6} />
             </tr>
           ))}
         </tbody>
@@ -380,12 +384,42 @@ function Detalhado({ c, pausas, ordem, hoje }) {
   )
 }
 
+/** Requisitos do projeto no fim das duas versões (33b), agrupados por tipo; nada se não houver. */
+function ListaRequisitos({ requisitos }) {
+  const lista = ordenar(requisitos)
+  if (!lista.length) return null
+  return (
+    <section className="ci-requisitos">
+      <h2>Requisitos do projeto</h2>
+      {TIPOS.map(tipo => {
+        const doTipo = lista.filter(r => r.tipo === tipo.id)
+        if (!doTipo.length) return null
+        return (
+          <div key={tipo.id} className="ci-req-grupo">
+            <h3>
+              {tipo.nome} ({tipo.id})
+            </h3>
+            <dl>
+              {doTipo.map(r => (
+                <div key={r.codigo}>
+                  <dt>{rotulo(r)}</dt>
+                  <dd>{r.texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
 /**
  * PDF do cronograma (33a) pela impressão do navegador: portal em `.impressao-raiz` (como a precificação), A4 paisagem.
  * `versao` = 'geral' (para o cliente) ou 'detalhado'. `c` = resultado de `montarCronograma`. `clientes` = lista da API
  * (só nome e empresa saem no PDF). Chama `window.print()` depois de montar (com o logo carregado) e `aoFechar` no `afterprint`.
  */
-export default function CronogramaImpressao({ versao, c, projeto, clientes, pausas, hoje, aoFechar }) {
+export default function CronogramaImpressao({ versao, c, projeto, clientes, pausas, hoje, aoFechar, requisitos = [] }) {
   const impresso = useRef(false)
   const logo = useRef(null)
   useEffect(() => {
@@ -417,10 +451,11 @@ export default function CronogramaImpressao({ versao, c, projeto, clientes, paus
     <div className={'impressao-raiz imp-crono imp-crono-' + versao} aria-hidden="true" ref={logo}>
       <Topo titulo={titulo} projeto={projeto} c={c} clientes={nomesDosClientes(clientes)} />
       {versao === 'detalhado' ? (
-        <Detalhado c={c} pausas={pausas} ordem={ordem} hoje={hoje} />
+        <Detalhado c={c} pausas={pausas} ordem={ordem} hoje={hoje} requisitos={requisitos} />
       ) : (
         <VisaoGeral c={c} pausas={pausas} ordem={ordem} />
       )}
+      <ListaRequisitos requisitos={requisitos} />
       <footer className="imp-rodape">Gerado em {longa(hoje)} no sistema interno da Konvex Jr.</footer>
     </div>
   )

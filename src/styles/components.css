@@ -3085,6 +3085,50 @@ tr.linha-acima td {
         margin: 0
     }
 
+    /* Requisitos do projeto no fim do PDF (33b) */
+    .ci-requisitos {
+        margin-top: 16px;
+        break-before: auto
+    }
+
+    .ci-req-grupo {
+        break-inside: avoid;
+        margin-bottom: 8px
+    }
+
+    .ci-req-grupo h3 {
+        font-size: 10pt;
+        font-weight: 700;
+        color: #0e2340;
+        margin: 6px 0 2px
+    }
+
+    .ci-req-grupo dl {
+        margin: 0
+    }
+
+    .ci-req-grupo dl div {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 8px;
+        padding: 1px 0;
+        break-inside: avoid
+    }
+
+    .ci-req-grupo dt {
+        font-weight: 700;
+        color: #0e2340
+    }
+
+    .ci-req-grupo dd {
+        margin: 0;
+        white-space: pre-wrap
+    }
+
+    .ci-det td.ci-req {
+        white-space: nowrap
+    }
+
     .ci-datas .ci-data-prazo dt,
     .ci-datas .ci-data-prazo dd {
         color: #c64545;

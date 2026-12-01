@@ -302,6 +302,7 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
             pausas={pausas}
             hoje={hoje}
             aoFechar={fecharPdf}
+            requisitos={requisitos}
           />,
           document.body,
         )}
