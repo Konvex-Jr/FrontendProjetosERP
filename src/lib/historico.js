@@ -85,6 +85,13 @@ function acao(e) {
       if (menos && !mais) return menos === 1 ? 'tirou uma dependência' : `tirou ${menos} dependências`
       return 'mudou as dependências'
     }
+    case 'requisitos': {
+      const mais = d.incluidos?.length || 0
+      const menos = d.retirados?.length || 0
+      if (mais && !menos) return mais === 1 ? 'ligou um requisito' : `ligou ${mais} requisitos`
+      if (menos && !mais) return menos === 1 ? 'tirou um requisito' : `tirou ${menos} requisitos`
+      return 'mudou os requisitos'
+    }
     default:
       return 'mudou a tarefa'
   }

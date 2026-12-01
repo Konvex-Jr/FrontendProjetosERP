@@ -73,4 +73,7 @@ test('cronograma (33a): fase, pronto quando, horas e dependências', () => {
   assert.equal(t('dependencias', { incluidas: ['a', 'b'], retiradas: [] }), 'Ana ligou 2 dependências')
   assert.equal(t('dependencias', { incluidas: [], retiradas: ['a'] }), 'Ana tirou uma dependência')
   assert.equal(t('dependencias', { incluidas: ['a'], retiradas: ['b'] }), 'Ana mudou as dependências')
+  assert.equal(t('requisitos', { incluidos: ['a', 'b'], retirados: [] }), 'Ana ligou 2 requisitos')
+  assert.equal(t('requisitos', { incluidos: [], retirados: ['a'] }), 'Ana tirou um requisito')
+  assert.equal(t('requisitos', { incluidos: ['a'], retirados: ['b'] }), 'Ana mudou os requisitos')
 })

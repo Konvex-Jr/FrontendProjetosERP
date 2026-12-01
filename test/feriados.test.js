@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { comFeriadosNacionais, feriadosNacionais, pascoa } from '../src/lib/feriados.js'
+import { anosDaGrade, comFeriadosNacionais, feriadosNacionais, pascoa } from '../src/lib/feriados.js'
 import { diasUteis } from '../src/lib/diasUteis.js'
 
 test('pascoa: datas conhecidas', () => {
@@ -42,4 +42,10 @@ test('comFeriadosNacionais: soma os anos e não repete dia já cadastrado como f
 
 test('dias úteis descontam os nacionais', () => {
   assert.equal(diasUteis('2026-12-21', '2026-12-25', comFeriadosNacionais([], 2026, 2026)), 4)
+})
+
+test('anosDaGrade: do menor início (projeto, tarefas, hoje) ao ano seguinte ao maior fim', () => {
+  const tarefas = [{ inicio: '2025-12-15T15:00:00Z', fim: '2026-01-10' }]
+  assert.deepEqual(anosDaGrade({ inicio: '2026-02-01', fim: '2026-06-30', tarefas, hoje: '2026-03-01' }), [2025, 2027])
+  assert.deepEqual(anosDaGrade({ inicio: null, fim: null, tarefas: [], hoje: '2026-03-01' }), [2026, 2027])
 })

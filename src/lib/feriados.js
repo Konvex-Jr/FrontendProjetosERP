@@ -65,3 +65,11 @@ export function comFeriadosNacionais(pausas, anoDe, anoAte) {
   for (let ano = anoDe; ano <= anoAte; ano++) nacionais.push(...feriadosNacionais(ano).filter(f => !coberto(f.inicio)))
   return [...cadastradas, ...nacionais]
 }
+
+/** Anos [de, até] dos feriados para a grade: do menor início (projeto, tarefas, hoje) ao ano seguinte ao maior fim. */
+export function anosDaGrade({ inicio, fim, tarefas = [], hoje }) {
+  const ano = s => Number(String(s).slice(0, 4))
+  const inicios = [inicio, hoje, ...tarefas.map(t => t.inicio)].filter(Boolean).map(ano)
+  const fins = [fim, hoje, ...tarefas.map(t => t.fim)].filter(Boolean).map(ano)
+  return [Math.min(...inicios), Math.max(...fins) + 1]
+}

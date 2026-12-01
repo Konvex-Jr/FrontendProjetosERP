@@ -345,6 +345,7 @@ export default function TaskModal({
         membros: novo.p?.membros,
         me,
         colunas: novo.colunas,
+        podeCronograma: novo.papel.podeCronograma ? novo.papel.podeCronograma({}) : true,
       }),
     )
   }

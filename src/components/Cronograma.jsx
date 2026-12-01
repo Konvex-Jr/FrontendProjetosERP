@@ -5,7 +5,7 @@ import useCarregar from '../lib/useCarregar'
 import alerts from '../lib/alerts'
 import { comFase, hojeEmSaoPaulo, montarCronograma, moverFase, pausasNoTrecho, semFase, trechoNaGrade } from '../lib/cronograma'
 import { pausas as servicoPausas } from '../services/pausas'
-import { comFeriadosNacionais } from '../lib/feriados'
+import { anosDaGrade, comFeriadosNacionais } from '../lib/feriados'
 import { daTarefa, faixas } from '../lib/requisitos'
 import ActionMenu from './ActionMenu'
 import abrirFase from './FasesModal'
@@ -221,9 +221,8 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
 
   const hoje = hojeEmSaoPaulo()
   // Feriados nacionais (33b) do ano do início ao ano seguinte ao último dia que a grade pode mostrar.
-  const ano = s => Number(String(s || hoje).slice(0, 4))
-  const ultimo = [projeto.dataFim, hoje, ...tarefas.map(t => t.fim)].filter(Boolean).reduce((m, s) => Math.max(m, ano(s)), 0)
-  const pausas = comFeriadosNacionais(cadastradas, Math.min(ano(projeto.dataInicio), ano(hoje)), ultimo + 1)
+  const [anoDe, anoAte] = anosDaGrade({ inicio: projeto.dataInicio, fim: projeto.dataFim, tarefas, hoje })
+  const pausas = comFeriadosNacionais(cadastradas, anoDe, anoAte)
   const c = montarCronograma({
     projeto: { inicio: projeto.dataInicio, fim: projeto.dataFim, membros },
     fases,

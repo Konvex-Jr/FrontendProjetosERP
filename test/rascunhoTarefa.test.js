@@ -132,3 +132,18 @@ test('noProjeto: troca o projeto, refaz responsáveis, itens e coluna', () => {
     [undefined, undefined],
   )
 })
+
+test('noProjeto (33b): campos do cronograma do projeto anterior saem; pronto quando e horas ficam só com permissão', () => {
+  const r = {
+    ...rascunhoNovo({ projetoId: 'p1', organiza: true, membros: ['u1'], me: 'u1', colunas }),
+    faseId: 'f1',
+    requisitos: ['r1'],
+    dependeDe: ['t1'],
+    prontoQuando: 'ok',
+    horas: 3,
+  }
+  const com = noProjeto(r, { projetoId: 'p2', organiza: true, membros: ['u1'], me: 'u1', colunas, podeCronograma: true })
+  assert.deepEqual([com.faseId, com.requisitos, com.dependeDe, com.prontoQuando, com.horas], [null, [], [], 'ok', 3])
+  const sem = noProjeto(r, { projetoId: 'p2', organiza: false, membros: ['u1'], me: 'u1', colunas, podeCronograma: false })
+  assert.deepEqual([sem.faseId, sem.requisitos, sem.dependeDe, sem.prontoQuando, sem.horas], [null, [], [], '', null])
+})
