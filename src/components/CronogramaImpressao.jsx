@@ -1,5 +1,6 @@
-import { daTarefa, faixas, ordenar, rotulo, TIPOS } from '../lib/requisitos'
-import { useEffect, useRef } from 'react'
+import { daTarefa, faixas } from '../lib/requisitos'
+import useImprimirAoMontar from './imprimir'
+import ListaRequisitos from './ListaRequisitos'
 import { pausasNoTrecho } from '../lib/cronograma'
 import {
   cartoesResumo,
@@ -384,64 +385,13 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
   )
 }
 
-/** Requisitos do projeto no fim das duas versões (33b), agrupados por tipo; nada se não houver. */
-function ListaRequisitos({ requisitos }) {
-  const lista = ordenar(requisitos)
-  if (!lista.length) return null
-  return (
-    <section className="ci-requisitos">
-      <h2>Requisitos do projeto</h2>
-      {TIPOS.map(tipo => {
-        const doTipo = lista.filter(r => r.tipo === tipo.id)
-        if (!doTipo.length) return null
-        return (
-          <div key={tipo.id} className="ci-req-grupo">
-            <h3>
-              {tipo.nome} ({tipo.id})
-            </h3>
-            <dl>
-              {doTipo.map(r => (
-                <div key={r.codigo}>
-                  <dt>{rotulo(r)}</dt>
-                  <dd>{r.texto}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )
-      })}
-    </section>
-  )
-}
-
 /**
  * PDF do cronograma (33a) pela impressão do navegador: portal em `.impressao-raiz` (como a precificação), A4 paisagem.
  * `versao` = 'geral' (para o cliente) ou 'detalhado'. `c` = resultado de `montarCronograma`. `clientes` = lista da API
  * (só nome e empresa saem no PDF). Chama `window.print()` depois de montar (com o logo carregado) e `aoFechar` no `afterprint`.
  */
 export default function CronogramaImpressao({ versao, c, projeto, clientes, pausas, hoje, aoFechar, requisitos = [] }) {
-  const impresso = useRef(false)
-  const logo = useRef(null)
-  useEffect(() => {
-    document.body.classList.add('com-doc-impressao')
-    const fechar = () => aoFechar?.()
-    addEventListener('afterprint', fechar)
-    const imprimir = () => {
-      if (impresso.current) return
-      impresso.current = true
-      window.print()
-    }
-    const img = logo.current?.querySelector('img')
-    if (!img || img.complete) requestAnimationFrame(imprimir)
-    else {
-      img.addEventListener('load', imprimir, { once: true })
-      img.addEventListener('error', imprimir, { once: true })
-    }
-    return () => {
-      document.body.classList.remove('com-doc-impressao')
-      removeEventListener('afterprint', fechar)
-    }
-  }, [aoFechar])
+  const logo = useImprimirAoMontar(aoFechar)
 
   const ordenadas = c.grupos.filter(g => g.fase).map(g => g.fase.codigo)
   const ordem = g => (g.fase ? ordenadas.indexOf(g.fase.codigo) : -1)
