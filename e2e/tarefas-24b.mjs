@@ -7,7 +7,7 @@
  *   2. Caio (membro), com filtro que esconderia a tarefa, cria tarefa completa: descrição, item já marcado,
  *      item com responsável e 2 anexos (um com nome longo demais, que a API recusa): aviso
  *      "Alguns anexos não foram enviados" e a tarefa criada abre; sem alteração, fecha direto
- *   3. Caio muda a prioridade da própria tarefa e a nova prioridade aparece ao reabrir
+ *   3. Caio muda as horas estimadas da própria tarefa e o valor aparece ao reabrir (prioridade saiu na 33a)
  *   4. aviso ao fechar: com alteração pede "Descartar alterações?" (X e Esc); marcar item e fechar não pergunta;
  *      ao reabrir o item segue marcado
  *   5. filtro "Atrasadas" no quadro do projeto
@@ -110,6 +110,8 @@ const hojeLocal = () => {
 }
 const br = isoDia => `${isoDia.slice(8)}/${isoDia.slice(5, 7)}` // como o fm da tela (dd/mm)
 const HOJE = hojeLocal()
+/** Campo de data da tela (33a) é texto dd/mm/aaaa. */
+const dataBr = iso => iso.slice(0, 10).split('-').reverse().join('/')
 const INICIO = somar(HOJE, -10)
 const FIM = somar(HOJE, -3) // já passou: a tarefa nasce atrasada
 const CONCLUIDA_EM = somar(HOJE, -8)
@@ -243,8 +245,8 @@ try {
     const etapas = await campo(dlg, 'Etapa').locator('option').allInnerTexts()
     exigir(!etapas.includes('Em teste'), `etapas do geral ainda mostram "Em teste": ${etapas.join(' | ')}`)
     await dlg.getByLabel('Título da tarefa').fill(TITULO_GERAL)
-    await campo(dlg, 'Início').fill(HOJE)
-    await campo(dlg, 'Fim').fill(somar(HOJE, 7))
+    await campo(dlg, 'Início').fill(dataBr(HOJE))
+    await campo(dlg, 'Fim').fill(dataBr(somar(HOJE, 7)))
     await page.screenshot({ path: `${PRINTS}tarefas-24b-1.png` })
     await dlg.getByRole('button', { name: 'Criar tarefa' }).click()
     await toast(page, 'Tarefa criada').waitFor({ timeout: 15000 })
@@ -277,8 +279,8 @@ try {
     }
     await dlg.getByLabel(`Marcar ${ITEM_A}`).check()
     await dlg.getByLabel(`Responsável pelo item ${ITEM_B}`).selectOption({ label: 'Caio Membro' })
-    await campo(dlg, 'Início').fill(INICIO)
-    await campo(dlg, 'Fim').fill(FIM)
+    await campo(dlg, 'Início').fill(dataBr(INICIO))
+    await campo(dlg, 'Fim').fill(dataBr(FIM))
     await dlg.locator('input[type=file]').setInputFiles([
       { name: ANEXO_OK, mimeType: 'text/plain', buffer: Buffer.from('Briefing da página de contato.\n') },
       { name: ANEXO_RUIM, mimeType: 'text/plain', buffer: Buffer.from('nome longo demais\n') },
@@ -319,15 +321,15 @@ try {
     await fechadaSemPergunta(page, aberta)
   })
 
-  await passo('3. Caio (criador, membro) muda a prioridade da própria tarefa', async () => {
+  await passo('3. Caio (criador, membro) muda as horas estimadas da própria tarefa', async () => {
     let dlg = await abrirNoTarefas(page, TITULO)
-    exigir(!(await campo(dlg, 'Prioridade').isDisabled()), 'Prioridade travada para o criador')
-    await campo(dlg, 'Prioridade').selectOption('P1')
+    exigir(!(await campo(dlg, 'Horas estimadas').isDisabled()), 'Horas travadas para o criador')
+    await campo(dlg, 'Horas estimadas').fill('6')
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
     await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
     await dlg.waitFor({ state: 'detached', timeout: 15000 })
     dlg = await abrirNoTarefas(page, TITULO)
-    exigir((await campo(dlg, 'Prioridade').inputValue()) === 'P1', 'a prioridade não ficou P1 ao reabrir')
+    exigir((await campo(dlg, 'Horas estimadas').inputValue()) === '6', 'as horas não ficaram 6 ao reabrir')
     await dlg.getByRole('button', { name: 'Fechar', exact: true }).first().click()
     await fechadaSemPergunta(page, dlg)
   })
@@ -399,14 +401,14 @@ try {
     dlg = await abrir()
     const data = campo(dlg, 'Concluída em')
     await data.waitFor({ timeout: 10000 })
-    exigir((await data.inputValue()) === HOJE, `"Concluída em" ao concluir: ${await data.inputValue()} (esperava ${HOJE})`)
-    await data.fill(CONCLUIDA_EM)
+    exigir((await data.inputValue()) === dataBr(HOJE), `"Concluída em" ao concluir: ${await data.inputValue()} (esperava ${dataBr(HOJE)})`)
+    await data.fill(dataBr(CONCLUIDA_EM))
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
     await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
     await dlg.waitFor({ state: 'detached', timeout: 15000 })
     dlg = await abrir()
     exigir(
-      (await campo(dlg, 'Concluída em').inputValue()) === CONCLUIDA_EM,
+      (await campo(dlg, 'Concluída em').inputValue()) === dataBr(CONCLUIDA_EM),
       `"Concluída em" ao reabrir: ${await campo(dlg, 'Concluída em').inputValue()}`,
     )
     const sub = await dlg.locator('small').first().innerText()
