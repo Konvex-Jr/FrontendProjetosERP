@@ -15,6 +15,7 @@ import alerts from '../lib/alerts'
 import { conclusaoDoStatus, mudouRascunho, noProjeto } from '../lib/rascunhoTarefa'
 import { colunaDeEntrada } from '../lib/colunas'
 import { conferirArquivo, resumoFalhas, tamanhoLegivel } from '../services/anexos'
+import CampoData from './CampoData'
 
 const L = ({ l, children }) => (
   <label className="form-label w-100 mb-3">
@@ -655,9 +656,9 @@ export default function TaskModal({
                   {/* Fora do fieldset: quem só conclui também corrige a data. */}
                   {mostraConclusao && (
                     <L l="Concluída em">
-                      <input
+                      <CampoData
                         className="form-control mt-1"
-                        type="date"
+                        aria-label="Concluída em"
                         value={draft.conclusao || ''}
                         min={draft.inicio || undefined}
                         max={D.c.hoje}
@@ -702,15 +703,20 @@ export default function TaskModal({
                       />
                     </L>
                     <L l="Início">
-                      <input
+                      <CampoData
                         className="form-control mt-1"
-                        type="date"
+                        aria-label="Início"
                         value={draft.inicio}
                         onChange={e => patch({ inicio: e.target.value })}
                       />
                     </L>
                     <L l="Fim">
-                      <input className="form-control mt-1" type="date" value={draft.fim} onChange={e => patch({ fim: e.target.value })} />
+                      <CampoData
+                        className="form-control mt-1"
+                        aria-label="Fim"
+                        value={draft.fim}
+                        onChange={e => patch({ fim: e.target.value })}
+                      />
                     </L>
                     {/* Responsáveis: quem edita a tarefa (32a: criar = toda a equipe, escolhendo gente da equipe). */}
                     <fieldset className="mb-3">

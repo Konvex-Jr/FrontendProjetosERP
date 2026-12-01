@@ -3633,12 +3633,195 @@ tr.linha-acima td {
     gap: 6px
 }
 
-.cr-rapida-form input[type=date] {
-    width: 140px
+.cr-rapida-form .campo-data {
+    flex: none;
+    width: 150px
 }
 
 .cr-legenda {
     display: block;
     padding: 8px 12px;
     color: var(--mu)
+}
+
+/* ---------- Campo de data dd/mm/aaaa e hora (CampoData.jsx) ----------
+   O input nativo de data segue o idioma do navegador (mm/dd/aaaa em inglês); este é próprio. */
+.campo-data {
+    position: relative;
+    display: block
+}
+
+.campo-data > .form-control {
+    padding-right: 42px;
+    font-variant-numeric: tabular-nums
+}
+
+.campo-data-btn {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mu)
+}
+
+.campo-data-btn .i {
+    width: 18px;
+    height: 18px
+}
+
+button.campo-data-btn:hover:not(:disabled),
+button.campo-data-btn[aria-expanded=true] {
+    color: var(--tx);
+    background: var(--bg)
+}
+
+button.campo-data-btn:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 1px
+}
+
+.campo-data-btn:disabled,
+.campo-hora-ic {
+    pointer-events: none;
+    opacity: .6
+}
+
+.form-control-sm + .campo-data-btn {
+    width: 28px;
+    height: 28px
+}
+
+.cal-pop {
+    position: fixed;
+    z-index: 1090;
+    width: 288px;
+    max-width: calc(100vw - 16px);
+    padding: 12px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    background: var(--c);
+    color: var(--tx);
+    box-shadow: 0 12px 32px var(--sh);
+    font-size: 14px
+}
+
+.cal-topo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px
+}
+
+.cal-seta {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--tx);
+    font-size: 20px;
+    line-height: 1
+}
+
+.cal-seta:hover {
+    background: var(--bg)
+}
+
+.cal-sel {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--ln);
+    border-radius: 4px;
+    background: var(--c);
+    color: var(--tx);
+    font-weight: 600;
+    font-size: 14px
+}
+
+.cal-sel:last-of-type {
+    flex: 0 0 76px
+}
+
+.cal-grade {
+    display: grid;
+    gap: 2px
+}
+
+.cal-linha {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px
+}
+
+.cal-dsem {
+    padding: 4px 0;
+    text-align: center;
+    color: var(--mu);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.cal-dia {
+    width: 100%;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums
+}
+
+.cal-dia.fora {
+    color: var(--mu);
+    opacity: .7
+}
+
+.cal-dia:hover:not(:disabled) {
+    background: var(--bg)
+}
+
+.cal-dia.hoje {
+    border-color: var(--ac);
+    font-weight: 700
+}
+
+.cal-dia.sel,
+.cal-dia.sel:hover {
+    background: var(--t);
+    border-color: var(--t);
+    color: #fff;
+    font-weight: 700
+}
+
+.cal-dia:disabled {
+    opacity: .35;
+    text-decoration: line-through;
+    cursor: not-allowed
+}
+
+.cal-pop button:focus-visible,
+.cal-sel:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 1px
+}
+
+.cal-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--ln)
 }

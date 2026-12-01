@@ -11,6 +11,7 @@ import Ic from './Icon'
 import Esqueleto from './Esqueleto'
 import CronogramaImpressao from './CronogramaImpressao'
 import { cartoesResumo, curta, longa } from '../lib/cronogramaImpressao'
+import CampoData from './CampoData'
 
 /** Largura de uma semana na grade, em px (o CSS usa a mesma em `--cr-sem`). */
 const SEMANA = 44
@@ -157,17 +158,15 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
       <td colSpan={COLUNAS_ESQUERDA - 2} className="cr-rapida-td">
         {aberta && (
           <div className="cr-rapida-form">
-            <input
+            <CampoData
               form={idForm}
-              type="date"
               className="form-control form-control-sm"
               aria-label="Início da nova tarefa"
               value={v.inicio}
               onChange={e => setV(x => ({ ...x, inicio: e.target.value }))}
             />
-            <input
+            <CampoData
               form={idForm}
-              type="date"
               className="form-control form-control-sm"
               aria-label="Prazo da nova tarefa"
               min={v.inicio || undefined}

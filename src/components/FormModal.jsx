@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Multi from './Multi'
 import ZonaEnvio from './ZonaEnvio'
 import { valoresIniciais } from '../lib/formulario'
+import CampoData, { CampoHora } from './CampoData'
 
 /**
  * Campos: k (chave), l (rótulo), t (tipo do input ou 'textarea'), o (opções de select),
@@ -10,7 +11,7 @@ import { valoresIniciais } from '../lib/formulario'
  * `save` pode ser assíncrono; se devolver false (ou falhar), o modal continua aberto.
  *
  * Detalhes: `o` é uma lista de pares [valor, rótulo]; `c` é uma lista de { id, nome, perfil? } (componente Multi);
- * `t` aceita qualquer tipo de input HTML (date, number, url...); `s(valores)` e `c(valores)` recebem o que já foi
+ * `t` aceita qualquer tipo de input HTML (number, url...); `date` e `time` usam CampoData e CampoHora (dd/mm/aaaa e HH:MM); `s(valores)` e `c(valores)` recebem o que já foi
  * preenchido, para um campo depender de outro; `disabled` trava um select. Campo sem `opt` é obrigatório.
  * `t: 'file'` usa a zona de envio (seletor ou arrastar e soltar) e guarda a lista escolhida (File[]); `multiple` e `accept` vão para a zona.
  * Campo de arquivo sem `opt` também é obrigatório: um input escondido leva o aviso do navegador e barra o envio.
@@ -71,6 +72,9 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
         </select>
       )
     if (x.t === 'textarea') return <textarea rows={x.rows || 3} {...comum} />
+    // Data e hora próprias: o input nativo segue o idioma do navegador (mm/dd/aaaa em inglês).
+    if (x.t === 'date') return <CampoData {...comum} aria-label={x.l} />
+    if (x.t === 'time') return <CampoHora {...comum} aria-label={x.l} />
     return <input type={x.t || 'text'} {...comum} />
   }
   return (

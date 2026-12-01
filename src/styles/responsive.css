@@ -473,3 +473,10 @@
     font-size: 16px
   }
 }
+
+/* Calendário do CampoData no celular: dias maiores para o dedo. */
+@media (max-width: 575.98px) {
+  .cal-dia {
+    height: 40px;
+  }
+}

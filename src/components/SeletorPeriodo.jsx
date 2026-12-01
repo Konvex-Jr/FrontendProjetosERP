@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { PERIODOS, intervaloDoPeriodo, rotuloIntervalo } from '../lib/periodo'
 import { guardarPreferencia, lerPreferencia } from '../lib/preferenciasTela'
+import CampoData from './CampoData'
 
 const PADRAO = { tipo: 'semana', datas: { de: '', ate: '' } }
 
@@ -41,15 +42,13 @@ export default function SeletorPeriodo({ valor, onChange, id = 'periodo' }) {
       </select>
       {valor.tipo === 'datas' && (
         <>
-          <input
-            type="date"
+          <CampoData
             className="form-control form-control-sm w-auto"
             aria-label="Início do período"
             value={valor.datas.de}
             onChange={e => onChange({ ...valor, datas: { ...valor.datas, de: e.target.value } })}
           />
-          <input
-            type="date"
+          <CampoData
             className="form-control form-control-sm w-auto"
             aria-label="Fim do período"
             value={valor.datas.ate}
