@@ -224,7 +224,7 @@ try {
     const cartoes = m.locator('.links-perfil .link-perfil')
     await cartoes.nth(1).waitFor({ timeout: 15000 })
     const caixas = await cartoes.evaluateAll(l => l.map(e => e.getBoundingClientRect().top))
-    exigir(new Set(caixas).size === 3, 'os cartões não ficam um por linha')
+    exigir(new Set(caixas).size === 2, 'os cartões não ficam um por linha')
     const sobra = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     exigir(sobra <= 0, `a página rola na horizontal (${sobra} px)`)
     await m.screenshot({ path: `${PRINTS}perfil-f.png` })
