@@ -18,6 +18,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -190,6 +191,7 @@ try {
     prioridade: 'P2',
     codigosResponsaveis: [caio.codigo],
   })
+  parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
   browser = await chromium.launch()
   const page = await nova({ viewport: { width: 1366, height: 900 } })
   await entrar(page, 'bia@dev.konvex', SENHA)

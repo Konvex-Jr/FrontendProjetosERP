@@ -19,6 +19,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -193,6 +194,7 @@ try {
   await criar('Lixo', bia, 0, 7, tokenBia)
   await criar('Antiga', caio, -40, -35)
 
+  parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
   browser = await chromium.launch()
   const page = await nova({ viewport: { width: 2200, height: 1000 } })
 

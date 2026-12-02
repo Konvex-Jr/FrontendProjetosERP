@@ -5,6 +5,7 @@
  * (Playwright fora do projeto: rodar de uma pasta com node_modules/playwright, ver CLAUDE.md.)
  */
 import { chromium } from 'playwright'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = process.env.APP_URL || 'http://localhost:5173'
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -54,6 +55,7 @@ async function api(metodo, caminho, corpo, token) {
 }
 const entrarApi = async (email, senha) => (await api('POST', '/auth/login', { email, senha })).token
 
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
 const erros = []

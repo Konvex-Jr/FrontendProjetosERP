@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { destinoAposEntrar } from '../lib/rotas'
 import { iso, path } from '../lib/utils'
 import { comTravaDeSessao, request, retomarSessao, sessao } from '../services/api'
@@ -28,6 +28,9 @@ const SEM_ACESSO = { permissoes: [], menu: [], cargo: null, cargoExibido: null }
  */
 export function AppProvider({ children }) {
   const navigate = useNavigate()
+  const local = useLocation()
+  // Rota de onde a pessoa clicou em Sair: o login não volta a ela (ver `pedidoAntesDoLogin`).
+  const [saiuDe, setSaiuDe] = useState(null)
   const [DF, setD] = useState(null)
   const [me, setMe] = useState(null)
   const [md, setMd] = useState(null)
@@ -196,6 +199,7 @@ export function AppProvider({ children }) {
   }
 
   const sair = () => {
+    setSaiuDe(local.pathname + local.search)
     encerrarSessao()
     navigate('/login')
     window.scrollTo(0, 0)
@@ -245,6 +249,7 @@ export function AppProvider({ children }) {
         entrarComSessao,
         encerrarSessao,
         sair,
+        saiuDe,
         md,
         setMd,
         loading,

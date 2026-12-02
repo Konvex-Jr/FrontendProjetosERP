@@ -21,6 +21,7 @@
  */
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:4173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -152,6 +153,7 @@ const ms = n => String(Math.round(n)).padStart(6)
 const linha = (nome, v) => `${nome.padEnd(42)} ${ms(mediana(v))} ${ms(Math.min(...v))} ${ms(Math.max(...v))}`
 
 const { chromium } = carregarPlaywright()
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } })
 const page = await ctx.newPage()

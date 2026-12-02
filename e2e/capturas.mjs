@@ -14,6 +14,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const SAIDA = new URL('../docs/capturas/', import.meta.url).pathname
@@ -34,6 +35,7 @@ function carregarPlaywright() {
 
 const { chromium } = carregarPlaywright()
 mkdirSync(SAIDA, { recursive: true })
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 
 async function sessao(opcoes, tema, conta) {

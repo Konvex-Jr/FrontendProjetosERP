@@ -19,6 +19,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -144,6 +145,7 @@ if (!gerenteProjetos || !grade.colunas.some(c => c.nome === 'Presidente')) {
 const permissoesOriginais = gerenteProjetos.permissoes
 if (!permissoesOriginais.includes(RELATORIOS)) throw new Error(`"${CARGO}" já está sem Relatórios: rode os dados fictícios de novo`)
 
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })

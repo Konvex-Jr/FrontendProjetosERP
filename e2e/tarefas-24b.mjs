@@ -27,6 +27,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -220,6 +221,7 @@ const abrirAba = async opcoes => {
 }
 
 try {
+  parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
   browser = await chromium.launch()
   const page = await abrirAba({ viewport: { width: 1280, height: 900 } })
 

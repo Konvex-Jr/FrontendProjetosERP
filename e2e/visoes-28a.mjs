@@ -4,6 +4,7 @@
  * (Playwright fora do projeto: rodar de uma pasta com node_modules/playwright, ver CLAUDE.md.)
  */
 import { chromium } from 'playwright'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = process.env.APP_URL || 'http://localhost:5173'
 const SAIDA = process.env.SAIDA || '/tmp'
@@ -33,6 +34,7 @@ const abrirProjetos = async page => {
   await page.waitForSelector('.pj, .linha-cartao, .card', { timeout: 15000 })
 }
 
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
 const erros = []
