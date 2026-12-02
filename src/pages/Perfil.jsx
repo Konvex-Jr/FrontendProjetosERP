@@ -206,7 +206,16 @@ export default function Perfil() {
       </>
     )
 
-  const { usuario: u, projetosAtuais, projetosAnteriores, periodos, podeGerir, capacitacoes, ocupacao: ocupacaoAtual } = perfil
+  const {
+    usuario: u,
+    projetosAtuais,
+    projetosAnteriores,
+    periodos,
+    podeGerir,
+    podePedirPeriodo,
+    capacitacoes,
+    ocupacao: ocupacaoAtual,
+  } = perfil
 
   const editarDados = () =>
     form(
@@ -561,6 +570,8 @@ export default function Perfil() {
             periodos={periodos}
             trainee={periodoTrainee(u)}
             podeGerir={podeGerir}
+            meu={meu}
+            podePedir={meu && podePedirPeriodo}
             codigoPessoa={u.codigo}
             onMudou={aoMudarPeriodos}
           />

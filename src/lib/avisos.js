@@ -1,4 +1,5 @@
-import { fm, iso } from './utils.js'
+import { fd, fm, iso } from './utils.js'
+import { rotuloArea } from './periodos.js'
 
 /** "14:00" → "14h"; "14:30" → "14h30". */
 const horaCurta = hora => {
@@ -24,6 +25,8 @@ export function seloAcao(item) {
       return { texto: 'Vence hoje', tom: 'alerta' }
     case 'vence_amanha':
       return { texto: 'Vence amanhã', tom: 'info' }
+    case 'periodo_para_aprovar':
+      return { texto: 'Aprovar período', tom: 'info' }
     case 'capacitacao':
       return { texto: item.quando === 'hoje' ? 'Capacitação hoje' : 'Capacitação amanhã', tom: item.quando === 'hoje' ? 'alerta' : 'info' }
     default:
@@ -32,7 +35,7 @@ export function seloAcao(item) {
 }
 
 /** Título do item de "Precisa de você" (tarefa ou capacitação). */
-export const tituloAcao = item => item.tarefa?.titulo || item.capacitacao?.titulo || ''
+export const tituloAcao = item => item.tarefa?.titulo || item.capacitacao?.titulo || (item.pedido && item.pessoa?.nome) || ''
 
 /** Frase completa de uma novidade (aviso gravado). A API já traz os nomes. */
 export function fraseNovidade(aviso) {
@@ -47,6 +50,11 @@ export function fraseNovidade(aviso) {
       return quem ? `${quem} aprovou ${titulo}` : `A tarefa ${titulo} foi aprovada`
     case 'tarefa_devolvida':
       return quem ? `${quem} devolveu ${titulo}` : `A tarefa ${titulo} foi devolvida`
+    case 'periodo_aprovado':
+      return aviso.pedido ? `Seu período em ${aviso.pedido.area.nome} foi aprovado` : ''
+    case 'periodo_recusado':
+      if (!aviso.pedido) return ''
+      return `Seu pedido de período em ${aviso.pedido.area.nome} foi recusado${aviso.motivo ? `: ${aviso.motivo}` : ''}`
     case 'capacitacao_nova':
       return `Capacitação nova: ${aviso.capacitacao.titulo}, ${quandoCapacitacao(aviso.capacitacao)}`
     default:
@@ -73,6 +81,7 @@ export function haQuanto(quando, agora = new Date()) {
 
 /** Linha de baixo do item: projeto; em "Para aprovar", quem enviou e quando; na capacitação, a hora. */
 export function detalheAcao(item, agora = new Date()) {
+  if (item.pedido) return `${rotuloArea(item.pedido)}, de ${fd(item.pedido.inicio)} a ${fd(item.pedido.fim)}`
   if (item.motivo === 'para_aprovar' && item.pedidoPor)
     return `${item.pedidoPor.nome} enviou${item.pedidoEm ? ` ${haQuanto(item.pedidoEm, agora)}` : ''}`
   if (item.capacitacao) return item.capacitacao.hora ? `às ${horaCurta(item.capacitacao.hora)}` : ''
@@ -89,6 +98,8 @@ const linkTarefa = (tarefa, comProjeto) =>
 export function destinoAcao(item) {
   if (item.capacitacao) return `/capacitacoes/${item.capacitacao.codigo}`
   if (item.tarefa) return linkTarefa(item.tarefa, item.motivo === 'para_aprovar')
+  // Pedido de período (34a): decide-se no perfil de quem pediu.
+  if (item.pedido && item.pessoa) return `/perfil/${item.pessoa.codigo}`
   return null
 }
 
@@ -96,6 +107,8 @@ export function destinoAcao(item) {
 export function destinoAviso(aviso) {
   if (aviso.capacitacao) return `/capacitacoes/${aviso.capacitacao.codigo}`
   if (aviso.tarefa) return linkTarefa(aviso.tarefa, aviso.tipo === 'tarefa_para_aprovar')
+  // Resposta a um pedido de período (34a): o resultado está no próprio perfil.
+  if (aviso.pedido) return '/perfil'
   return null
 }
 

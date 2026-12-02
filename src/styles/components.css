@@ -4043,3 +4043,19 @@ button.campo-data-btn:focus-visible {
         animation: none
     }
 }
+
+/* Pedidos de inclusão de período (34a), dentro do cartão "Áreas e cargos". */
+.ag.pedido {
+    flex-wrap: wrap
+}
+
+.ag.pedido>div:first-child {
+    flex: 1 1 180px;
+    min-width: 0
+}
+
+.ag.pedido .pedido-motivo {
+    display: block;
+    color: var(--er);
+    overflow-wrap: anywhere
+}

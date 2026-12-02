@@ -48,6 +48,25 @@ export function erroDatas({ inicio, fim }, hojeISO) {
   return null
 }
 
+/**
+ * Pedido de período pela própria pessoa (34a): só período já encerrado. Mensagem do primeiro problema ou null.
+ */
+export function erroPedido({ inicio, fim }, hojeISO) {
+  const f = dataISO(fim)
+  if (!dataISO(inicio)) return 'Informe o início do período.'
+  if (!f) return 'Informe quando o período terminou.'
+  if (f > hojeISO) return 'O pedido é só para períodos já encerrados.'
+  return erroDatas({ inicio, fim }, hojeISO)
+}
+
+/** Pedidos na ordem da tela: pendentes primeiro, depois os recusados; em cada grupo, o período mais recente antes. */
+export function ordenarPedidos(pedidos) {
+  const peso = p => (p.situacao === 'pendente' ? 0 : 1)
+  return [...(pedidos || [])]
+    .filter(p => p.situacao !== 'aprovado')
+    .sort((a, b) => peso(a) - peso(b) || dataISO(b.inicio).localeCompare(dataISO(a.inicio)))
+}
+
 const dia = v => (v ? String(v).slice(0, 10) : null)
 
 /** Período como trainee: trainee = até hoje (`fim: null`); quem já virou ativo, até `fimTrainee`. */

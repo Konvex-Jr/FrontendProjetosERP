@@ -4,14 +4,16 @@ import { cargosQuePodeDar, erroDatas, erroTroca, rotuloArea, separarPeriodos } f
 import { configuracoes, pessoas } from '../services/pessoas'
 import alerts from '../lib/alerts'
 import Ic from './Icon'
+import PedidosPeriodo from './PedidosPeriodo'
 
 const dataISO = s => (s ? s.slice(0, 10) : '')
 
 /**
  * Seção "Áreas e cargos" do perfil (sessão 23a): períodos atuais em cima, anteriores embaixo.
  * Com `podeGerir` (vem da API), a gestão adiciona, corrige, encerra e exclui períodos.
+ * No próprio perfil (`meu`), quem não gere os próprios períodos pede a inclusão de um período passado (34a).
  */
-export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou, trainee }) {
+export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou, trainee, meu, podePedir }) {
   const { form, cargo: meuCargo } = useApp()
   const { atuais, anteriores } = separarPeriodos(periodos)
   const hoje = iso(new Date())
@@ -206,6 +208,7 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
           {anteriores.map(linha)}
         </>
       )}
+      <PedidosPeriodo codigoPessoa={codigoPessoa} ver={Boolean(meu || podeGerir)} podePedir={Boolean(podePedir)} onMudou={onMudou} />
     </div>
   )
 }

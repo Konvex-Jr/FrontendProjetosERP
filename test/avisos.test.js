@@ -161,3 +161,33 @@ describe('aprovar pelo painel', () => {
     assert.deepEqual(chamadas, [{ url: '/tarefas/t9/status', method: 'PATCH', body: { status: 'concluida', statusEsperado: 'analise' } }])
   })
 })
+
+it('pedido de período (34a): item de ação leva ao perfil de quem pediu', () => {
+  const item = {
+    motivo: 'periodo_para_aprovar',
+    pessoa: { codigo: 'u1', nome: 'Bia Barros', foto: null },
+    pedido: {
+      codigo: 'p1',
+      area: { codigo: 'a', nome: 'Execução' },
+      cargo: { codigo: 'c', nome: 'Assessor' },
+      inicio: '2025-03-01',
+      fim: '2025-09-01',
+    },
+  }
+  assert.deepEqual(seloAcao(item), { texto: 'Aprovar período', tom: 'info' })
+  assert.equal(tituloAcao(item), 'Bia Barros')
+  assert.equal(detalheAcao(item), 'Assessor de Execução, de 01/03/2025 a 01/09/2025')
+  assert.equal(destinoAcao(item), '/perfil/u1')
+  assert.equal(detalheAcao({ ...item, pedido: { ...item.pedido, cargo: null } }), 'Execução, de 01/03/2025 a 01/09/2025')
+})
+
+it('pedido de período (34a): novidades de aprovado e recusado levam ao próprio perfil', () => {
+  const pedido = { codigo: 'p1', area: { codigo: 'a', nome: 'Execução' }, cargo: null, inicio: '2025-03-01', fim: '2025-09-01' }
+  assert.equal(fraseNovidade({ tipo: 'periodo_aprovado', pedido }), 'Seu período em Execução foi aprovado')
+  assert.equal(
+    fraseNovidade({ tipo: 'periodo_recusado', pedido, motivo: 'As datas não batem' }),
+    'Seu pedido de período em Execução foi recusado: As datas não batem',
+  )
+  assert.equal(fraseNovidade({ tipo: 'periodo_recusado', pedido }), 'Seu pedido de período em Execução foi recusado')
+  assert.equal(destinoAviso({ tipo: 'periodo_aprovado', pedido }), '/perfil')
+})

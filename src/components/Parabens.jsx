@@ -4,6 +4,7 @@ import Avatar from './Avatar'
 import Confetes from './Confetes'
 import { aniversario } from '../services/aniversario'
 import { fraseParabens, tituloParabens } from '../lib/aniversario'
+import { rotuloCargo } from '../lib/periodos'
 
 /**
  * Tela de parabéns (34a): na primeira entrada do dia, todos veem quem faz aniversário, com foto e confetes.
@@ -65,7 +66,7 @@ export default function Parabens({ me }) {
             <div className="parabens-pessoa" key={p.codigo}>
               <Avatar pessoa={p} tamanho="grande" />
               {varios && <strong>{p.nome}</strong>}
-              {p.cargo && <small>{p.cargo}</small>}
+              {p.cargo && <small>{rotuloCargo({ nome: p.cargo, area: p.area })}</small>}
             </div>
           ))}
         </div>
