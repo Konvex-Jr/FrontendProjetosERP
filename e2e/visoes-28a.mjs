@@ -1,9 +1,9 @@
 /**
  * Sessão 28a: visões Campinho e Alocação em Projetos (só gestão) e ocupação no "Adicionar à equipe".
  * Tudo pela tela. Uso: APP_URL=http://localhost:5173 API_URL=http://localhost:5002 node e2e/visoes-28a.mjs
- * (Playwright fora do projeto: rodar de uma pasta com node_modules/playwright, ver CLAUDE.md.)
+ * (Playwright fora do projeto: NODE_PATH=<pasta>/node_modules, ver e2e/playwright.mjs.)
  */
-import { chromium } from 'playwright'
+import { chromium } from './playwright.mjs'
 import { parabensJaVisto } from './parabens.mjs'
 
 const APP = process.env.APP_URL || 'http://localhost:5173'

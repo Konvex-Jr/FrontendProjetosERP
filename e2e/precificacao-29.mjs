@@ -2,9 +2,9 @@
  * Sessão 29: simulação de precificação com as regras da diretoria e documento preliminar (impressão).
  * Tudo pela tela; o PDF sai do `page.pdf()`, que usa o CSS de impressão como o "Salvar como PDF".
  * Uso: API_URL=http://localhost:5002 APP_URL=http://localhost:5173 node e2e/precificacao-29.mjs
- * (Playwright fora do projeto: rodar de uma pasta com node_modules/playwright, ver CLAUDE.md.)
+ * (Playwright fora do projeto: NODE_PATH=<pasta>/node_modules, ver e2e/playwright.mjs.)
  */
-import { chromium } from 'playwright'
+import { chromium } from './playwright.mjs'
 import { parabensJaVisto } from './parabens.mjs'
 
 const APP = process.env.APP_URL || 'http://localhost:5173'
@@ -32,7 +32,8 @@ const sair = async page => {
   await page.waitForSelector('input[type=email]', { timeout: 15000 })
 }
 const abrir = async page => {
-  await page.getByText('Simular precificação', { exact: true }).first().click()
+  // Pelo endereço: o nome do item no menu já mudou mais de uma vez.
+  await page.goto(`${APP}/#/precificacao`)
   await page.waitForSelector('#root .prec-memoria', { timeout: 15000 })
 }
 const preco = async page => (await page.locator('.pv b').textContent()).trim()
