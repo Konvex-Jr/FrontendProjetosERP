@@ -4,12 +4,14 @@
  *
  *   1. diretora cria o projeto interno "Robô e2e" em Inovação: o selo "Interno" aparece
  *   2. Inês (líder de Inovação), na mesma aba, cria tarefa no "Inovação geral" para o Caio e muda a etapa
- *   3. Caio abre Tarefas, vê a tarefa, comenta e conclui
+ *   3. Caio abre Tarefas, vê a tarefa, comenta e conclui: no geral só quem tem `tarefas.aprovar` conclui direto,
+ *      então vira pedido de aprovação (32a, "Em análise")
  *   4. Bia (fora de Inovação) não vê a tarefa e vê o geral só como cartão (sessão 27a)
  *   5. Inês abre o próprio perfil: os períodos não têm botões
  *   6. celular (375 px), tema escuro: o filtro de projetos com grupos cabe na tela
- *   7. Lia (papel membro, cargo que lidera Execução), na mesma aba: cria tarefa no geral de Execução para a Bia,
- *      muda a etapa e abre "Editar colunas" (salva sem mudar)
+ *   7. Gabi (Gerente em Projetos, que lidera Execução por ser a área de cima), na mesma aba: cria tarefa no geral
+ *      de Execução para a Bia, muda a etapa e abre "Editar colunas" (salva sem mudar). Até a 32a era a Lia, com o
+ *      cargo "Coordenador", que a 032 deixou inativo
  *
  * Pré-requisitos como no `areas.mjs` (dados fictícios com Robô, Inês e Caio em Inovação, Bia fora):
  *   API_URL=http://localhost:5002 APP_URL=http://localhost:5173 node e2e/projetos-internos.mjs
@@ -28,7 +30,7 @@ const NOME_PROJETO = `Robô e2e ${SUFIXO}`
 const TITULO = `Montar braço ${SUFIXO}`
 const GERAL = 'Inovação geral'
 const GERAL_EXECUCAO = 'Execução geral'
-const TITULO_LIA = `Montar bancada ${SUFIXO}`
+const TITULO_GABI = `Montar bancada ${SUFIXO}`
 
 function carregarPlaywright() {
   const require = createRequire(import.meta.url)
@@ -128,12 +130,16 @@ for (const [email, esperado] of [
 }
 
 const bia = pessoas.find(p => p.email === 'bia@dev.konvex')
-const lia = pessoas.find(p => p.email === 'lia@dev.konvex')
 const execucao = areas.find(a => a.nome === 'Execução')
-if (!lia || !bia || !execucao) throw new Error('Rode antes: npm run dados:ficticios (no backend): falta a Lia')
+if (!bia || !execucao) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
 const geraisExecucao = (await api('GET', '/projetos?tipo=interno')).filter(p => p.geralDaArea && p.area?.codigo === execucao.codigo)
 if (geraisExecucao.length !== 1) throw new Error(`Esperava 1 projeto geral em Execução, achei ${geraisExecucao.length}`)
 const [geralExecucao] = geraisExecucao
+// Desde a 32a os cargos são os genéricos e o "Coordenador" dos dados fictícios (que fazia a Lia liderar Execução)
+// ficou inativo. Quem lidera Execução é quem tem cargo que lidera na área ou acima dela: a Gabi (Gerente em Projetos).
+const gabi = pessoas.find(p => p.email === 'gabi@dev.konvex')
+if (!gabi || !(geralExecucao.lideresDaArea || []).includes(gabi.codigo))
+  throw new Error('Rode antes: npm run dados:ficticios (no backend): a Gabi deveria liderar Execução (Gerente em Projetos)')
 
 let browser
 const errosConsole = []
@@ -141,7 +147,14 @@ const nova = async opcoes => {
   const ctx = await browser.newContext(opcoes)
   const page = await ctx.newPage()
   paginaAtual = page
-  page.on('console', m => m.type() === 'error' && errosConsole.push(m.text()))
+  // 401 de /auth/retomar na tela de login (sem cookie de retomada) é esperado.
+  let retomar401 = 0
+  page.on('response', r => r.status() === 401 && /\/auth\/retomar$/.test(r.url()) && retomar401++)
+  page.on('console', m => {
+    if (m.type() !== 'error') return
+    if (/status of 401/.test(m.text()) && retomar401 > 0) return retomar401--
+    errosConsole.push(m.text())
+  })
   page.on('pageerror', e => errosConsole.push(e.message))
   return page
 }
@@ -215,7 +228,7 @@ try {
     await sair(page)
   })
 
-  await passo('3. Caio vê a tarefa, comenta e conclui', async () => {
+  await passo('3. Caio vê a tarefa, comenta e conclui: vai para "Em análise"', async () => {
     await entrar(page, 'caio@dev.konvex', SENHA)
     await abrirTarefas(page)
     await page.getByText(TITULO).first().click()
@@ -225,9 +238,10 @@ try {
     await detalhes(page).getByText('Peças chegaram.').waitFor({ timeout: 15000 })
     await detalhes(page).getByRole('button', { name: 'Concluir' }).click()
     await detalhes(page).waitFor({ state: 'detached', timeout: 15000 })
-    await page.waitForTimeout(500)
+    // Membro no geral não aprova (32a): o pedido fica em análise.
+    await page.locator('.swal2-toast').filter({ hasText: 'Enviada para aprovação' }).waitFor({ timeout: 15000 })
     const t = (await api('GET', `/tarefas?codigoProjeto=${geral.codigo}`)).find(x => x.titulo === TITULO)
-    exigir(t.status === 'concluida', `API: status = ${t.status}`)
+    exigir(t.status === 'analise', `API: status = ${t.status}`)
     const comentarios = await api('GET', `/tarefas/${t.codigo}/comentarios`)
     exigir(
       comentarios.some(c => c.texto === 'Peças chegaram.'),
@@ -269,7 +283,8 @@ try {
     await entrar(page, 'ines@dev.konvex', SENHA)
     await page.goto(`${APP}/#/perfil`)
     const secao = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Áreas e cargos' }) })
-    await secao.locator('.ag.periodo').filter({ hasText: 'Inovação · Gerente' }).waitFor({ timeout: 15000 })
+    // Cargo genérico "Gerente" (32a) aparece como "Gerente de Inovação", sem "·".
+    await secao.locator('.ag.periodo').filter({ hasText: 'Gerente de Inovação' }).waitFor({ timeout: 15000 })
     await page.waitForLoadState('networkidle')
     exigir(!(await secao.getByRole('button', { name: 'Adicionar período' }).count()), 'Inês vê "Adicionar período"')
     exigir(!(await secao.getByRole('button', { name: 'Encerrar' }).count()), 'Inês vê "Encerrar"')
@@ -286,7 +301,8 @@ try {
     await seletor.waitFor()
     await seletor.locator('optgroup').first().waitFor({ state: 'attached', timeout: 15000 })
     const grupos = await seletor.locator('optgroup').evaluateAll(gs => gs.map(g => g.label))
-    exigir(grupos.includes('Inovação') && grupos.includes('Clientes'), `grupos do filtro: ${grupos.join(', ')}`)
+    // 31a: a Inês só abre projetos da equipe e da própria área (sem projeto de cliente); os grupos são as áreas.
+    exigir(grupos.includes('Inovação') && grupos.length >= 2, `grupos do filtro: ${grupos.join(', ')}`)
     const medidas = await m.evaluate(() => ({
       paginaRola: document.documentElement.scrollWidth > window.innerWidth + 1,
       escuro: document.documentElement.dataset.theme === 'dark',
@@ -298,17 +314,18 @@ try {
     await m.screenshot({ path: `${PRINTS}projetos-internos-6.png` })
   })
 
-  await passo('7. Lia (membro que lidera Execução) cria tarefa no geral para a Bia, muda a etapa e abre as colunas', async () => {
+  await passo('7. Gabi (lidera Execução pela área de cima) cria tarefa no geral para a Bia, muda a etapa e abre as colunas', async () => {
     // Mesma aba do passo anterior: a conta troca sem recarregar a página.
-    await entrar(page, 'lia@dev.konvex', SENHA)
+    paginaAtual = page // o print de falha é desta aba, não da do celular
+    await entrar(page, 'gabi@dev.konvex', SENHA)
     await abrirTarefas(page)
     await page.getByRole('button', { name: 'Nova tarefa' }).first().click()
     const dlg = page.getByRole('dialog', { name: 'Nova tarefa' })
     await dlg.waitFor({ timeout: 15000 })
     const opcoesProjeto = await campo(dlg, 'Projeto').locator('option').allInnerTexts()
-    exigir(opcoesProjeto.includes(GERAL_EXECUCAO), 'o geral de Execução não aparece em "Nova tarefa" para a Lia')
+    exigir(opcoesProjeto.includes(GERAL_EXECUCAO), 'o geral de Execução não aparece em "Nova tarefa" para a Gabi')
     await campo(dlg, 'Projeto').selectOption({ label: GERAL_EXECUCAO })
-    await dlg.getByLabel('Título da tarefa').fill(TITULO_LIA)
+    await dlg.getByLabel('Título da tarefa').fill(TITULO_GABI)
     await campo(dlg, 'Início').fill(br(HOJE))
     await campo(dlg, 'Fim').fill(br(FIM))
     await dlg.locator('.ms .mc').click()
@@ -316,8 +333,9 @@ try {
     await dlg.getByLabel('Título da tarefa').click()
     await dlg.getByRole('button', { name: 'Criar tarefa' }).click()
     await dlg.waitFor({ state: 'detached', timeout: 15000 })
-    await page.getByRole('button', { name: 'Tudo o que vejo' }).click()
-    await page.getByText(TITULO_LIA).first().click()
+    // Gestão filtra por pessoa num select (a Bia é a responsável).
+    await page.getByLabel('Pessoa', { exact: true }).selectOption('')
+    await page.getByText(TITULO_GABI).first().click()
     await detalhes(page).waitFor()
     await detalhes(page)
       .locator('label')
@@ -326,7 +344,7 @@ try {
       .selectOption({ label: 'Fazendo' })
     await detalhes(page).getByRole('button', { name: 'Salvar alterações' }).click()
     await detalhes(page).waitFor({ state: 'detached', timeout: 15000 })
-    const t = (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).find(x => x.titulo === TITULO_LIA)
+    const t = (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).find(x => x.titulo === TITULO_GABI)
     exigir(t, 'API: tarefa não foi criada no geral de Execução')
     exigir(t.coluna?.nome === 'Fazendo', `API: etapa = ${t.coluna?.nome}`)
     exigir(t.responsaveis.includes(bia.codigo) || t.responsaveis.some(r => r.codigo === bia.codigo), 'API: Bia não é responsável')
@@ -346,13 +364,13 @@ try {
   try {
     for (const t of (await api('GET', `/tarefas?codigoProjeto=${geral.codigo}`)).filter(x => x.titulo === TITULO))
       await api('DELETE', `/tarefas/${t.codigo}`)
-    for (const t of (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).filter(x => x.titulo === TITULO_LIA))
+    for (const t of (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).filter(x => x.titulo === TITULO_GABI))
       await api('DELETE', `/tarefas/${t.codigo}`)
     for (const p of (await api('GET', '/projetos?tipo=interno')).filter(x => x.nome === NOME_PROJETO))
       await api('DELETE', `/projetos/${p.codigo}`)
     const sobrou =
       (await api('GET', `/tarefas?codigoProjeto=${geral.codigo}`)).some(x => x.titulo === TITULO) ||
-      (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).some(x => x.titulo === TITULO_LIA) ||
+      (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).some(x => x.titulo === TITULO_GABI) ||
       (await api('GET', '/projetos?tipo=interno')).some(x => x.nome === NOME_PROJETO)
     console.log(`limpeza: ${sobrou ? 'SOBROU dado do teste' : 'tudo como antes'}`)
     if (sobrou) falhou = true

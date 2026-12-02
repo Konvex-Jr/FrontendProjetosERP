@@ -7,12 +7,15 @@
  *   2. Caio (membro), com filtro que esconderia a tarefa, cria tarefa completa: descrição, item já marcado,
  *      item com responsável e 2 anexos (um com nome longo demais, que a API recusa): aviso
  *      "Alguns anexos não foram enviados" e a tarefa criada abre; sem alteração, fecha direto
- *   3. Caio muda as horas estimadas da própria tarefa e o valor aparece ao reabrir (prioridade saiu na 33a)
+ *   3. Caio (criador, membro) edita a descrição da própria tarefa; as horas estimadas ficam travadas (33b: cronograma
+ *      é do líder e da gestão)
  *   4. aviso ao fechar: com alteração pede "Descartar alterações?" (X e Esc); marcar item e fechar não pergunta;
  *      ao reabrir o item segue marcado
  *   5. filtro "Atrasadas" no quadro do projeto
- *   6. Caio conclui pela etapa, corrige "Concluída em" para uma data passada e a data aparece ao reabrir
+ *   6. Caio conclui pela etapa: vira pedido de aprovação (32a), etapa "Em análise", sem "Concluída em"
  *   7. filtros de Tarefas voltam ao sair e voltar à tela; Sair e entrar como Bia na mesma aba: filtros no padrão
+ *  7b. Bia (líder do Site) aprova a tarefa do Caio, corrige "Concluída em" para uma data passada e vê "Reabrir";
+ *      cria tarefa para o Caio, muda o título sem salvar e usa "Salvar e concluir" (33d): título salvo e concluída
  *   8. Configurações → Áreas: campo "Projeto geral"; desligar na Inovação (geral com 1 tarefa) mostra a mensagem;
  *      desligar em Projetos (geral vazio) tira o geral da lista; religar traz um geral novo
  *   9. celular (375 px), escuro: janela de criação com item e responsável cabe na tela
@@ -35,6 +38,8 @@ const BIA = ['bia@dev.konvex', SENHA]
 const SUFIXO = Date.now().toString(36)
 const TITULO_GERAL = `Pesquisar ferramentas ${SUFIXO}`
 const TITULO = `Montar a página de contato ${SUFIXO}`
+const TITULO_SC = `Revisar os textos ${SUFIXO}`
+const TITULO_SC2 = `Revisar os textos do rodapé ${SUFIXO}`
 const ITEM_A = 'Rascunhar o texto'
 const ITEM_B = 'Revisar com a líder'
 const PROJETO = 'Site institucional (fictício)'
@@ -192,19 +197,21 @@ if (!areaProjetos?.temGeral || !areaInovacao?.temGeral) throw new Error('As áre
 
 let browser
 const errosConsole = []
-const esperados = { 400: 0, 409: 0 }
+const esperados = { 400: 0, 401: 0, 409: 0 }
 const abrirAba = async opcoes => {
   const ctx = await browser.newContext(opcoes)
   const page = await ctx.newPage()
   paginaAtual = page
   // Erros esperados (anexo recusado no passo 2: 400; área com geral com tarefa no passo 8: 409) não contam.
   page.on('response', r => {
+    // 401 de /auth/retomar na tela de login (sem cookie de retomada) é esperado.
+    if (r.status() === 401 && /\/auth\/retomar$/.test(r.url())) esperados[401]++
     if (r.status() === 400 && /\/tarefas\/[^/]+\/anexos$/.test(r.url())) esperados[400]++
     if (r.status() === 409 && /\/areas\/[^/]+$/.test(r.url())) esperados[409]++
   })
   page.on('console', m => {
     if (m.type() !== 'error') return
-    const st = /status of (400|409)/.exec(m.text())?.[1]
+    const st = /status of (400|401|409)/.exec(m.text())?.[1]
     if (st && esperados[st] > 0) return esperados[st]--
     errosConsole.push(m.text())
   })
@@ -321,15 +328,16 @@ try {
     await fechadaSemPergunta(page, aberta)
   })
 
-  await passo('3. Caio (criador, membro) muda as horas estimadas da própria tarefa', async () => {
+  await passo('3. Caio (criador, membro) edita a descrição; horas estimadas só do líder e da gestão (33b)', async () => {
     let dlg = await abrirNoTarefas(page, TITULO)
-    exigir(!(await campo(dlg, 'Horas estimadas').isDisabled()), 'Horas travadas para o criador')
-    await campo(dlg, 'Horas estimadas').fill('6')
+    exigir(await campo(dlg, 'Horas estimadas').isDisabled(), 'Horas estimadas liberadas para o membro (33b: só líder e gestão)')
+    exigir(await dlg.getByText('são do líder do projeto e da gestão').count(), 'sem o aviso de que o cronograma é do líder')
+    await dlg.getByLabel('Descrição').fill('Formulário com nome, e-mail, telefone e mensagem.')
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
     await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
     await dlg.waitFor({ state: 'detached', timeout: 15000 })
     dlg = await abrirNoTarefas(page, TITULO)
-    exigir((await campo(dlg, 'Horas estimadas').inputValue()) === '6', 'as horas não ficaram 6 ao reabrir')
+    exigir((await dlg.getByLabel('Descrição').inputValue()).includes('telefone'), 'a descrição não ficou gravada ao reabrir')
     await dlg.getByRole('button', { name: 'Fechar', exact: true }).first().click()
     await fechadaSemPergunta(page, dlg)
   })
@@ -388,7 +396,7 @@ try {
     await cartoes.filter({ hasText: TITULO }).first().waitFor({ timeout: 5000 })
   })
 
-  await passo('6. Caio conclui pela etapa, corrige "Concluída em" para data passada e ela aparece ao reabrir', async () => {
+  await passo('6. Caio conclui pela etapa: vira pedido de aprovação, etapa "Em análise", sem "Concluída em"', async () => {
     const abrir = async () => {
       await page.locator('.tk').filter({ hasText: TITULO }).first().click()
       await detalhes(page).waitFor({ timeout: 15000 })
@@ -398,26 +406,18 @@ try {
     await campo(dlg, 'Etapa').selectOption({ label: 'Concluído' })
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
     await dlg.waitFor({ state: 'detached', timeout: 15000 })
+    // Membro que não aprova (32a): o pedido de conclusão fica em "Em análise" até a líder aprovar.
     dlg = await abrir()
-    const data = campo(dlg, 'Concluída em')
-    await data.waitFor({ timeout: 10000 })
-    exigir((await data.inputValue()) === dataBr(HOJE), `"Concluída em" ao concluir: ${await data.inputValue()} (esperava ${dataBr(HOJE)})`)
-    await data.fill(dataBr(CONCLUIDA_EM))
-    await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
-    await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
-    await dlg.waitFor({ state: 'detached', timeout: 15000 })
-    dlg = await abrir()
-    exigir(
-      (await campo(dlg, 'Concluída em').inputValue()) === dataBr(CONCLUIDA_EM),
-      `"Concluída em" ao reabrir: ${await campo(dlg, 'Concluída em').inputValue()}`,
-    )
-    const sub = await dlg.locator('small').first().innerText()
-    exigir(sub.includes(`concluída em ${br(CONCLUIDA_EM)}`), `subtítulo: "${sub}"`)
+    await dlg.locator('.aprovacao').filter({ hasText: 'Aguardando aprovação' }).waitFor({ timeout: 10000 })
+    const etapa = await opcaoSelecionada(campo(dlg, 'Etapa'))
+    exigir(etapa === 'Em análise', `etapa depois de concluir: ${etapa}`)
+    exigir(!(await campo(dlg, 'Concluída em').count()), '"Concluída em" aparece numa tarefa em análise')
+    exigir(!(await dlg.getByRole('button', { name: 'Aprovar' }).count()), 'o próprio membro pode aprovar')
     await page.screenshot({ path: `${PRINTS}tarefas-24b-6.png` })
-    await dlg.getByRole('button', { name: 'Fechar', exact: true }).first().click()
+    await dlg.getByRole('button', { name: 'Cancelar', exact: true }).click()
     await fechadaSemPergunta(page, dlg)
     const t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.titulo === TITULO)
-    exigir(String(t?.dataConclusao || '').startsWith(CONCLUIDA_EM), `API: dataConclusao = ${t?.dataConclusao}`)
+    exigir(t?.status === 'analise', `API: status = ${t?.status}`)
   })
 
   await passo('7. filtros de Tarefas voltam ao voltar à tela; Sair e entrar como Bia na mesma aba: padrão', async () => {
@@ -463,6 +463,84 @@ try {
     await sair(page)
   })
 
+  await passo('7b. Bia (líder) aprova e corrige "Concluída em"; "Reabrir" na concluída; "Salvar e concluir" (33d)', async () => {
+    await entrar(page, ...BIA)
+    await irTarefas(page)
+    await page.getByRole('button', { name: 'Tudo o que vejo', exact: true }).click()
+    // Aprova o pedido do Caio pela faixa da ficha.
+    let dlg = await abrirNoTarefas(page, TITULO)
+    const faixa = dlg.locator('.aprovacao')
+    await faixa.filter({ hasText: 'Você pode aprovar' }).waitFor({ timeout: 10000 })
+    await faixa.getByRole('button', { name: 'Aprovar' }).click()
+    await toast(page, 'Tarefa aprovada').waitFor({ timeout: 15000 })
+    await dlg.waitFor({ state: 'detached', timeout: 15000 })
+    // Concluída: corrige a data de conclusão para o passado.
+    dlg = await abrirNoTarefas(page, TITULO)
+    const data = campo(dlg, 'Concluída em')
+    await data.waitFor({ timeout: 10000 })
+    exigir((await data.inputValue()) === dataBr(HOJE), `"Concluída em" ao aprovar: ${await data.inputValue()} (esperava ${dataBr(HOJE)})`)
+    await data.fill(dataBr(CONCLUIDA_EM))
+    await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
+    await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
+    await dlg.waitFor({ state: 'detached', timeout: 15000 })
+    dlg = await abrirNoTarefas(page, TITULO)
+    exigir(
+      (await campo(dlg, 'Concluída em').inputValue()) === dataBr(CONCLUIDA_EM),
+      `"Concluída em" ao reabrir: ${await campo(dlg, 'Concluída em').inputValue()}`,
+    )
+    const sub = await dlg.locator('small').first().innerText()
+    exigir(sub.includes(`concluída em ${br(CONCLUIDA_EM)}`), `subtítulo: "${sub}"`)
+    exigir(await dlg.getByRole('button', { name: 'Reabrir', exact: true }).count(), 'sem "Reabrir" na concluída para a líder')
+    exigir(!(await dlg.getByRole('button', { name: 'Excluir tarefa' }).count()), '"Excluir tarefa" numa concluída')
+    await page.screenshot({ path: `${PRINTS}tarefas-24b-7b-1.png` })
+    await dlg.getByRole('button', { name: 'Cancelar', exact: true }).click()
+    await fechadaSemPergunta(page, dlg)
+    let t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.titulo === TITULO)
+    exigir(t?.status === 'concluida', `API: status depois de aprovar = ${t?.status}`)
+    exigir(String(t?.dataConclusao || '').startsWith(CONCLUIDA_EM), `API: dataConclusao = ${t?.dataConclusao}`)
+
+    // Tarefa nova da líder para o Caio (ela não é responsável: conclui direto).
+    await page.getByRole('button', { name: 'Nova tarefa' }).first().click()
+    const criar = nova(page)
+    await criar.waitFor({ timeout: 15000 })
+    await campo(criar, 'Projeto').selectOption({ label: PROJETO })
+    // A tela de Tarefas sugere quem abriu a janela: troca a Bia pelo Caio.
+    const tirarBia = criar.getByRole('button', { name: 'Remover Bia Membro' })
+    if (await tirarBia.count()) await tirarBia.click()
+    await criar.locator('.ms .mc').click()
+    await criar.locator('.ms .mo').filter({ hasText: 'Caio Membro' }).click()
+    await criar.getByLabel('Título da tarefa').click() // fecha a lista de pessoas
+    const resp = await responsaveisNaJanela(criar)
+    exigir(/^Caio Membro/.test(resp) && !resp.includes('Bia'), `responsáveis: "${resp}"`)
+    await criar.getByLabel('Título da tarefa').fill(TITULO_SC)
+    await campo(criar, 'Início').fill(dataBr(HOJE))
+    await campo(criar, 'Fim').fill(dataBr(somar(HOJE, 5)))
+    await criar.getByRole('button', { name: 'Criar tarefa' }).click()
+    await toast(page, 'Tarefa criada').waitFor({ timeout: 15000 })
+    await criar.waitFor({ state: 'detached', timeout: 15000 })
+    // Muda o título sem salvar: o botão vira "Salvar e concluir".
+    dlg = await abrirNoTarefas(page, TITULO_SC)
+    exigir(await dlg.getByRole('button', { name: 'Concluir', exact: true }).count(), 'sem "Concluir" para a líder numa tarefa aberta')
+    await dlg.getByLabel('Título da tarefa').fill(TITULO_SC2)
+    const salvarEConcluir = dlg.getByRole('button', { name: 'Salvar e concluir', exact: true })
+    await salvarEConcluir.waitFor({ timeout: 5000 })
+    await page.screenshot({ path: `${PRINTS}tarefas-24b-7b-2.png` })
+    await salvarEConcluir.click()
+    await dlg.waitFor({ state: 'detached', timeout: 15000 })
+    exigir(!(await alerta(page).count()), 'apareceu uma pergunta ao "Salvar e concluir"')
+    t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(
+      x => x.titulo.startsWith('Revisar os textos') && x.titulo.endsWith(SUFIXO),
+    )
+    exigir(t?.titulo === TITULO_SC2, `API: título = ${t?.titulo}`)
+    exigir(t?.status === 'concluida', `API: status depois de "Salvar e concluir" = ${t?.status}`)
+    dlg = await abrirNoTarefas(page, TITULO_SC2)
+    exigir(await dlg.getByRole('button', { name: 'Reabrir', exact: true }).count(), 'sem "Reabrir" na tarefa concluída')
+    exigir(!(await dlg.getByRole('button', { name: 'Salvar e concluir' }).count()), '"Salvar e concluir" numa concluída')
+    await dlg.getByRole('button', { name: 'Cancelar', exact: true }).click()
+    await fechadaSemPergunta(page, dlg)
+    await sair(page)
+  })
+
   await passo('8. Configurações → Áreas: "Projeto geral"; geral com tarefa não desliga; geral vazio desliga e religa', async () => {
     await entrar(page, ...DIRETORA)
     await page.goto(`${APP}/#/configuracoes`)
@@ -501,7 +579,7 @@ try {
     exigir(!(await page.getByText('Projetos geral', { exact: true }).count()), '"Projetos geral" segue na lista de projetos')
     exigir(await page.getByText('Inovação geral', { exact: true }).count(), '"Inovação geral" sumiu da lista')
     await page.screenshot({ path: `${PRINTS}tarefas-24b-8b.png` })
-    await menu(page, 'Configurações')
+    await page.goto(`${APP}/#/configuracoes`) // Configurações saiu do menu (engrenagem do topo)
     await page.getByRole('button', { name: 'Áreas', exact: true }).click()
     await editar('Projetos')
     await campoForm(page, 'Projeto geral').selectOption({ label: 'Sim' })
@@ -544,7 +622,7 @@ try {
       caixaItem.x >= caixaJanela.x && caixaItem.x + caixaItem.width <= caixaJanela.x + caixaJanela.width + 1,
       `o item do checklist passa da janela (x=${caixaItem.x}, w=${caixaItem.width})`,
     )
-    for (const el of [seletor, item.getByLabel('Remover item'), dlg.locator('.av-item').first()]) {
+    for (const el of [seletor, item.getByLabel('Remover item'), dlg.locator('.ck-item .av-ck').first()]) {
       const c = await el.boundingBox()
       exigir(c && c.x >= 0 && c.x + c.width <= 376, `um controle do item passa da tela (x=${c?.x}, w=${c?.width})`)
     }
@@ -571,7 +649,12 @@ try {
   await browser?.close().catch(() => {})
   // Limpeza: tarefas criadas apagadas; área Projetos com o geral ligado.
   try {
-    for (const t of await tarefasCriadas()) await api('DELETE', `/tarefas/${t.codigo}`).catch(() => {})
+    // Concluída não se exclui (32b): reabre antes de mandar para a lixeira.
+    for (const t of await tarefasCriadas()) {
+      if (t.status === 'concluida' || t.status === 'analise')
+        await api('PATCH', `/tarefas/${t.codigo}/status`, { status: 'andamento' }).catch(() => {})
+      await api('DELETE', `/tarefas/${t.codigo}`).catch(() => {})
+    }
     const proj = (await api('GET', '/areas')).find(a => a.nome === 'Projetos')
     if (proj && !proj.temGeral)
       await api('PUT', `/areas/${proj.codigo}`, {

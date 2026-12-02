@@ -3,18 +3,18 @@
  * Permissões por cargo (sessão 31a), ponta a ponta, tudo pela tela (a API só confere e desfaz).
  *
  *   1. presidente (conta de dev) abre Configurações → Permissões: a coluna "Presidente" é só leitura;
- *      desliga "Ver Relatórios" do "Gerente de projetos", confirma e salva
- *   2. troca de conta na mesma aba (presidente -> Gabi, gerente de projetos) sem recarregar: menu sem Relatórios,
+ *      desliga "Ver Relatórios" do "Gerente", confirma e salva
+ *   2. troca de conta na mesma aba (presidente -> Gabi, Gerente em Projetos) sem recarregar: menu sem Relatórios,
  *      sem a engrenagem de Configurações
  *   3. Gabi em Projetos: "Site institucional (fictício)" (área Projetos) completo; "Robô" (Inovação) só cartão
- *   4. troca de conta (Gabi -> Inês, gerente de inovação): "Robô" completo; "Site institucional" só cartão
- *   5. presidente religa "Ver Relatórios" do "Gerente de projetos"; Gabi entra na mesma aba e vê Relatórios
+ *   4. troca de conta (Gabi -> Inês, Gerente em Inovação): "Robô" completo; "Site institucional" só cartão
+ *   5. presidente religa "Ver Relatórios" do "Gerente"; Gabi entra na mesma aba e vê Relatórios
  *   6. trainee (Davi): menu sem Biblioteca
  *   7. celular (375 px), tema escuro: a grade vira seletor de cargo e lista, sem rolagem lateral
  *
  * Pré-requisitos: dados fictícios no backend (npm run dados:ficticios) e o Playwright instalado à parte:
  *   NODE_PATH=<pasta>/node_modules API_URL=http://localhost:5002 APP_URL=http://localhost:4173 node e2e/permissoes-31a.mjs
- * Ao final devolve "Ver Relatórios" ao "Gerente de projetos" pela API, se algum passo falhar no meio.
+ * Ao final devolve "Ver Relatórios" ao "Gerente" pela API, se algum passo falhar no meio.
  */
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
@@ -30,7 +30,8 @@ const INES = ['ines@dev.konvex', SENHA]
 const DAVI = ['davi@dev.konvex', SENHA]
 const SITE = 'Site institucional (fictício)'
 const ROBO = 'Robô'
-const CARGO = 'Gerente de projetos'
+// Desde a 32a os cargos são genéricos: Gabi (Projetos) e Inês (Inovação) são os dois "Gerente".
+const CARGO = 'Gerente'
 const RELATORIOS = 'estrategia.ver'
 
 function carregarPlaywright() {
@@ -138,7 +139,7 @@ tokenPres = (await api('POST', '/auth/login', { email: PRESIDENTE[0], senha: PRE
 const grade = await api('GET', '/permissoes')
 const gerenteProjetos = grade.colunas.find(c => c.nome === CARGO)
 if (!gerenteProjetos || !grade.colunas.some(c => c.nome === 'Presidente')) {
-  throw new Error('Rode antes: npm run dados:ficticios (no backend), com o cargo "Gerente de projetos" e o presidente')
+  throw new Error('Rode antes: npm run dados:ficticios (no backend), com o cargo "Gerente" e o presidente')
 }
 const permissoesOriginais = gerenteProjetos.permissoes
 if (!permissoesOriginais.includes(RELATORIOS)) throw new Error(`"${CARGO}" já está sem Relatórios: rode os dados fictícios de novo`)
@@ -148,18 +149,18 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const page = (paginaAtual = await ctx.newPage())
 
-  await passo('1. presidente: coluna Presidente só leitura; tira "Ver Relatórios" do Gerente de projetos', async () => {
+  await passo('1. presidente: coluna Presidente só leitura; tira "Ver Relatórios" do Gerente', async () => {
     await entrar(page, ...PRESIDENTE)
     await abrirPermissoes(page)
     exigir(await caixa(page, 'Ver Relatórios', 'Presidente').isDisabled(), 'a coluna do presidente deveria ser só leitura')
     const c = caixa(page, 'Ver Relatórios', CARGO)
-    exigir(await c.isChecked(), 'Relatórios deveria estar ligado no Gerente de projetos')
+    exigir(await c.isChecked(), 'Relatórios deveria estar ligado no Gerente')
     await c.uncheck()
     await salvarColuna(page, CARGO)
     await page.click('.swal2-confirm') // confirma tirar a permissão
     await page.getByText('Permissões salvas').first().waitFor({ timeout: 15000 })
     const depois = (await api('GET', '/permissoes')).colunas.find(x => x.nome === CARGO)
-    exigir(!depois.permissoes.includes(RELATORIOS), 'a API ainda tem Relatórios no Gerente de projetos')
+    exigir(!depois.permissoes.includes(RELATORIOS), 'a API ainda tem Relatórios no Gerente')
   })
 
   await passo('2. troca para Gabi na mesma aba: menu sem Relatórios e sem Configurações', async () => {
