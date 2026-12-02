@@ -30,6 +30,8 @@ export const SEM_CONEXAO = 'Sem conexão com o sistema. Confira sua internet e t
 export function mensagemDeErro(status, data) {
   if (status >= 500) return 'Algo deu errado do nosso lado. Tente de novo daqui a pouco; se continuar, avise a Inovação.'
   if (data?.message) return data.message
+  if (status === 404 && data?.html)
+    return 'Esta função não respondeu: a página pode estar desatualizada. Recarregue a página (F5); se continuar, avise a Inovação.'
   if (status === 403) return 'Essa ação não está liberada para o seu papel na Konvex.'
   if (status === 404) return 'Não achamos isso. Pode ter sido excluído; recarregue a página.'
   if (status === 413) return 'O arquivo ou o texto é grande demais para enviar.'
@@ -119,6 +121,8 @@ async function lerCorpo(response) {
   try {
     return JSON.parse(text)
   } catch {
+    // Página HTML (ex.: "Cannot PUT /x" do Express, rota que não existe nesta versão) nunca vai para o alerta.
+    if (/^\s*</.test(text)) return { html: true }
     return { message: text }
   }
 }

@@ -69,6 +69,19 @@ test('request keeps the API code and turns server errors into a clear sentence',
   )
 })
 
+test('request turns an HTML error page (route missing in this version) into a friendly sentence', async () => {
+  const html = '<!DOCTYPE html>\n<html lang="en"><body><pre>Cannot PATCH /api/tarefas/x/coluna</pre></body></html>'
+  globalThis.fetch = async () => response(404, html)
+  await assert.rejects(
+    request('/tarefas/x/coluna', { method: 'PATCH', token: 'jwt-test' }),
+    error => error.status === 404 && /Recarregue a página \(F5\)/.test(error.message) && !error.message.includes('<'),
+  )
+  globalThis.fetch = async () => response(502, '<html><body>Bad Gateway</body></html>')
+  await assert.rejects(request('/x', { token: 'jwt-test' }), error => error.message.startsWith('Algo deu errado do nosso lado'))
+  globalThis.fetch = async () => response(403, '<html>proibido</html>')
+  await assert.rejects(request('/x', { token: 'jwt-test' }), error => /não está liberada/.test(error.message))
+})
+
 test('mensagemDeErro explains answers without a message', () => {
   assert.equal(mensagemDeErro(403, null), 'Essa ação não está liberada para o seu papel na Konvex.')
   assert.match(mensagemDeErro(404, {}), /recarregue/)
