@@ -47,3 +47,10 @@ export function textoGoogleDaReuniao(google, excluindo = false) {
     ? 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.'
     : 'A reunião foi salva, mas não foi possível gravar no Google Agenda.'
 }
+
+/** Controle do Google na ficha da reunião: 'selo' (já gravada), 'gravar' (botão) ou 'link' (botão antigo). */
+export function controleGoogleDaReuniao(r) {
+  if (r?.google === 'gravada') return 'selo'
+  if ((r?.google === 'falhou' || r?.google === 'nao_gravada') && r.podeAlterar) return 'gravar'
+  return 'link'
+}

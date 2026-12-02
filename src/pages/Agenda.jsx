@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { chip, fd, iso } from '../lib/utils'
@@ -19,7 +19,7 @@ import {
   textoDuracao,
   valoresReuniao,
 } from '../lib/agenda'
-import { textoSituacaoAgenda } from '../lib/google'
+import { controleGoogleDaReuniao, textoGoogleDaReuniao, textoSituacaoAgenda } from '../lib/google'
 import { agenda } from '../services/agenda'
 
 /**
@@ -47,7 +47,8 @@ function camposReuniao(D, me) {
   ]
 }
 
-function Reuniao({ r, fechar, editar, excluir }) {
+function Reuniao({ r, fechar, editar, excluir, gravar, gravando }) {
+  const controle = controleGoogleDaReuniao(r)
   return (
     <>
       <div className="modal-backdrop show" />
@@ -90,10 +91,19 @@ function Reuniao({ r, fechar, editar, excluir }) {
               )}
             </div>
             <div className="modal-footer flex-wrap gap-2">
-              <a className="btn btn-g" href={linkGoogleAgenda(r)} target="_blank" rel="noopener noreferrer">
-                <Ic k="open" />
-                Criar no Google Agenda
-              </a>
+              {controle === 'selo' && <span className="badge ok">No Google Agenda</span>}
+              {controle === 'gravar' && (
+                <button className="btn btn-g" onClick={gravar} disabled={gravando}>
+                  <Ic k="open" />
+                  Gravar no Google Agenda
+                </button>
+              )}
+              {controle === 'link' && (
+                <a className="btn btn-g" href={linkGoogleAgenda(r)} target="_blank" rel="noopener noreferrer">
+                  <Ic k="open" />
+                  Criar no Google Agenda
+                </a>
+              )}
               {r.podeAlterar && (
                 <>
                   <button className="btn btn-g" onClick={excluir}>
@@ -121,6 +131,12 @@ export default function Agenda() {
   const [f, setF] = useState(() => (ultimos.me === me ? ultimos : { me, mes: '', pessoa: '' }))
   const set = (k, v) => setF(o => (ultimos = { ...o, me, [k]: v }))
   const [aberta, setAberta] = useState(null)
+  const [gravando, setGravando] = useState(false)
+  // Pessoa atual: a resposta do clique de uma conta não mexe na tela de outra.
+  const meAtual = useRef(me)
+  useEffect(() => {
+    meAtual.current = me
+  }, [me])
   // Mês local: toISOString (UTC) abriria o mês seguinte no último dia do mês, depois das 21h.
   const mes = f.mes || mesDe(iso(new Date()))
   const pessoa = gestao && f.pessoa && f.pessoa !== me ? f.pessoa : ''
@@ -157,7 +173,12 @@ export default function Agenda() {
       async v => {
         try {
           const salva = r ? await agenda.editar(r.codigo, corpoReuniao(v)) : await agenda.criar(corpoReuniao(v))
-          alerts.toastSuccess(r ? 'Reunião salva' : 'Reunião criada', 'Use “Criar no Google Agenda” para mandar os convites.')
+          alerts.toastSuccess(
+            r ? 'Reunião salva' : 'Reunião criada',
+            controleGoogleDaReuniao(salva) === 'link' ? 'Use “Criar no Google Agenda” para mandar os convites.' : '',
+          )
+          const aviso = textoGoogleDaReuniao(salva?.google)
+          if (aviso) alerts.toastWarning(aviso)
           setAberta(salva)
           await recarregar()
         } catch (error) {
@@ -194,12 +215,30 @@ export default function Agenda() {
     })
     if (!ok) return
     try {
-      await agenda.excluir(r.codigo)
+      const resp = await agenda.excluir(r.codigo)
       alerts.toastSuccess('Reunião excluída')
+      const aviso = textoGoogleDaReuniao(resp?.google, true)
+      if (aviso) alerts.toastWarning(aviso)
       setAberta(null)
       await recarregar()
     } catch (error) {
       await alerts.error('Não foi possível excluir', error.message)
+    }
+  }
+
+  const gravar = async r => {
+    const quem = me
+    setGravando(true)
+    try {
+      const nova = await agenda.gravarNoGoogle(r.codigo)
+      if (meAtual.current !== quem) return
+      if (nova?.google === 'gravada') alerts.toastSuccess('Reunião gravada no Google Agenda.')
+      else alerts.toastWarning(textoGoogleDaReuniao(nova?.google) || 'Não foi possível gravar no Google Agenda.')
+      setAberta(a => (a && a.codigo === r.codigo ? nova : a))
+    } catch (error) {
+      if (meAtual.current === quem) await alerts.error('Não foi possível gravar no Google Agenda', error.message)
+    } finally {
+      setGravando(false)
     }
   }
 
@@ -340,6 +379,8 @@ export default function Agenda() {
       {aberta && (
         <Reuniao
           r={aberta}
+          gravar={() => gravar(aberta)}
+          gravando={gravando}
           fechar={() => setAberta(null)}
           editar={() => {
             const r = aberta

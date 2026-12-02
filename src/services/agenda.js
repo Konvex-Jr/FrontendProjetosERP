@@ -15,4 +15,5 @@ export const agenda = {
   criar: corpo => send('POST', '/reunioes', corpo),
   editar: (codigo, corpo) => send('PUT', `/reunioes/${codigo}`, corpo),
   excluir: codigo => send('DELETE', `/reunioes/${codigo}`),
+  gravarNoGoogle: codigo => send('POST', `/reunioes/${codigo}/google`, {}),
 }

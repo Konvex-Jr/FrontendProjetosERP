@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { estadoDoCartao, textoDoRetorno, textoGoogleDaReuniao, textoSituacaoAgenda } from '../src/lib/google.js'
+import { controleGoogleDaReuniao, estadoDoCartao, textoDoRetorno, textoGoogleDaReuniao, textoSituacaoAgenda } from '../src/lib/google.js'
 
 test('textoDoRetorno traduz cada motivo', () => {
   assert.deepEqual(textoDoRetorno('ok'), { tipo: 'sucesso', texto: 'Google Agenda conectado.' })
@@ -50,4 +50,17 @@ test('textoGoogleDaReuniao', () => {
     assert.equal(textoGoogleDaReuniao(g), '')
     assert.equal(textoGoogleDaReuniao(g, true), '')
   }
+})
+
+test('controleGoogleDaReuniao', () => {
+  assert.equal(controleGoogleDaReuniao({ google: 'gravada', podeAlterar: true }), 'selo')
+  assert.equal(controleGoogleDaReuniao({ google: 'gravada', podeAlterar: false }), 'selo')
+  assert.equal(controleGoogleDaReuniao({ google: 'falhou', podeAlterar: true }), 'gravar')
+  assert.equal(controleGoogleDaReuniao({ google: 'nao_gravada', podeAlterar: true }), 'gravar')
+  assert.equal(controleGoogleDaReuniao({ google: 'falhou', podeAlterar: false }), 'link')
+  assert.equal(controleGoogleDaReuniao({ google: 'nao_gravada', podeAlterar: false }), 'link')
+  assert.equal(controleGoogleDaReuniao({ google: 'sem_conexao', podeAlterar: true }), 'link')
+  assert.equal(controleGoogleDaReuniao({ google: 'indisponivel', podeAlterar: true }), 'link')
+  assert.equal(controleGoogleDaReuniao({ podeAlterar: true }), 'link')
+  assert.equal(controleGoogleDaReuniao(null), 'link')
 })
