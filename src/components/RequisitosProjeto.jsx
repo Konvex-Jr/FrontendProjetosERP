@@ -5,6 +5,7 @@ import alerts from '../lib/alerts'
 import { hojeEmSaoPaulo } from '../lib/cronograma'
 import { dividirTexto, ordenar, rotulo, TIPOS } from '../lib/requisitos'
 import { requisitos as servico } from '../services/requisitos'
+import Esqueleto from './Esqueleto'
 import Ic from './Icon'
 import RequisitosImpressao from './RequisitosImpressao'
 
@@ -12,7 +13,7 @@ const MAX_TEXTO = 1000
 
 /**
  * Visão "Requisitos" do projeto (sessão 33b): lista por tipo; líder e gestão (`organiza`) criam, editam o texto
- * e excluem. `lista` vem do Projeto (já carregada para a ficha e o cronograma); `tarefas` conta as ligações
+ * e excluem. `lista` vem do Projeto (já carregada para a ficha e o cronograma; null enquanto carrega); `tarefas` conta as ligações
  * (as da lixeira não estão aqui: a API ainda barra a exclusão delas com 409). `recarregar` relê depois de gravar.
  * Botão "PDF" (33c) para todos que veem a aba: documento para o cliente, sem tarefas nem nomes (`projeto` dá nome e clientes).
  */
@@ -90,6 +91,8 @@ export default function RequisitosProjeto({ pid, projeto, lista, tarefas, organi
     await recarregar()
   }
 
+  // `lista` null = ainda carregando (33d: a aba não pisca "Nenhum requisito").
+  if (lista == null) return <Esqueleto />
   const ordenados = ordenar(lista)
   return (
     <div className="req">
