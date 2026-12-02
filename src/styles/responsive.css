@@ -491,3 +491,27 @@
     grid-row: 2;
   }
 }
+
+/* Tela de parabéns (34a) no celular: cartão mais justo e botão na largura toda. */
+@media (max-width: 575.98px) {
+  .parabens {
+    padding: 16px
+  }
+
+  .parabens-cartao {
+    padding: 28px 20px 20px
+  }
+
+  .parabens-cartao h2 {
+    font-size: 21px
+  }
+
+  .parabens-cartao .btn {
+    width: 100%
+  }
+
+  .parabens-pessoa .av.big {
+    width: 88px;
+    height: 88px
+  }
+}

@@ -105,6 +105,8 @@ export default function Pessoas() {
           s: () => Boolean(p) && p.status !== 'trainee',
           h: 'Gravado ao passar de Trainee para Ativo; corrija aqui se precisar.',
         },
+        // Nascimento (34a): a pessoa preenche no próprio perfil; a gestão só corrige o de quem já existe.
+        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()), s: () => Boolean(p) },
         { k: 'curso', l: 'Curso', o: opcoesCurso(p) },
         {
           k: 'telefone',
@@ -133,6 +135,7 @@ export default function Pessoas() {
             codigoSenioridade: p.senioridade?.codigo || senioridades[0]?.codigo,
             dataEntrada: p.dataEntrada?.slice(0, 10) || '',
             fimTrainee: p.fimTrainee?.slice(0, 10) || '',
+            nascimento: p.nascimento?.slice(0, 10) || '',
             curso: p.curso || '',
             telefone: p.telefone || '',
             emailPessoal: p.emailPessoal || '',

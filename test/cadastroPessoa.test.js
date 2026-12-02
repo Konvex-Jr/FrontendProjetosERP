@@ -138,13 +138,19 @@ test('corpoCompletarPerfil manda só o que mudou e erroCompletarPerfil cobra os 
     calendarioUrl: 'https://cal.com/a',
     linkedinUrl: 'https://l.com/a',
     githubUrl: '',
+    nascimento: '2001-03-15',
   }
   assert.deepEqual(corpoCompletarPerfil(v, u), {
     telefone: '(11) 98765-4321',
     emailPessoal: 'a@b.com',
     ingresso: '2025/1',
     calendarioUrl: 'https://cal.com/a',
+    nascimento: '2001-03-15',
   })
+  // Nascimento (34a): não vai de novo quando é o mesmo dia já gravado (a API devolve a data com ou sem horário).
+  assert.equal('nascimento' in corpoCompletarPerfil(v, { ...u, nascimento: '2001-03-15T00:00:00.000Z' }), false)
+  assert.equal(erroCompletarPerfil({ ...v, nascimento: '' }, new Date(2026, 10, 1)).titulo, 'Data de nascimento')
+  assert.equal(erroCompletarPerfil({ ...v, nascimento: '2020-01-01' }, new Date(2026, 10, 1)).titulo, 'Data de nascimento')
   assert.equal(erroCompletarPerfil(v, new Date(2026, 10, 1)), null)
   assert.equal(erroCompletarPerfil({ ...v, curso: 'Eng. de Software' }, new Date(2026, 10, 1)).titulo, 'Curso obrigatório')
   assert.equal(erroCompletarPerfil({ ...v, curso: '' }, new Date(2026, 10, 1)).titulo, 'Curso obrigatório')
@@ -174,4 +180,19 @@ test('corpoEdicaoPerfil: entrada na EJ só vai se mudou e não está vazia (25/1
   assert.deepEqual(corpoEdicaoPerfil({ dataEntrada: '' }, u), {})
   assert.deepEqual(corpoEdicaoPerfil({ dataEntrada: '2024-08-01' }, u), { dataEntrada: '2024-08-01' })
   assert.deepEqual(corpoEdicaoPerfil({ dataEntrada: '2024-08-01' }, {}), { dataEntrada: '2024-08-01' })
+})
+
+test('nascimento só vai na edição quando mudou, e não pode ser apagado pela própria pessoa', async () => {
+  const { corpoEdicaoPessoa } = await import('../src/lib/cadastroPessoa.js')
+  const u = { nascimento: '2001-03-15' }
+  assert.deepEqual(corpoEdicaoPerfil({ bio: 'oi', nascimento: '2001-03-15' }, u), { bio: 'oi' })
+  assert.deepEqual(corpoEdicaoPerfil({ bio: 'oi', nascimento: '2001-03-16' }, u), { bio: 'oi', nascimento: '2001-03-16' })
+  assert.deepEqual(corpoEdicaoPerfil({ bio: 'oi', nascimento: '' }, u), { bio: 'oi' })
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', nascimento: '2001-03-15' }, { nascimento: '2001-03-15T00:00:00.000Z' }), { nome: 'A' })
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', nascimento: '2001-04-01' }, { nascimento: null }), {
+    nome: 'A',
+    nascimento: '2001-04-01',
+  })
+  assert.equal(erroApagarObrigatorio({ nascimento: '' }, u).titulo, 'Data de nascimento obrigatório')
+  assert.equal(erroApagarObrigatorio({ nascimento: '2001-03-15' }, u), null)
 })
