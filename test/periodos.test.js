@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   areasSemOCargo,
+  cargosQuePodeDar,
+  lerPosicao,
   erroDatas,
   erroTroca,
   periodoTrainee,
@@ -101,4 +103,25 @@ test('areasSemOCargo: as outras áreas, sem repetir a do cargo que aparece', () 
   assert.deepEqual(areasSemOCargo(areas, { nome: 'Gerente', area: 'Inovação' }), ['Projetos'])
   assert.deepEqual(areasSemOCargo(areas, null), ['Gerente de Inovação', 'Projetos'])
   assert.deepEqual(areasSemOCargo([areas[0]], { nome: 'Gerente', area: 'Inovação' }), [])
+})
+
+test('cargosQuePodeDar: presidente dá todos; os demais só abaixo; sem cargo nenhum; o atual fica', () => {
+  const cargos = [
+    { codigo: 'pres', posicao: 1 },
+    { codigo: 'dir', posicao: 2 },
+    { codigo: 'ger', posicao: 3 },
+    { codigo: 'ass', posicao: 4 },
+  ]
+  const codigos = (meu, manter) => cargosQuePodeDar(cargos, meu, manter).map(c => c.codigo)
+  assert.deepEqual(codigos({ posicao: 1 }), ['pres', 'dir', 'ger', 'ass'])
+  assert.deepEqual(codigos({ posicao: 2 }), ['ger', 'ass'])
+  assert.deepEqual(codigos({ posicao: 3 }), ['ass'])
+  assert.deepEqual(codigos(null), [])
+  assert.deepEqual(codigos({ posicao: 3 }, 'dir'), ['dir', 'ass'])
+})
+
+test('lerPosicao: inteiro de 1 em diante; vazio, zero e decimal = null', () => {
+  assert.equal(lerPosicao('3'), 3)
+  assert.equal(lerPosicao(' 12 '), 12)
+  for (const v of ['', ' ', null, undefined, '0', '1.5', '-2', 'abc']) assert.equal(lerPosicao(v), null, String(v))
 })

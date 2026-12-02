@@ -1,6 +1,6 @@
 import { useApp } from '../context/AppContext'
 import { chip, fd, iso } from '../lib/utils'
-import { erroDatas, erroTroca, rotuloArea, separarPeriodos } from '../lib/periodos'
+import { cargosQuePodeDar, erroDatas, erroTroca, rotuloArea, separarPeriodos } from '../lib/periodos'
 import { configuracoes, pessoas } from '../services/pessoas'
 import alerts from '../lib/alerts'
 import Ic from './Icon'
@@ -12,7 +12,7 @@ const dataISO = s => (s ? s.slice(0, 10) : '')
  * Com `podeGerir` (vem da API), a gestão adiciona, corrige, encerra e exclui períodos.
  */
 export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou, trainee }) {
-  const { form } = useApp()
+  const { form, cargo: meuCargo } = useApp()
   const { atuais, anteriores } = separarPeriodos(periodos)
   const hoje = iso(new Date())
 
@@ -37,7 +37,8 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
       return
     }
     const areasOk = areas.filter(a => a.ativa || a.codigo === p?.area.codigo)
-    const cargosOk = cargos.filter(c => c.ativo || c.codigo === p?.cargo?.codigo)
+    // Só cargos abaixo do de quem lança (33d: a API recusava com mensagem); o do período em edição fica.
+    const cargosOk = cargosQuePodeDar(cargos, meuCargo, p?.cargo?.codigo).filter(c => c.ativo || c.codigo === p?.cargo?.codigo)
     if (!areasOk.length) {
       alerts.error('Nenhuma área ativa', 'Cadastre ou reative uma área em Configurações antes de lançar períodos.')
       return
@@ -97,7 +98,13 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
       return
     }
     // Do mais alto ao mais baixo; sugere o logo acima do atual (o caso comum é a promoção).
-    const outros = cargos.filter(c => c.ativo && c.codigo !== p.cargo?.codigo).sort((a, b) => (a.posicao ?? 99) - (b.posicao ?? 99))
+    const outros = cargosQuePodeDar(cargos, meuCargo)
+      .filter(c => c.ativo && c.codigo !== p.cargo?.codigo)
+      .sort((a, b) => (a.posicao ?? 99) - (b.posicao ?? 99))
+    if (!outros.length && !p.cargo) {
+      alerts.error('Nenhum cargo para dar', 'Você só dá cargos abaixo do seu, e não há outro cargo ativo abaixo dele.')
+      return
+    }
     const atual = cargos.find(c => c.codigo === p.cargo?.codigo)?.posicao ?? 99
     const sugerido = [...outros].reverse().find(c => (c.posicao ?? 99) < atual) || outros[0]
     const dia = new Date(dataISO(p.inicio) + 'T12:00:00')
