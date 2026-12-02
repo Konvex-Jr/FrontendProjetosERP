@@ -1,8 +1,12 @@
+import { useCallback, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useApp } from '../context/AppContext'
 import alerts from '../lib/alerts'
+import { hojeEmSaoPaulo } from '../lib/cronograma'
 import { dividirTexto, ordenar, rotulo, TIPOS } from '../lib/requisitos'
 import { requisitos as servico } from '../services/requisitos'
 import Ic from './Icon'
+import RequisitosImpressao from './RequisitosImpressao'
 
 const MAX_TEXTO = 1000
 
@@ -10,9 +14,13 @@ const MAX_TEXTO = 1000
  * Visão "Requisitos" do projeto (sessão 33b): lista por tipo; líder e gestão (`organiza`) criam, editam o texto
  * e excluem. `lista` vem do Projeto (já carregada para a ficha e o cronograma); `tarefas` conta as ligações
  * (as da lixeira não estão aqui: a API ainda barra a exclusão delas com 409). `recarregar` relê depois de gravar.
+ * Botão "PDF" (33c) para todos que veem a aba: documento para o cliente, sem tarefas nem nomes (`projeto` dá nome e clientes).
  */
-export default function RequisitosProjeto({ pid, lista, tarefas, organiza, recarregar }) {
+export default function RequisitosProjeto({ pid, projeto, lista, tarefas, organiza, recarregar }) {
   const { form } = useApp()
+  // O documento só existe enquanto imprime.
+  const [pdf, setPdf] = useState(false)
+  const fecharPdf = useCallback(() => setPdf(false), [])
   const ligadas = codigo => (tarefas || []).filter(t => (t.requisitos || []).includes(codigo)).length
 
   const novo = () =>
@@ -90,6 +98,12 @@ export default function RequisitosProjeto({ pid, lista, tarefas, organiza, recar
           RF funcional, RNF não funcional, RN regra de negócio e AC critério de aceite. Ligue as tarefas aos requisitos pela ficha da
           tarefa; o cronograma e o PDF mostram a ligação.
         </small>
+        {ordenados.length > 0 && (
+          <button className="btn btn-g" onClick={() => setPdf(true)}>
+            <Ic k="download" />
+            PDF
+          </button>
+        )}
         {organiza && (
           <button className="btn btn-primary" onClick={novo}>
             <Ic k="plus" />
@@ -97,6 +111,17 @@ export default function RequisitosProjeto({ pid, lista, tarefas, organiza, recar
           </button>
         )}
       </div>
+      {pdf &&
+        createPortal(
+          <RequisitosImpressao
+            projeto={projeto}
+            clientes={projeto?.clientes}
+            requisitos={ordenados}
+            hoje={hojeEmSaoPaulo()}
+            aoFechar={fecharPdf}
+          />,
+          document.body,
+        )}
       {ordenados.length === 0 && (
         <div className="card p-4 text-center">
           <p className="mb-1 fw-semibold">Nenhum requisito ainda.</p>

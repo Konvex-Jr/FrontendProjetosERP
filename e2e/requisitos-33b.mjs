@@ -17,6 +17,9 @@
  *   6. troca de conta na mesma aba (Gabi -> Bia): Requisitos sem "Novo requisito" nem editar/excluir;
  *      Cronograma sem "Nova fase" e sem linha rápida; na ficha Fase e Requisitos desabilitados, o aviso
  *      aparece e o Fim fica habilitado se a API diz que ela edita a tarefa
+ *   6b. (33c) ainda como Bia: botão "PDF" da aba Requisitos (o projeto ganha um cliente pela API): "Requisitos do
+ *      projeto", nome do projeto, cliente com empresa e sem telefone/e-mail, RF01 e o texto, sem a tarefa, sem
+ *      nomes da equipe, sem "·"; o afterprint tira o portal
  *   7. presidente: Configurações → "Pausas e feriados" mostra "Feriados nacionais de" e "Natal"
  *   8. celular (375 px), tema escuro: visão Requisitos sem rolagem lateral da página
  *
@@ -392,6 +395,41 @@ try {
     exigir(fimHabilitado === podeEditar, `Fim habilitado = ${fimHabilitado}, API pode.editar = ${podeEditar}`)
     await page.screenshot({ path: `${PRINTS}requisitos-33b-6.png` })
     await fecharFicha(page)
+  })
+
+  await passo('6b. (33c) Bia gera o PDF dos requisitos: sem tarefa, sem nomes, sem contato do cliente', async () => {
+    const atual = await api('GET', `/projetos/${codigo}`)
+    await api('PUT', `/projetos/${codigo}`, {
+      nome: atual.nome,
+      descricao: atual.descricao,
+      dataInicio: atual.dataInicio,
+      dataFim: atual.dataFim,
+      clientes: [{ nome: 'Ana Tutora', empresa: 'Pet Feliz Ltda', telefone: '11987654321', email: 'ana@petfeliz.example' }],
+    })
+    await abrirVisao(page, 'requisitos')
+    await page.locator('.req-cod', { hasText: 'RF01' }).waitFor({ timeout: 15000 })
+    const antes = await page.evaluate(() => window.__impressoes)
+    await page.getByRole('button', { name: 'PDF', exact: true }).click()
+    await page.locator('.impressao-raiz.imp-req').waitFor({ state: 'attached', timeout: 10000 })
+    await page.waitForFunction(n => window.__impressoes > n, antes, { timeout: 10000 })
+    const texto = await textoPortal(page)
+    exigir(texto.includes('Requisitos do projeto'), 'PDF sem "Requisitos do projeto"')
+    exigir(texto.includes(PROJETO), 'PDF sem o nome do projeto')
+    exigir(texto.includes('Ana Tutora (Pet Feliz Ltda)'), 'PDF sem cliente e empresa')
+    exigir(!texto.includes('98765') && !texto.includes('petfeliz.example'), 'PDF com contato do cliente')
+    exigir(texto.includes('Gerado em'), 'PDF sem a data de geração')
+    exigir(texto.includes('Funcional (RF)') && texto.includes('RF01') && texto.includes('Login com e-mail'), 'PDF sem RF01')
+    exigir(texto.includes('RF02') && texto.includes('Cadastro de pets'), 'PDF sem RF02')
+    exigir(!texto.includes('RN01'), 'PDF com o RN01 excluído')
+    exigir(!texto.includes(TAREFA) && !texto.includes('Tela de login'), 'PDF com a tarefa')
+    for (const nome of [gabi.nome, bia.nome]) exigir(!texto.includes(nome.split(' ')[0]), `PDF com nome da equipe (${nome})`)
+    exigir(!texto.includes('·'), 'PDF tem "·"')
+    // Visual: o mesmo portal em PDF (A4 retrato) para conferir à mão.
+    await page.emulateMedia({ media: 'print' })
+    await page.pdf({ path: `${PRINTS}requisitos-33c.pdf`, printBackground: true, preferCSSPageSize: true })
+    await page.emulateMedia({ media: 'screen' })
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')))
+    await page.locator('.impressao-raiz').waitFor({ state: 'detached', timeout: 5000 })
   })
 
   await passo('7. presidente: Configurações → "Pausas e feriados" com os feriados nacionais', async () => {
