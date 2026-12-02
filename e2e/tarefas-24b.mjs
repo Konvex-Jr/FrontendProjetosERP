@@ -504,9 +504,8 @@ try {
     const criar = nova(page)
     await criar.waitFor({ timeout: 15000 })
     await campo(criar, 'Projeto').selectOption({ label: PROJETO })
-    // A tela de Tarefas sugere quem abriu a janela: troca a Bia pelo Caio.
-    const tirarBia = criar.getByRole('button', { name: 'Remover Bia Membro' })
-    if (await tirarBia.count()) await tirarBia.click()
+    // 33d: no projeto que ela lidera, a líder não vem como responsável sozinha (antes precisava se tirar).
+    exigir(!(await criar.getByRole('button', { name: 'Remover Bia Membro' }).count()), 'Bia veio como responsável no projeto que lidera')
     await criar.locator('.ms .mc').click()
     await criar.locator('.ms .mo').filter({ hasText: 'Caio Membro' }).click()
     await criar.getByLabel('Título da tarefa').click() // fecha a lista de pessoas

@@ -133,6 +133,16 @@ test('noProjeto: troca o projeto, refaz responsáveis, itens e coluna', () => {
   )
 })
 
+test('noProjeto (33d): o padrão "só eu" não segue para o projeto que a pessoa organiza', () => {
+  const r = rascunhoNovo({ projetoId: 'p1', organiza: false, membros: ['u1', 'u2'], me: 'u1', colunas })
+  assert.deepEqual(r.responsaveis, ['u1'])
+  assert.deepEqual(noProjeto(r, { projetoId: 'p2', organiza: true, membros: ['u1', 'u2'], me: 'u1', colunas }).responsaveis, [])
+  // Para outro projeto que não organiza, continua com ela mesma; outra pessoa escolhida segue.
+  assert.deepEqual(noProjeto(r, { projetoId: 'p3', organiza: false, membros: ['u1'], me: 'u1', colunas }).responsaveis, ['u1'])
+  const outra = { ...r, responsaveis: ['u2'] }
+  assert.deepEqual(noProjeto(outra, { projetoId: 'p2', organiza: true, membros: ['u1', 'u2'], me: 'u1', colunas }).responsaveis, ['u2'])
+})
+
 test('noProjeto (33b): campos do cronograma do projeto anterior saem; pronto quando e horas ficam só com permissão', () => {
   const r = {
     ...rascunhoNovo({ projetoId: 'p1', organiza: true, membros: ['u1'], me: 'u1', colunas }),
