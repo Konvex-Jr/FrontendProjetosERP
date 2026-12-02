@@ -22,7 +22,7 @@ export default function Parabens({ me }) {
     aniversario
       .hoje()
       .then(r => {
-        if (ativo && r && !r.visto && r.pessoas?.length) setDados({ de: me, pessoas: r.pessoas })
+        if (ativo && r && !r.visto && r.pessoas?.length) setDados({ de: me, dia: r.dia, pessoas: r.pessoas })
       })
       .catch(() => {})
     return () => {
@@ -32,11 +32,12 @@ export default function Parabens({ me }) {
 
   const aberto = dados && dados.de === me
 
+  const dia = dados?.dia
   const fechar = useCallback(() => {
     setDados(null)
     // Sem esperar: se a gravação falhar, a tela só aparece de novo na próxima entrada.
-    aniversario.visto().catch(() => {})
-  }, [])
+    aniversario.visto(dia).catch(() => {})
+  }, [dia])
 
   useEffect(() => {
     if (!aberto) return undefined
