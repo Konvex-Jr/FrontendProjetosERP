@@ -193,11 +193,6 @@ try {
       .filter({ hasText: /^Ingresso na faculdade/ })
       .locator('input')
       .fill('20251')
-    await nina
-      .locator('label')
-      .filter({ hasText: /^Link da agenda/ })
-      .locator('input')
-      .fill('https://cal.com/nina')
     await nina.getByRole('button', { name: 'Salvar e continuar' }).click()
     await nina.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
     exigir(!nina.url().includes('/senha/') && !nina.url().includes('/completar-perfil'), 'continuou na tela da senha ou do perfil')

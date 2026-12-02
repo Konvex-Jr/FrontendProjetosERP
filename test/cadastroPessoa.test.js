@@ -126,7 +126,6 @@ test('corpoCompletarPerfil manda só o que mudou e erroCompletarPerfil cobra os 
     telefone: '',
     emailPessoal: '',
     ingresso: null,
-    calendarioUrl: '',
     linkedinUrl: 'https://l.com/a',
     githubUrl: '',
   }
@@ -135,7 +134,6 @@ test('corpoCompletarPerfil manda só o que mudou e erroCompletarPerfil cobra os 
     telefone: '(11) 98765-4321',
     emailPessoal: 'a@b.com',
     ingresso: '2025/1',
-    calendarioUrl: 'https://cal.com/a',
     linkedinUrl: 'https://l.com/a',
     githubUrl: '',
     nascimento: '2001-03-15',
@@ -144,7 +142,6 @@ test('corpoCompletarPerfil manda só o que mudou e erroCompletarPerfil cobra os 
     telefone: '(11) 98765-4321',
     emailPessoal: 'a@b.com',
     ingresso: '2025/1',
-    calendarioUrl: 'https://cal.com/a',
     nascimento: '2001-03-15',
   })
   // Nascimento (34a): não vai de novo quando é o mesmo dia já gravado (a API devolve a data com ou sem horário).
@@ -157,7 +154,7 @@ test('corpoCompletarPerfil manda só o que mudou e erroCompletarPerfil cobra os 
   assert.equal(erroCompletarPerfil({ ...v, telefone: '(11) 9' }, new Date(2026, 10, 1)).titulo, 'Telefone inválido')
   assert.equal(erroCompletarPerfil({ ...v, emailPessoal: '' }, new Date(2026, 10, 1)).titulo, 'E-mail pessoal obrigatório')
   assert.equal(erroCompletarPerfil({ ...v, ingresso: '2030/1' }, new Date(2026, 10, 1)).titulo, 'Ingresso inválido')
-  assert.equal(erroCompletarPerfil({ ...v, calendarioUrl: 'cal.com' }, new Date(2026, 10, 1)).titulo, 'Link da agenda inválido')
+  assert.equal(erroCompletarPerfil({ ...v, calendarioUrl: '' }, new Date(2026, 10, 1)), null)
 })
 
 test('erroApagarObrigatorio barra apagar campo que a pessoa já tem', () => {
@@ -166,7 +163,6 @@ test('erroApagarObrigatorio barra apagar campo que a pessoa já tem', () => {
     telefone: '(11) 98765-4321',
     emailPessoal: 'a@b.com',
     ingresso: '2025/1',
-    calendarioUrl: 'https://c.com',
   }
   assert.equal(erroApagarObrigatorio({ ...u }, u), null)
   assert.equal(erroApagarObrigatorio({ ...u, emailPessoal: '' }, u).titulo, 'E-mail pessoal obrigatório')

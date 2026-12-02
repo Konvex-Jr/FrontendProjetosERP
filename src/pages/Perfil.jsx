@@ -243,13 +243,6 @@ export default function Perfil() {
         { k: 'emailPessoal', l: 'E-mail pessoal', t: 'email', opt: true, maxLength: 254 },
         { k: 'linkedinUrl', l: 'LinkedIn (link)', t: 'url', opt: true },
         { k: 'githubUrl', l: 'GitHub (link)', t: 'url', opt: true },
-        {
-          k: 'calendarioUrl',
-          l: 'Calendário (link)',
-          t: 'url',
-          opt: true,
-          h: 'Link público da sua agenda (Google Agenda, Calendly…), para marcarem reuniões com você.',
-        },
         { k: 'curso', l: 'Curso', o: opcoesCurso(u) },
         {
           k: 'ingresso',
@@ -280,7 +273,6 @@ export default function Perfil() {
         emailPessoal: u.emailPessoal || '',
         linkedinUrl: u.linkedinUrl || '',
         githubUrl: u.githubUrl || '',
-        calendarioUrl: u.calendarioUrl || '',
         curso: u.curso || '',
         ingresso: u.ingresso || '',
         dataEntrada: u.dataEntrada?.slice(0, 10) || '',
