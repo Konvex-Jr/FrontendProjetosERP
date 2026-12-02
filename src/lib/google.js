@@ -40,17 +40,37 @@ export function textoSituacaoAgenda(situacao, vendoOutraPessoa) {
   }
 }
 
-/** Toast de aviso depois de salvar (ou excluir) a reunião; '' quando deu certo ou não se aplica. */
-export function textoGoogleDaReuniao(google, excluindo = false) {
-  if (google !== 'falhou') return ''
-  return excluindo
-    ? 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.'
-    : 'A reunião foi salva, mas não foi possível gravar no Google Agenda.'
+const semChave = google => google === 'sem_conexao' || google === 'indisponivel'
+
+/**
+ * Toast de aviso depois de salvar (ou excluir) a reunião; '' quando deu certo ou não se aplica.
+ * `estado` é o `googleEstado` da resposta: fora de 'nunca', há um evento no Google que não foi atualizado.
+ * Na exclusão a API só responde 'sem_conexao' ou 'indisponivel' quando o evento existia.
+ */
+export function textoGoogleDaReuniao(google, excluindo = false, estado = 'nunca') {
+  if (excluindo) {
+    return google === 'falhou' || semChave(google) ? 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.' : ''
+  }
+  if (google === 'falhou') return 'A reunião foi salva, mas não foi possível gravar no Google Agenda.'
+  if (semChave(google) && estado !== 'nunca') return 'A reunião foi salva, mas o evento do Google Agenda não foi atualizado.'
+  return ''
 }
 
-/** Controle do Google na ficha da reunião: 'selo' (já gravada), 'gravar' (botão) ou 'link' (botão antigo). */
+/** Toast do botão "Gravar no Google Agenda" quando não gravou. */
+export function textoGravarNoGoogle(google) {
+  return google === 'sem_conexao'
+    ? 'Não foi possível gravar: quem criou a reunião precisa conectar o Google Agenda no perfil.'
+    : 'Não foi possível gravar no Google Agenda.'
+}
+
+/**
+ * Controle do Google na ficha da reunião: 'selo' (já gravada), 'gravar' (botão, só quem pode alterar),
+ * 'link' (botão antigo, só quando não há evento no Google e quem criou está sem conexão) ou 'nenhum'.
+ */
 export function controleGoogleDaReuniao(r) {
   if (r?.google === 'gravada') return 'selo'
-  if ((r?.google === 'falhou' || r?.google === 'nao_gravada') && r.podeAlterar) return 'gravar'
+  // Evento que já existe no Google: o botão antigo criaria um segundo.
+  const jaNoGoogle = r?.googleEstado === 'em_dia' || r?.googleEstado === 'pendente'
+  if (r?.google === 'falhou' || r?.google === 'nao_gravada' || jaNoGoogle) return r.podeAlterar ? 'gravar' : 'nenhum'
   return 'link'
 }

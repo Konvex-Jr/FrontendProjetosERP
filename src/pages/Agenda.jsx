@@ -19,7 +19,7 @@ import {
   textoDuracao,
   valoresReuniao,
 } from '../lib/agenda'
-import { controleGoogleDaReuniao, textoGoogleDaReuniao, textoSituacaoAgenda } from '../lib/google'
+import { controleGoogleDaReuniao, textoGoogleDaReuniao, textoGravarNoGoogle, textoSituacaoAgenda } from '../lib/google'
 import { agenda } from '../services/agenda'
 
 /**
@@ -177,7 +177,7 @@ export default function Agenda() {
             r ? 'Reunião salva' : 'Reunião criada',
             controleGoogleDaReuniao(salva) === 'link' ? 'Use “Criar no Google Agenda” para mandar os convites.' : '',
           )
-          const aviso = textoGoogleDaReuniao(salva?.google)
+          const aviso = textoGoogleDaReuniao(salva?.google, false, salva?.googleEstado)
           if (aviso) alerts.toastWarning(aviso)
           setAberta(salva)
           await recarregar()
@@ -233,7 +233,7 @@ export default function Agenda() {
       const nova = await agenda.gravarNoGoogle(r.codigo)
       if (meAtual.current !== quem) return
       if (nova?.google === 'gravada') alerts.toastSuccess('Reunião gravada no Google Agenda.')
-      else alerts.toastWarning(textoGoogleDaReuniao(nova?.google) || 'Não foi possível gravar no Google Agenda.')
+      else alerts.toastWarning(textoGravarNoGoogle(nova?.google))
       setAberta(a => (a && a.codigo === r.codigo ? nova : a))
     } catch (error) {
       if (meAtual.current === quem) await alerts.error('Não foi possível gravar no Google Agenda', error.message)
@@ -245,7 +245,9 @@ export default function Agenda() {
   const pessoas = (D.u || []).filter(u => u.status === 'ativo' || u.status === 'trainee').sort((a, b) => a.nome.localeCompare(b.nome))
 
   const chaveItem = (i, n) =>
-    i.tipo === 'google' ? `google:${i.id ?? `${i.data}:${i.hora}:${n}`}` : i.tipo + (i.codigo || i.data + i.projeto?.codigo)
+    i.tipo === 'google'
+      ? `google:${i.id ? `${i.id}:${i.data}` : `${i.data}:${i.hora}:${n}`}`
+      : i.tipo + (i.codigo || i.data + i.projeto?.codigo)
 
   const botao = (i, n) =>
     i.tipo === 'google' ? (

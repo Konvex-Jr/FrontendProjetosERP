@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { controleGoogleDaReuniao, estadoDoCartao, textoDoRetorno, textoGoogleDaReuniao, textoSituacaoAgenda } from '../src/lib/google.js'
+import {
+  controleGoogleDaReuniao,
+  estadoDoCartao,
+  textoDoRetorno,
+  textoGoogleDaReuniao,
+  textoGravarNoGoogle,
+  textoSituacaoAgenda,
+} from '../src/lib/google.js'
 
 test('textoDoRetorno traduz cada motivo', () => {
   assert.deepEqual(textoDoRetorno('ok'), { tipo: 'sucesso', texto: 'Google Agenda conectado.' })
@@ -48,8 +55,27 @@ test('textoGoogleDaReuniao', () => {
   assert.equal(textoGoogleDaReuniao('falhou', true), 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.')
   for (const g of ['gravada', 'excluida', 'sem_conexao', 'nao_gravada', 'indisponivel', undefined]) {
     assert.equal(textoGoogleDaReuniao(g), '')
-    assert.equal(textoGoogleDaReuniao(g, true), '')
   }
+  // Evento que existe no Google e não foi atualizado (quem criou sem conexão, ou recurso desligado).
+  const desatualizado = 'A reunião foi salva, mas o evento do Google Agenda não foi atualizado.'
+  assert.equal(textoGoogleDaReuniao('sem_conexao', false, 'pendente'), desatualizado)
+  assert.equal(textoGoogleDaReuniao('indisponivel', false, 'em_dia'), desatualizado)
+  assert.equal(textoGoogleDaReuniao('sem_conexao', false, 'nunca'), '')
+  assert.equal(textoGoogleDaReuniao('nao_gravada', false, 'pendente'), '')
+  // Na exclusão a API só responde assim quando o evento existia.
+  const ficou = 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.'
+  assert.equal(textoGoogleDaReuniao('sem_conexao', true), ficou)
+  assert.equal(textoGoogleDaReuniao('indisponivel', true), ficou)
+  for (const g of ['excluida', 'nao_gravada', undefined]) assert.equal(textoGoogleDaReuniao(g, true), '')
+})
+
+test('textoGravarNoGoogle', () => {
+  assert.equal(
+    textoGravarNoGoogle('sem_conexao'),
+    'Não foi possível gravar: quem criou a reunião precisa conectar o Google Agenda no perfil.',
+  )
+  assert.equal(textoGravarNoGoogle('falhou'), 'Não foi possível gravar no Google Agenda.')
+  assert.equal(textoGravarNoGoogle(undefined), 'Não foi possível gravar no Google Agenda.')
 })
 
 test('controleGoogleDaReuniao', () => {
@@ -57,8 +83,13 @@ test('controleGoogleDaReuniao', () => {
   assert.equal(controleGoogleDaReuniao({ google: 'gravada', podeAlterar: false }), 'selo')
   assert.equal(controleGoogleDaReuniao({ google: 'falhou', podeAlterar: true }), 'gravar')
   assert.equal(controleGoogleDaReuniao({ google: 'nao_gravada', podeAlterar: true }), 'gravar')
-  assert.equal(controleGoogleDaReuniao({ google: 'falhou', podeAlterar: false }), 'link')
-  assert.equal(controleGoogleDaReuniao({ google: 'nao_gravada', podeAlterar: false }), 'link')
+  assert.equal(controleGoogleDaReuniao({ google: 'falhou', podeAlterar: false }), 'nenhum')
+  assert.equal(controleGoogleDaReuniao({ google: 'nao_gravada', podeAlterar: false }), 'nenhum')
+  // Evento que já existe no Google e ficou desatualizado: nunca o botão antigo (criaria um segundo).
+  assert.equal(controleGoogleDaReuniao({ google: 'sem_conexao', googleEstado: 'pendente', podeAlterar: true }), 'gravar')
+  assert.equal(controleGoogleDaReuniao({ google: 'sem_conexao', googleEstado: 'pendente', podeAlterar: false }), 'nenhum')
+  assert.equal(controleGoogleDaReuniao({ google: 'indisponivel', googleEstado: 'em_dia', podeAlterar: true }), 'gravar')
+  assert.equal(controleGoogleDaReuniao({ google: 'sem_conexao', googleEstado: 'nunca', podeAlterar: true }), 'link')
   assert.equal(controleGoogleDaReuniao({ google: 'sem_conexao', podeAlterar: true }), 'link')
   assert.equal(controleGoogleDaReuniao({ google: 'indisponivel', podeAlterar: true }), 'link')
   assert.equal(controleGoogleDaReuniao({ podeAlterar: true }), 'link')

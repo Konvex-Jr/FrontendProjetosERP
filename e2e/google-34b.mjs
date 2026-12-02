@@ -164,14 +164,11 @@ try {
   await page.waitForTimeout(1200)
   const deBia = page.locator('.cal-d .ag-google')
   const nBia = await deBia.count()
-  exigir(nBia >= 2, `5. itens do Google da Bia (${nBia})`)
+  exigir(nBia === 2, `5. só os dois eventos de exemplo da Bia (${nBia})`)
   exigir((await deBia.filter({ hasText: 'Ocupado' }).count()) === nBia, '5. todos aparecem só como "Ocupado"')
-  // ACHADO (não é falha do script): o evento que o ERP gravou para a reunião da Bia volta como um terceiro
-  // "Ocupado" na visão da gestora, porque a marca `erpReuniao` não vem na agenda de outra pessoa.
-  const doMesmoHorario = await deBia.filter({ hasText: '15:00 Ocupado' }).count()
-  console.log(
-    `nota  5. ${nBia} itens do Google; ${doMesmoHorario} às 15:00 (cópia da reunião do ERP, que a gestora também vê como reunião)`,
-  )
+  // A reunião do ERP não volta como item do Google: na agenda de outra pessoa o evento vem sem a marca
+  // `erpReuniao`, e o descarte é pelo identificador.
+  exigir((await deBia.filter({ hasText: '15:00 Ocupado' }).count()) === 0, '5. a reunião do ERP não aparece de novo como "Ocupado"')
   exigir((await page.getByText('Alinhamento com o cliente').count()) === 0, '5. título do evento da Bia não aparece')
   exigir((await page.locator('.cal-d a.ag-google').count()) === 0, '5. sem link para o evento da Bia')
   await page.screenshot({ path: `${SAIDA}/5-gestora-ve-ocupado.png`, fullPage: true })
