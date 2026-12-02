@@ -40,6 +40,9 @@ export default function CompletarPerfil() {
   const [atual, setAtual] = useState(null)
   const [v, setV] = useState(null)
   const [salvando, setSalvando] = useState(false)
+  // Falha na carga (33d): mostra "Tentar de novo" em vez de deixar só o Sair; mudar `tentativa` busca outra vez.
+  const [falhou, setFalhou] = useState(false)
+  const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
     if (!me) return undefined
@@ -50,11 +53,20 @@ export default function CompletarPerfil() {
         setAtual(u)
         setV(valoresDe(u))
       })
-      .catch(error => alerts.error('Não foi possível carregar seus dados', error.message))
+      .catch(error => {
+        if (!ativo) return
+        setFalhou(true)
+        alerts.error('Não foi possível carregar seus dados', error.message)
+      })
     return () => {
       ativo = false
     }
-  }, [me])
+  }, [me, tentativa])
+
+  const tentarDeNovo = () => {
+    setFalhou(false)
+    setTentativa(n => n + 1)
+  }
 
   if (!me) return <Navigate to="/login" replace />
   if (!pendencias.length) return <Navigate to={destino} replace />
@@ -90,7 +102,14 @@ export default function CompletarPerfil() {
           <h2>Complete seu perfil</h2>
           <small>Antes de começar, precisamos de alguns dados seus.</small>
         </div>
-        {!v ? (
+        {!v && falhou ? (
+          <div className="d-grid gap-2" role="alert">
+            <small>Não foi possível carregar seus dados.</small>
+            <button type="button" className="btn btn-primary w-100" onClick={tentarDeNovo}>
+              Tentar de novo
+            </button>
+          </div>
+        ) : !v ? (
           <small role="status">Carregando…</small>
         ) : (
           <>
