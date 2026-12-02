@@ -23,6 +23,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -123,7 +124,8 @@ async function abrirPainel(page) {
 const dia = (mais = 0) => {
   const d = new Date()
   d.setDate(d.getDate() + mais)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  // dd/mm/aaaa: os campos de data são texto desde a 33a
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
 }
 const campo = (dlg, rotulo) =>
   dlg
@@ -154,6 +156,7 @@ async function novaTarefaParaCaio(page, nome) {
 }
 
 const { chromium } = carregarPlaywright()
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 mkdirSync(PRINTS, { recursive: true })
 tokenPres = await entrarApi(...PRESIDENTE)
 const tokenBia = await entrarApi(...BIA)

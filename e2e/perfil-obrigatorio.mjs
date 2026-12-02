@@ -9,11 +9,13 @@
  *
  * Pré-requisitos: dados fictícios no backend de dev, banco na porta 5434:
  *   APP_URL=http://localhost:5173 node e2e/perfil-obrigatorio.mjs
- * No início e no fim a Paula volta a ficar pendente (limpa os 5 campos obrigatórios direto no banco de dev).
+ * No início e no fim a Paula volta a ficar pendente (limpa os 6 campos obrigatórios direto no banco de dev).
+ * A tela de parabéns (34a) fica fora: a preparação marca todos como quem já viu hoje (`parabens.mjs`).
  */
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const DB_CONTAINER = process.env.DB_CONTAINER || 'konvex-dev-db-1'
@@ -36,7 +38,7 @@ const sql = comando =>
   execSync(`docker exec -i ${DB_CONTAINER} psql -U postgres -d konvex_dev -v ON_ERROR_STOP=1 -c "${comando}"`).toString()
 const deixarPaulaPendente = () =>
   sql(
-    "UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, calendario_url=NULL WHERE email='paula@dev.konvex'",
+    "UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, calendario_url=NULL, nascimento=NULL WHERE email='paula@dev.konvex'",
   )
 
 let paginaAtual
@@ -73,6 +75,7 @@ const errosConsole = []
 let browser
 try {
   deixarPaulaPendente()
+  parabensJaVisto()
   browser = await chromium.launch()
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const page = await ctx.newPage()
@@ -99,6 +102,7 @@ try {
     await campo(page, 'E-mail pessoal').locator('input').fill('paula@gmail.com')
     await campo(page, 'Ingresso na faculdade').locator('input').fill('20251')
     exigir((await campo(page, 'Ingresso na faculdade').locator('input').inputValue()) === '2025/1', 'máscara do ingresso')
+    await campo(page, 'Data de nascimento').locator('input').fill('15/03/2001')
     await page.getByRole('button', { name: 'Salvar e continuar' }).click()
     await page.getByText('Link da agenda inválido').waitFor({ timeout: 5000 })
     await page.getByRole('button', { name: 'Entendi' }).click()
@@ -113,8 +117,8 @@ try {
     await page.reload()
     await page.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
     exigir(!page.url().includes('/completar-perfil'), 'F5 voltou para completar')
-    const linha = sql("SELECT ingresso || '|' || curso FROM usuarios WHERE email='paula@dev.konvex'")
-    exigir(linha.includes('2025/1|Engenharia Mecânica'), `banco: ${linha}`)
+    const linha = sql("SELECT ingresso || '|' || curso || '|' || nascimento FROM usuarios WHERE email='paula@dev.konvex'")
+    exigir(linha.includes('2025/1|Engenharia Mecânica|2001-03-15'), `banco: ${linha}`)
   })
 
   await passo('4. sai e entra como pessoa completa: direto ao início', async () => {
