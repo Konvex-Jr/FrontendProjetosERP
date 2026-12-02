@@ -271,7 +271,7 @@ export default function Perfil() {
           ),
         },
         { k: 'dataEntrada', l: 'Entrada na EJ', t: 'date', opt: true, max: iso(new Date()) },
-        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()), h: 'Os colegas veem só o dia e o mês.' },
+        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()) },
         { k: 'bio', l: 'Sobre você', t: 'textarea', opt: true },
       ],
       {

@@ -164,8 +164,12 @@ export default function CompletarPerfil() {
             </label>
             <label>
               Data de nascimento
-              <CampoData value={v.nascimento} max={iso(new Date())} onChange={e => set('nascimento', e.target.value)} />
-              <small>Os colegas veem só o dia e o mês.</small>
+              <CampoData
+                className="form-control"
+                value={v.nascimento}
+                max={iso(new Date())}
+                onChange={e => set('nascimento', e.target.value)}
+              />
             </label>
             <label>
               Link da agenda
