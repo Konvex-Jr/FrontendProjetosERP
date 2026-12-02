@@ -14,6 +14,7 @@ import { forcaSenha } from '../lib/senha'
 import { minhaConta, pessoas, rotuloStatus } from '../services/pessoas'
 import { cartoesDeLinks } from '../lib/linksPerfil'
 import LogoMarca from '../components/LogosMarcas'
+import CartaoGoogle from '../components/CartaoGoogle'
 import { horas } from '../services/capacitacoes'
 import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
@@ -510,6 +511,7 @@ export default function Perfil() {
               meu && <small className="d-block mt-3">Adicione seus links em Editar meus dados.</small>
             )}
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
+            {meu && <CartaoGoogle />}
             {meu && <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />}
             {meu && (
               <div className="d-flex flex-wrap gap-2 mt-3">

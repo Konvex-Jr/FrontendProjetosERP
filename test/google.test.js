@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { estadoDoCartao, textoDoRetorno, textoGoogleDaReuniao, textoSituacaoAgenda } from '../src/lib/google.js'
+
+test('textoDoRetorno traduz cada motivo', () => {
+  assert.deepEqual(textoDoRetorno('ok'), { tipo: 'sucesso', texto: 'Google Agenda conectado.' })
+  assert.deepEqual(textoDoRetorno('cancelado'), { tipo: 'aviso', texto: 'Conexão cancelada.' })
+  assert.deepEqual(textoDoRetorno('outra_conta'), { tipo: 'erro', texto: 'Use a mesma conta do seu login no sistema.' })
+  assert.deepEqual(textoDoRetorno('fora_do_dominio'), { tipo: 'erro', texto: 'Só contas da Konvex podem conectar.' })
+  assert.deepEqual(textoDoRetorno('sem_permissao'), {
+    tipo: 'erro',
+    texto: 'Marque a permissão da agenda na tela do Google e tente de novo.',
+  })
+  assert.deepEqual(textoDoRetorno('expirado'), { tipo: 'erro', texto: 'O pedido expirou. Tente conectar de novo.' })
+  assert.deepEqual(textoDoRetorno('falhou'), { tipo: 'erro', texto: 'Não foi possível conectar ao Google. Tente de novo.' })
+})
+
+test('textoDoRetorno devolve null para motivo desconhecido', () => {
+  assert.equal(textoDoRetorno('xyz'), null)
+  assert.equal(textoDoRetorno(''), null)
+  assert.equal(textoDoRetorno(null), null)
+  assert.equal(textoDoRetorno('toString'), null)
+})
+
+test('estadoDoCartao', () => {
+  assert.equal(estadoDoCartao(null), 'oculto')
+  assert.equal(estadoDoCartao({ disponivel: false }), 'oculto')
+  assert.equal(estadoDoCartao({ disponivel: true, conectado: false }), 'desconectado')
+  assert.equal(estadoDoCartao({ disponivel: true, conectado: true, email: 'a@b.c' }), 'conectado')
+  assert.equal(estadoDoCartao({ disponivel: true, conectado: true, precisaReconectar: true }), 'reconectar')
+  assert.equal(estadoDoCartao({ disponivel: true, conectado: false, precisaReconectar: true }), 'reconectar')
+})
+
+test('textoSituacaoAgenda', () => {
+  assert.equal(textoSituacaoAgenda('ok', false), '')
+  assert.equal(textoSituacaoAgenda('indisponivel', true), '')
+  assert.equal(textoSituacaoAgenda('desconectado', false), 'Conecte seu Google Agenda no perfil para ver seus compromissos aqui.')
+  assert.equal(textoSituacaoAgenda('desconectado', true), 'Conecte seu Google Agenda para ver os compromissos do Google.')
+  assert.equal(textoSituacaoAgenda('reconectar', false), 'A conexão com o Google Agenda expirou. Conecte de novo no perfil.')
+  assert.equal(textoSituacaoAgenda('sem_acesso', true), 'Esta pessoa não compartilha a agenda do Google com você.')
+  assert.equal(textoSituacaoAgenda('falhou', false), 'Não foi possível ler o Google Agenda.')
+  assert.equal(textoSituacaoAgenda('qualquer', false), '')
+  assert.equal(textoSituacaoAgenda(undefined, false), '')
+})
+
+test('textoGoogleDaReuniao', () => {
+  assert.equal(textoGoogleDaReuniao('falhou'), 'A reunião foi salva, mas não foi possível gravar no Google Agenda.')
+  assert.equal(textoGoogleDaReuniao('falhou', true), 'A reunião foi excluída, mas o evento pode ter ficado no Google Agenda.')
+  for (const g of ['gravada', 'excluida', 'sem_conexao', 'nao_gravada', 'indisponivel', undefined]) {
+    assert.equal(textoGoogleDaReuniao(g), '')
+    assert.equal(textoGoogleDaReuniao(g, true), '')
+  }
+})
