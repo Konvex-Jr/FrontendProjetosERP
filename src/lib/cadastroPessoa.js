@@ -1,4 +1,5 @@
 import { CURSOS, STATUS_PESSOA } from '../services/pessoas.js'
+import { erroNascimento } from './aniversario.js'
 import { ingressoValido, telefoneValido } from './pessoaContato.js'
 
 /**
@@ -41,24 +42,26 @@ export function erroCadastro(v, pessoa) {
   return null
 }
 
-/** Corpo do PUT /usuarios/:codigo: curso, telefone, e-mail pessoal e fim do trainee só vão se mudaram. */
+/** Corpo do PUT /usuarios/:codigo: curso, telefone, e-mail pessoal, fim do trainee e nascimento só vão se mudaram. */
 export function corpoEdicaoPessoa(v, pessoa) {
-  const { status: _status, perfil: _perfil, dataEntrada, curso, telefone, emailPessoal, fimTrainee, ...resto } = v
+  const { status: _status, perfil: _perfil, dataEntrada, curso, telefone, emailPessoal, fimTrainee, nascimento, ...resto } = v
   const corpo = { ...resto, ...(dataEntrada ? { dataEntrada } : {}) }
   if (curso !== undefined && curso !== (pessoa.curso ?? '')) corpo.curso = curso
   if (telefone !== undefined && !igual(telefone, pessoa.telefone)) corpo.telefone = telefone
   if (emailPessoal !== undefined && !igual(emailPessoal, pessoa.emailPessoal)) corpo.emailPessoal = emailPessoal
   if (fimTrainee && fimTrainee !== (pessoa.fimTrainee ?? '').slice(0, 10)) corpo.fimTrainee = fimTrainee
+  if (nascimento && nascimento !== (pessoa.nascimento ?? '').slice(0, 10)) corpo.nascimento = nascimento
   return corpo
 }
 
 /** Motivo da saída: pedido só ao mudar para Inativo (quem já é inativo só corrige a data). */
 export const pedeMotivoSaida = (statusAtual, destino) => destino === 'inativo' && statusAtual !== 'inativo'
 
-/** Corpo do PUT /auth/perfil (a própria pessoa): curso, telefone e e-mail pessoal só vão se mudaram. */
+/** Corpo do PUT /auth/perfil (a própria pessoa): curso, telefone, e-mail pessoal e nascimento só vão se mudaram. */
 export function corpoEdicaoPerfil(v, u) {
-  const { curso, telefone, emailPessoal, dataEntrada, ...resto } = v
+  const { curso, telefone, emailPessoal, dataEntrada, nascimento, ...resto } = v
   const corpo = { ...resto }
+  if (nascimento && nascimento !== (u.nascimento || '').slice(0, 10)) corpo.nascimento = nascimento
   // Entrada na EJ (a própria pessoa preenche desde 25/11): só vai se mudou e não está vazia.
   if (dataEntrada && dataEntrada !== (u.dataEntrada || '').slice(0, 10)) corpo.dataEntrada = dataEntrada
   if (curso !== undefined && curso !== (u.curso ?? '')) corpo.curso = curso
@@ -70,7 +73,9 @@ export function corpoEdicaoPerfil(v, u) {
 const LINK = /^https?:\/\/\S+$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Primeiro problema da tela "Complete seu perfil" (ou null): os cinco campos são obrigatórios. */
+const diaLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Primeiro problema da tela "Complete seu perfil" (ou null): os seis campos são obrigatórios. */
 export function erroCompletarPerfil(v, hoje = new Date()) {
   if (!CURSOS.includes(v.curso)) return { titulo: 'Curso obrigatório', texto: 'Escolha o seu curso na lista.' }
   if (!telefoneValido(v.telefone) || !(v.telefone ?? '').trim()) {
@@ -82,6 +87,8 @@ export function erroCompletarPerfil(v, hoje = new Date()) {
   if (!ingressoValido(v.ingresso, hoje)) {
     return { titulo: 'Ingresso inválido', texto: 'Use o formato AAAA/S, como 2025/1, sem passar do semestre atual.' }
   }
+  const nascimento = erroNascimento(v.nascimento, diaLocal(hoje))
+  if (nascimento) return { titulo: 'Data de nascimento', texto: nascimento }
   if (!LINK.test((v.calendarioUrl ?? '').trim())) {
     return { titulo: 'Link da agenda inválido', texto: 'Informe um link que comece com http:// ou https://.' }
   }
@@ -94,6 +101,7 @@ export function corpoCompletarPerfil(v, u) {
   for (const k of ['curso', 'telefone', 'emailPessoal', 'ingresso', 'calendarioUrl', 'linkedinUrl', 'githubUrl']) {
     if (v[k] !== undefined && !igual(v[k], u[k])) corpo[k] = v[k].trim()
   }
+  if (v.nascimento && v.nascimento !== (u.nascimento || '').slice(0, 10)) corpo.nascimento = v.nascimento
   return corpo
 }
 
@@ -102,10 +110,11 @@ const OBRIGATORIOS = [
   ['telefone', 'Telefone'],
   ['emailPessoal', 'E-mail pessoal'],
   ['ingresso', 'Ingresso na faculdade'],
+  ['nascimento', 'Data de nascimento'],
   ['calendarioUrl', 'Link da agenda'],
 ]
 
-/** Em "Editar meus dados": quem já tem um dos cinco campos obrigatórios não pode apagá-lo. */
+/** Em "Editar meus dados": quem já tem um dos campos obrigatórios não pode apagá-lo. */
 export function erroApagarObrigatorio(v, u) {
   for (const [k, rotulo] of OBRIGATORIOS) {
     if ((u[k] ?? '').toString().trim() && !(v[k] ?? '').toString().trim()) {

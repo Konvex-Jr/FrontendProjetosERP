@@ -3,10 +3,11 @@
  * Áreas e cargos por período (sessão 23a), ponta a ponta, tudo pela tela (a API só prepara, confere e desfaz).
  *
  *   a. diretora marca "Lidera a área" no cargo Assessor (Configurações › Cargos)
- *   b. gerente (Inês) abre o perfil da Bia, adiciona Gerente de Inovação com início no ano passado
- *      e encerra o período atual em Execução
+ *   b. gerente (Inês) abre o perfil da Bia, adiciona Inovação (sem cargo) com início no ano passado
+ *      e encerra o período atual em Execução. Desde a 31a ela só dá cargo abaixo do dela, e a Bia já tem
+ *      um período com cargo: por isso o período novo é sem cargo
  *   c. data no futuro: o campo recusa e a janela continua aberta
- *   d. a lista de Pessoas mostra o selo "Gerente de Inovação" da Bia, e o filtro por área acha ela
+ *   d. a lista de Pessoas mostra a área "Inovação" da Bia, e o filtro por área acha ela
  *   e. troca de conta na mesma aba: Bia vê as próprias áreas sem os botões da gestão
  *   f. celular (375 px), tema escuro: a seção cabe na tela, sem rolagem lateral
  *
@@ -17,6 +18,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -83,6 +85,8 @@ const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString
 const HOJE = iso(new Date())
 const AMANHA = iso(new Date(Date.now() + 864e5))
 const ANO_PASSADO = `${new Date().getFullYear() - 1}-03-01`
+// Os campos de data são texto dd/mm/aaaa desde a 33a.
+const br = d => d.split('-').reverse().join('/')
 
 const secao = page => page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Áreas e cargos' }) })
 const linhaPeriodo = (page, rotulo) => secao(page).locator('.ag.periodo').filter({ hasText: rotulo })
@@ -104,6 +108,7 @@ async function abrirPerfil(page, codigo) {
 
 // ---------- principal ----------
 const { chromium } = carregarPlaywright()
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 mkdirSync(PRINTS, { recursive: true })
 tokenDir = await entrarApi(...DIRETORA)
 
@@ -113,8 +118,7 @@ const areas = await api('GET', '/areas')
 const inovacao = areas.find(a => a.nome === 'Inovação')
 const cargos = await api('GET', '/cargos')
 const assessor = cargos.find(c => c.nome === 'Assessor')
-const gerente = cargos.find(c => c.nome === 'Gerente')
-if (!bia || !inovacao || !assessor || !gerente) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
+if (!bia || !inovacao || !assessor) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
 
 // Retrato para devolver como estava.
 const periodosAntes = await api('GET', `/usuarios/${bia.codigo}/periodos`)
@@ -153,18 +157,22 @@ try {
     await sair(page)
   })
 
-  await passo('b. gerente adiciona Gerente de Inovação (ano passado) e encerra Execução no perfil da Bia', async () => {
+  await passo('b. gerente adiciona Inovação (ano passado) e encerra Execução no perfil da Bia', async () => {
     await entrar(page, 'ines@dev.konvex', SENHA)
     await abrirPerfil(page, bia.codigo)
     await secao(page).getByRole('button', { name: 'Adicionar período' }).click()
     await campo(page, 'Área').selectOption({ label: 'Inovação' })
-    await campo(page, 'Cargo').selectOption({ label: 'Gerente' })
-    await campo(page, 'Início').fill(ANO_PASSADO)
+    exigir(
+      !(await campo(page, 'Cargo').locator('option').allInnerTexts()).includes('Gerente'),
+      'a gerente pode dar o próprio cargo (só abaixo do dela)',
+    )
+    await campo(page, 'Cargo').selectOption({ label: 'Sem cargo' })
+    await campo(page, 'Início').fill(br(ANO_PASSADO))
     await salvarJanela(page)
-    await linhaPeriodo(page, 'Gerente de Inovação').waitFor({ timeout: 15000 })
+    await linhaPeriodo(page, 'Inovação').waitFor({ timeout: 15000 })
 
     await linhaPeriodo(page, 'Execução').getByRole('button', { name: 'Encerrar' }).click()
-    exigir((await campo(page, 'Saiu da área em').inputValue()) === HOJE, 'data padrão do encerrar não é hoje')
+    exigir((await campo(page, 'Saiu da área em').inputValue()) === br(HOJE), 'data padrão do encerrar não é hoje')
     await salvarJanela(page)
     await linhaPeriodo(page, 'Execução').filter({ hasText: 'até' }).waitFor({ timeout: 15000 })
     exigir(
@@ -174,11 +182,11 @@ try {
     const api1 = await api('GET', `/usuarios/${bia.codigo}/periodos`)
     exigir(api1.find(p => p.codigo === execucaoAntes.codigo).fim?.slice(0, 10) === HOJE, 'API: Execução não foi encerrada hoje')
     exigir(
-      api1.some(p => p.area.codigo === inovacao.codigo && !p.fim && p.cargo?.codigo === gerente.codigo),
+      api1.some(p => p.area.codigo === inovacao.codigo && !p.fim && !p.cargo),
       'API: falta Inovação',
     )
     const cabecalho = await page.locator('.card').first().innerText()
-    exigir(cabecalho.includes('Gerente de Inovação'), 'cabeçalho do perfil não mostra a área atual')
+    exigir(cabecalho.includes('Inovação'), 'cabeçalho do perfil não mostra a área atual')
     await page.screenshot({ path: `${PRINTS}areas-b.png`, fullPage: true })
   })
 
@@ -186,23 +194,22 @@ try {
     await secao(page).getByRole('button', { name: 'Adicionar período' }).click()
     await campo(page, 'Área').selectOption({ label: 'Projetos' })
     const inicio = campo(page, 'Início')
-    await inicio.fill(AMANHA)
-    exigir((await inicio.getAttribute('max')) === HOJE, `max do início = ${await inicio.getAttribute('max')}`)
+    await inicio.fill(br(AMANHA))
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await page.waitForTimeout(500)
     exigir(await janela(page).isVisible(), 'a janela fechou com data no futuro')
-    exigir(await inicio.evaluate(el => el.validity.rangeOverflow), 'o campo não acusou a data no futuro')
+    exigir(await inicio.evaluate(el => el.validity.customError), 'o campo não acusou a data no futuro')
     await janela(page).getByRole('button', { name: 'Cancelar' }).click()
     const api2 = await api('GET', `/usuarios/${bia.codigo}/periodos`)
     exigir(!api2.some(p => p.area.nome === 'Projetos'), 'gravou o período com data no futuro')
   })
 
-  await passo('d. Pessoas mostra o selo e o filtro por área acha a Bia', async () => {
+  await passo('d. Pessoas mostra a área e o filtro por área acha a Bia', async () => {
     await page.goto(`${APP}/#/usuarios`)
     const linha = page.locator('tr').filter({ hasText: 'bia@dev.konvex' })
-    await linha.locator('.selos-area').getByText('Gerente de Inovação').waitFor({ timeout: 15000 })
+    await linha.locator('.areas-l').getByText('Inovação', { exact: true }).waitFor({ timeout: 15000 })
     exigir(!(await linha.innerText()).includes('Execução'), 'a lista ainda mostra Execução (encerrada)')
-    await page.getByLabel('Filtrar Áreas').selectOption('Inovação')
+    await page.getByLabel('Filtrar Área', { exact: true }).selectOption('Inovação')
     const nomes = await page.locator('tbody tr').allInnerTexts()
     exigir(
       nomes.some(t => t.includes('bia@dev.konvex')),
@@ -220,7 +227,7 @@ try {
     await sair(page)
     await entrar(page, 'bia@dev.konvex', SENHA)
     await page.goto(`${APP}/#/perfil`)
-    await linhaPeriodo(page, 'Gerente de Inovação').waitFor({ timeout: 15000 })
+    await linhaPeriodo(page, 'Inovação').waitFor({ timeout: 15000 })
     await page.waitForLoadState('networkidle')
     exigir(!(await secao(page).getByRole('button', { name: 'Adicionar período' }).count()), 'Bia vê "Adicionar período"')
     exigir(!(await secao(page).getByRole('button', { name: 'Encerrar' }).count()), 'Bia vê "Encerrar"')
@@ -232,7 +239,7 @@ try {
     await m.addInitScript(() => localStorage.setItem('tema', 'dark'))
     await entrar(m, 'ines@dev.konvex', SENHA)
     await abrirPerfil(m, bia.codigo)
-    await linhaPeriodo(m, 'Gerente de Inovação').waitFor({ timeout: 15000 })
+    await linhaPeriodo(m, 'Inovação').waitFor({ timeout: 15000 })
     const medidas = await m.evaluate(() => ({
       paginaRola: document.documentElement.scrollWidth > window.innerWidth + 1,
       escuro: document.documentElement.dataset.theme === 'dark',
@@ -247,16 +254,17 @@ try {
   console.log('FALHA preparação:', e.message)
 } finally {
   await browser?.close().catch(() => {})
-  // Limpeza: tira os períodos criados, reabre Execução e devolve o cargo Assessor.
+  // Limpeza: reabre Execução (antes de apagar: todos ficam sempre em Projetos ou numa subárea, 32a), tira os
+  // períodos criados e devolve o cargo Assessor.
   try {
-    for (const p of await api('GET', `/usuarios/${bia.codigo}/periodos`))
-      if (!periodosAntes.some(x => x.codigo === p.codigo)) await api('DELETE', `/usuarios/${bia.codigo}/periodos/${p.codigo}`)
     await api('PUT', `/usuarios/${bia.codigo}/periodos/${execucaoAntes.codigo}`, {
       codigoArea: execucaoAntes.area.codigo,
       codigoCargo: execucaoAntes.cargo?.codigo ?? null,
       inicio: execucaoAntes.inicio.slice(0, 10),
       fim: null,
     })
+    for (const p of await api('GET', `/usuarios/${bia.codigo}/periodos`))
+      if (!periodosAntes.some(x => x.codigo === p.codigo)) await api('DELETE', `/usuarios/${bia.codigo}/periodos/${p.codigo}`)
     await api('PUT', `/cargos/${assessor.codigo}`, assessorAntes)
     const fim = await api('GET', `/usuarios/${bia.codigo}/periodos`)
     const igual =

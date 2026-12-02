@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { destinoAposEntrar } from '../lib/rotas'
+import CampoData from '../components/CampoData'
 import CascaConta from '../components/CascaConta'
 import { useApp } from '../context/AppContext'
 import alerts from '../lib/alerts'
 import { corpoCompletarPerfil, erroCompletarPerfil, opcoesCurso } from '../lib/cadastroPessoa'
 import { mascararIngresso, mascararTelefone, telefoneValido } from '../lib/pessoaContato'
+import { iso } from '../lib/utils'
 import { request } from '../services/api'
 import { CURSOS, minhaConta } from '../services/pessoas'
 
@@ -16,6 +18,7 @@ const ROTULOS = {
   telefone: 'Telefone',
   emailPessoal: 'E-mail pessoal',
   ingresso: 'Ingresso na faculdade',
+  nascimento: 'Data de nascimento',
   calendarioUrl: 'Link da agenda',
 }
 
@@ -26,6 +29,7 @@ const valoresDe = u => ({
   telefone: u.telefone && telefoneValido(u.telefone) ? mascararTelefone(u.telefone) : '',
   emailPessoal: u.emailPessoal || '',
   ingresso: u.ingresso || '',
+  nascimento: u.nascimento?.slice(0, 10) || '',
   calendarioUrl: u.calendarioUrl || '',
   linkedinUrl: u.linkedinUrl || '',
   githubUrl: u.githubUrl || '',
@@ -157,6 +161,11 @@ export default function CompletarPerfil() {
                 onChange={e => set('ingresso', mascararIngresso(e.target.value))}
               />
               <small>Ex.: 2025/1 para o primeiro semestre de 2025.</small>
+            </label>
+            <label>
+              Data de nascimento
+              <CampoData value={v.nascimento} max={iso(new Date())} onChange={e => set('nascimento', e.target.value)} />
+              <small>Os colegas veem só o dia e o mês.</small>
             </label>
             <label>
               Link da agenda

@@ -21,6 +21,7 @@ import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
 import AreasPessoa from '../components/AreasPessoa'
 import { areasSemOCargo, periodoTrainee, rotuloCargo, rotuloMotivo } from '../lib/periodos'
 import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } from '../lib/pessoaContato'
+import { mesDiaDe, textoAniversario } from '../lib/aniversario'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
 import SeletorPeriodo, { usePeriodo } from '../components/SeletorPeriodo'
@@ -205,7 +206,16 @@ export default function Perfil() {
       </>
     )
 
-  const { usuario: u, projetosAtuais, projetosAnteriores, periodos, podeGerir, capacitacoes, ocupacao: ocupacaoAtual } = perfil
+  const {
+    usuario: u,
+    projetosAtuais,
+    projetosAnteriores,
+    periodos,
+    podeGerir,
+    podePedirPeriodo,
+    capacitacoes,
+    ocupacao: ocupacaoAtual,
+  } = perfil
 
   const editarDados = () =>
     form(
@@ -261,6 +271,7 @@ export default function Perfil() {
           ),
         },
         { k: 'dataEntrada', l: 'Entrada na EJ', t: 'date', opt: true, max: iso(new Date()) },
+        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()), h: 'Os colegas veem só o dia e o mês.' },
         { k: 'bio', l: 'Sobre você', t: 'textarea', opt: true },
       ],
       {
@@ -273,6 +284,7 @@ export default function Perfil() {
         curso: u.curso || '',
         ingresso: u.ingresso || '',
         dataEntrada: u.dataEntrada?.slice(0, 10) || '',
+        nascimento: u.nascimento?.slice(0, 10) || '',
         bio: u.bio || '',
       },
       async v => {
@@ -367,6 +379,7 @@ export default function Perfil() {
     ['Telefone', u.telefone && telefoneParaMostrar(u.telefone), u.telefone && telefoneParaMostrar(u.telefone), 'telefone'],
     ['Curso', u.curso || 'Curso não informado'],
     ['Ingresso', u.ingresso],
+    ['Aniversário', textoAniversario(u.aniversario || mesDiaDe(u.nascimento))],
     ['Na EJ desde', u.dataEntrada && fd(u.dataEntrada)],
     ['Saída', u.dataSaida && fd(u.dataSaida)],
     ['Motivo da saída', rotuloMotivo(u)],
@@ -557,6 +570,8 @@ export default function Perfil() {
             periodos={periodos}
             trainee={periodoTrainee(u)}
             podeGerir={podeGerir}
+            meu={meu}
+            podePedir={meu && podePedirPeriodo}
             codigoPessoa={u.codigo}
             onMudou={aoMudarPeriodos}
           />

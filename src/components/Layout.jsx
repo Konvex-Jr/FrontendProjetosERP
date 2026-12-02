@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { fm, un, chip } from '../lib/utils'
@@ -13,6 +13,9 @@ import FormModal from './FormModal'
 import Esqueleto from './Esqueleto'
 import { PAGINAS } from '../paginas'
 import { anteciparDados, precarregarPaginas } from '../lib/antecipar'
+
+// Tela de parabéns (34a): carregada à parte para não pesar no pacote de entrada.
+const Parabens = lazy(() => import('./Parabens'))
 
 /** Barra do topo: data de hoje, troca de tema, avisos, pessoa logada (abre o perfil), Configurações (engrenagem) e Sair. */
 function Header() {
@@ -238,6 +241,9 @@ export default function Layout() {
         </Suspense>
       </main>
       {md && <FormModal {...md} close={() => setMd(null)} />}
+      <Suspense fallback={null}>
+        <Parabens me={me} />
+      </Suspense>
     </>
   )
 }

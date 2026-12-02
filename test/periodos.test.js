@@ -125,3 +125,28 @@ test('lerPosicao: inteiro de 1 em diante; vazio, zero e decimal = null', () => {
   assert.equal(lerPosicao(' 12 '), 12)
   for (const v of ['', ' ', null, undefined, '0', '1.5', '-2', 'abc']) assert.equal(lerPosicao(v), null, String(v))
 })
+
+test('erroPedido aceita só período já encerrado', async () => {
+  const { erroPedido } = await import('../src/lib/periodos.js')
+  const hoje = '2026-12-02'
+  assert.equal(erroPedido({ inicio: '', fim: '2026-01-01' }, hoje), 'Informe o início do período.')
+  assert.equal(erroPedido({ inicio: '2025-01-01', fim: '' }, hoje), 'Informe quando o período terminou.')
+  assert.equal(erroPedido({ inicio: '2025-01-01', fim: '2026-12-03' }, hoje), 'O pedido é só para períodos já encerrados.')
+  assert.equal(erroPedido({ inicio: '2025-06-01', fim: '2025-06-01' }, hoje), 'O fim do período deve ser depois do início.')
+  assert.equal(erroPedido({ inicio: '2025-01-01', fim: '2026-12-02' }, hoje), null)
+})
+
+test('ordenarPedidos põe pendentes antes dos recusados e esconde os aprovados', async () => {
+  const { ordenarPedidos } = await import('../src/lib/periodos.js')
+  const lista = [
+    { codigo: 'r', situacao: 'recusado', inicio: '2025-01-01T00:00:00.000Z' },
+    { codigo: 'a', situacao: 'aprovado', inicio: '2025-02-01T00:00:00.000Z' },
+    { codigo: 'p1', situacao: 'pendente', inicio: '2023-01-01T00:00:00.000Z' },
+    { codigo: 'p2', situacao: 'pendente', inicio: '2024-01-01T00:00:00.000Z' },
+  ]
+  assert.deepEqual(
+    ordenarPedidos(lista).map(p => p.codigo),
+    ['p2', 'p1', 'r'],
+  )
+  assert.deepEqual(ordenarPedidos(null), [])
+})

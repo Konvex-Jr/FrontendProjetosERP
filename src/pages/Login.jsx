@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { destinoAposEntrar } from '../lib/rotas'
+import { destinoAposEntrar, pedidoAntesDoLogin } from '../lib/rotas'
 import { useApp } from '../context/AppContext'
 import CascaConta from '../components/CascaConta'
 
@@ -9,18 +9,20 @@ import CascaConta from '../components/CascaConta'
  * quem já está logado vai direto ao Dashboard.
  */
 export default function Login() {
-  const { me, entrar, loading } = useApp()
+  const { me, entrar, loading, saiuDe } = useApp()
   const { state } = useLocation()
+  // Endereço pedido antes do login (link do e-mail); a tela de onde se clicou em Sair não conta.
+  const de = pedidoAntesDoLogin(state?.de, saiuDe)
   const [em, setEm] = useState(''),
     [sn, setSn] = useState(''),
     [manter, setManter] = useState(false),
     [verSenha, setVerSenha] = useState(false)
-  if (me) return <Navigate to={destinoAposEntrar(state?.de)} replace />
+  if (me) return <Navigate to={destinoAposEntrar(de)} replace />
 
   const send = async event => {
     event.preventDefault()
     try {
-      await entrar(em, sn, manter, state?.de)
+      await entrar(em, sn, manter, de)
     } catch {
       /* O contexto apresenta o alerta de erro. */
     }

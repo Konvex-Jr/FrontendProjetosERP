@@ -18,7 +18,7 @@ import {
 
 const INTERVALO = 120000
 
-const chaveAcao = (item, i) => `${item.motivo}:${item.tarefa?.codigo || item.capacitacao?.codigo || i}`
+const chaveAcao = (item, i) => `${item.motivo}:${item.tarefa?.codigo || item.capacitacao?.codigo || item.pedido?.codigo || i}`
 
 /**
  * Sininho da barra do topo (32c): "Precisa de você" (o que pede ação agora), "Novidades" (avisos gravados)

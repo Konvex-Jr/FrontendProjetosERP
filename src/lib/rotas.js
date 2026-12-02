@@ -50,6 +50,13 @@ const SEM_VOLTA = ['/login', '/senha/', '/esqueci-senha', ROTA_COMPLETAR_PERFIL]
  * (`state.de`, ex.: link do e-mail `/tarefas?tarefa=X&projeto=Y`). Só caminho interno: começa com "/" e não com
  * "//" nem "/\"; senão (ou vazio, ou tela de conta) vai ao início.
  */
+/**
+ * Endereço guardado que o login deve honrar. Quem clicou em Sair não "pediu" a tela em que estava: sem isto, a
+ * próxima pessoa a entrar nesta aba caía na rota da anterior (ex.: Meu perfil). `saiuDe` é a rota de onde se saiu;
+ * um endereço diferente (link aberto depois, com a aba deslogada) continua valendo.
+ */
+export const pedidoAntesDoLogin = (de, saiuDe) => (de && de === saiuDe ? undefined : de)
+
 export function destinoAposEntrar(de) {
   if (typeof de !== 'string' || !de.startsWith('/') || de.startsWith('//') || de.startsWith('/\\')) return '/'
   const caminho = de.split(/[?#]/)[0].toLowerCase()

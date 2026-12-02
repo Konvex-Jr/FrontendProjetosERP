@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { destinoAposEntrar, destinoPorPendencia, podeAbrirSecao, situacaoDaSecao } from '../src/lib/rotas.js'
+import { destinoAposEntrar, destinoPorPendencia, pedidoAntesDoLogin, podeAbrirSecao, situacaoDaSecao } from '../src/lib/rotas.js'
 
 const nav = [['projetos', 'Projetos', '/projetos']]
 
@@ -52,4 +52,12 @@ test('destinoAposEntrar não volta para telas de conta', () => {
   for (const de of ['/login', '/LOGIN?x=1', '/senha/abc', '/esqueci-senha', '/completar-perfil']) {
     assert.equal(destinoAposEntrar(de), '/', de)
   }
+})
+
+test('pedidoAntesDoLogin ignora a tela de onde a pessoa clicou em Sair', () => {
+  assert.equal(pedidoAntesDoLogin('/perfil', '/perfil'), undefined)
+  assert.equal(pedidoAntesDoLogin('/tarefas?tarefa=t1', '/perfil'), '/tarefas?tarefa=t1')
+  assert.equal(pedidoAntesDoLogin('/tarefas?tarefa=t1', null), '/tarefas?tarefa=t1')
+  assert.equal(pedidoAntesDoLogin(undefined, null), undefined)
+  assert.equal(destinoAposEntrar(pedidoAntesDoLogin('/perfil', '/perfil')), '/')
 })

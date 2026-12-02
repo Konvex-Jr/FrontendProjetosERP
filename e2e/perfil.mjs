@@ -17,6 +17,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -122,6 +123,7 @@ const gerarPng = page =>
 
 // ---------- principal ----------
 const { chromium } = carregarPlaywright()
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 mkdirSync(PRINTS, { recursive: true })
 const tokenA = await entrarApi(A, SENHA)
 const eu = await api('GET', '/auth/me', null, tokenA)

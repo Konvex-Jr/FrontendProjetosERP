@@ -2,9 +2,10 @@
  * Sessão 28b: Agenda (reuniões, prazos, capacitações) e chamada da capacitação por quem ministra.
  * Tudo pela tela; a API só prepara uma capacitação passada ministrada pelo Caio (membro).
  * Uso: API_URL=http://localhost:5002 APP_URL=http://localhost:5173 node e2e/agenda-28b.mjs
- * (Playwright fora do projeto: rodar de uma pasta com node_modules/playwright, ver CLAUDE.md.)
+ * (Playwright fora do projeto: NODE_PATH=<pasta>/node_modules, ver e2e/playwright.mjs.)
  */
-import { chromium } from 'playwright'
+import { chromium } from './playwright.mjs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = process.env.APP_URL || 'http://localhost:5173'
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -54,6 +55,7 @@ async function api(metodo, caminho, corpo, token) {
 }
 const entrarApi = async (email, senha) => (await api('POST', '/auth/login', { email, senha })).token
 
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
 const erros = []
@@ -70,8 +72,9 @@ try {
   await page.getByRole('button', { name: 'Nova reunião' }).click()
   const modal = page.locator('.modal-content')
   await modal.getByLabel('Título').fill(TITULO)
-  await modal.getByLabel('Data').fill(daqui(2))
-  await modal.getByLabel('Início').fill('15:00')
+  // Campos de data e hora são texto com máscara (33a): dd/mm/aaaa. `exact` separa o campo do botão do calendário.
+  await modal.getByLabel('Data', { exact: true }).fill(daqui(2).split('-').reverse().join('/'))
+  await modal.getByLabel('Início', { exact: true }).fill('15:00')
   await modal.getByLabel('Duração (minutos)').fill('45')
   await modal.getByLabel('Local ou link').fill('https://meet.google.com/abc-defg-hij')
   await modal.locator('.mc input').click()

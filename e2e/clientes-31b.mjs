@@ -19,6 +19,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { parabensJaVisto } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -127,6 +128,7 @@ await limpar()
 const bia = (await api('GET', '/usuarios')).find(u => u.email === 'bia@dev.konvex')
 if (!bia) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
 
+parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
 const browser = await chromium.launch()
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
