@@ -4059,3 +4059,11 @@ button.campo-data-btn:focus-visible {
     color: var(--er);
     overflow-wrap: anywhere
 }
+
+.pedidos-periodo>div:first-child {
+    flex-wrap: wrap
+}
+
+.pedidos-periodo>div:first-child .btn {
+    white-space: nowrap
+}
