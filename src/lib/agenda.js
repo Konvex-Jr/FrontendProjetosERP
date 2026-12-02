@@ -46,12 +46,17 @@ export function linkGoogleAgenda(r) {
 
 /** Texto curto do item na grade. */
 export function rotuloItem(i) {
+  if (i.tipo === 'google') {
+    const titulo = i.titulo || 'Ocupado'
+    return i.diaInteiro || !i.hora ? titulo : `${i.hora} ${titulo}`
+  }
   if (i.tipo === 'prazo') return i.titulo ? `Prazo: ${i.titulo}` : `Prazo de tarefa em ${i.projeto?.nome || 'projeto'}`
   return `${i.hora} ${i.titulo}`
 }
 
 /** Classe de cor do item (reunião, prazo atrasado/concluído/aberto, capacitação). */
 export function classeItem(i) {
+  if (i.tipo === 'google') return 'ag-google'
   if (i.tipo === 'reuniao') return 'ag-reuniao'
   if (i.tipo === 'capacitacao') return 'ag-capacitacao'
   return i.concluida ? 'ag-prazo ok' : i.atrasada ? 'ag-prazo atrasada' : 'ag-prazo'
@@ -82,3 +87,12 @@ export function valoresReuniao(r, dia) {
 
 /** Corpo para a API (duração em número). */
 export const corpoReuniao = v => ({ ...v, duracaoMinutos: Number(v.duracaoMinutos) })
+
+/** Junta os itens do ERP e do Google: por data; no mesmo dia, sem hora (dia inteiro, prazo) antes das horas. */
+export function juntarItens(itensErp, itensGoogle) {
+  const hora = i => (i.tipo === 'google' && i.diaInteiro ? '' : i.hora || '')
+  return [...(itensErp || []), ...(itensGoogle || [])]
+    .map((item, ordem) => ({ item, ordem }))
+    .sort((a, b) => a.item.data.localeCompare(b.item.data) || hora(a.item).localeCompare(hora(b.item)) || a.ordem - b.ordem)
+    .map(x => x.item)
+}

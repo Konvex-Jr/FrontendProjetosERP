@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   classeItem,
   corpoReuniao,
+  juntarItens,
   linkGoogleAgenda,
   periodoDaGrade,
   rotuloItem,
@@ -60,4 +61,29 @@ test('textoDuracao e formulário da reunião', () => {
   const v = valoresReuniao({ titulo: 'D', data: '2026-11-24', hora: '09:00', duracaoMinutos: 45, participantes: [{ codigo: 'a' }] })
   assert.deepEqual(v.participantes, ['a'])
   assert.equal(corpoReuniao(v).duracaoMinutos, 45)
+})
+
+test('google: rótulo, "Ocupado" sem título, dia inteiro sem hora e classe', () => {
+  assert.equal(rotuloItem({ tipo: 'google', titulo: null, hora: '10:00' }), '10:00 Ocupado')
+  assert.equal(rotuloItem({ tipo: 'google', titulo: 'Feriado', hora: null, diaInteiro: true }), 'Feriado')
+  assert.equal(rotuloItem({ tipo: 'google', titulo: 'Aula', hora: '08:30', diaInteiro: false }), '08:30 Aula')
+  assert.equal(classeItem({ tipo: 'google' }), 'ag-google')
+})
+
+test('juntarItens intercala por data e hora, dia inteiro antes das horas do dia', () => {
+  const erp = [
+    { tipo: 'reuniao', data: '2026-12-02', hora: '09:00', titulo: 'R' },
+    { tipo: 'prazo', data: '2026-12-02', titulo: 'P' },
+    { tipo: 'reuniao', data: '2026-12-03', hora: '08:00', titulo: 'R2' },
+  ]
+  const google = [
+    { tipo: 'google', data: '2026-12-02', hora: '08:00', titulo: 'G1', diaInteiro: false },
+    { tipo: 'google', data: '2026-12-02', hora: null, titulo: 'G dia', diaInteiro: true },
+    { tipo: 'google', data: '2026-12-01', hora: '23:00', titulo: 'G0', diaInteiro: false },
+  ]
+  assert.deepEqual(
+    juntarItens(erp, google).map(i => i.titulo),
+    ['G0', 'P', 'G dia', 'G1', 'R', 'R2'],
+  )
+  assert.deepEqual(juntarItens(erp, undefined).length, 3)
 })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { chip, fd, iso } from '../lib/utils'
 import Ic from '../components/Icon'
@@ -9,7 +9,17 @@ import Esqueleto from '../components/Esqueleto'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import { DIAS_SEMANA, mesDe, mudarMes, nomeDoMes, semanasDoMes } from '../lib/calendario'
-import { classeItem, corpoReuniao, linkGoogleAgenda, periodoDaGrade, rotuloItem, textoDuracao, valoresReuniao } from '../lib/agenda'
+import {
+  classeItem,
+  corpoReuniao,
+  juntarItens,
+  linkGoogleAgenda,
+  periodoDaGrade,
+  rotuloItem,
+  textoDuracao,
+  valoresReuniao,
+} from '../lib/agenda'
+import { textoSituacaoAgenda } from '../lib/google'
 import { agenda } from '../services/agenda'
 
 /**
@@ -118,7 +128,23 @@ export default function Agenda() {
   const { dados, carregando, recarregar } = useCarregar(() => agenda.periodo(de, ate, pessoa || undefined), [de, ate, pessoa], {
     chave: `agenda:${de}:${ate}:${pessoa}`,
   })
-  const itens = dados?.itens || []
+  // Segunda carga, independente: a grade abre com o ERP sem esperar o Google, e uma falha dele nunca
+  // esvazia a agenda nem abre alerta. `me` na chave: os eventos de uma pessoa nunca aparecem para outra.
+  const { dados: google } = useCarregar(
+    async () => {
+      try {
+        return await agenda.google(de, ate, pessoa || undefined)
+      } catch {
+        return { situacao: 'falhou', itens: [], cortado: false }
+      }
+    },
+    [de, ate, pessoa],
+    { chave: `agenda-google:${me}:${de}:${ate}:${pessoa}` },
+  )
+  const situacaoGoogle = google?.situacao
+  const itensGoogle = situacaoGoogle === 'ok' ? google.itens || [] : []
+  const itens = juntarItens(dados?.itens, itensGoogle)
+  const textoGoogle = textoSituacaoAgenda(situacaoGoogle, !!pessoa)
   const semanas = semanasDoMes(mes, itens)
   const doMes = itens.filter(i => mesDe(i.data) === mes)
   const hoje = iso(new Date())
@@ -143,6 +169,10 @@ export default function Agenda() {
     )
 
   const abrirItem = async i => {
+    if (i.tipo === 'google') {
+      if (i.link) window.open(i.link, '_blank', 'noopener,noreferrer')
+      return
+    }
     if (i.tipo === 'capacitacao') return navigate(`/capacitacoes/${i.codigo}`)
     if (i.tipo === 'prazo') {
       if (!i.codigo) return alerts.error('Tarefa de projeto restrito', 'Você não vê os detalhes deste projeto.')
@@ -175,17 +205,32 @@ export default function Agenda() {
 
   const pessoas = (D.u || []).filter(u => u.status === 'ativo' || u.status === 'trainee').sort((a, b) => a.nome.localeCompare(b.nome))
 
-  const botao = i => (
-    <button
-      key={i.tipo + (i.codigo || i.data + i.projeto?.codigo)}
-      type="button"
-      className={'cal-e ' + classeItem(i)}
-      title={rotuloItem(i)}
-      onClick={() => abrirItem(i)}
-    >
-      {rotuloItem(i)}
-    </button>
-  )
+  const chaveItem = (i, n) =>
+    i.tipo === 'google' ? `google:${i.id ?? `${i.data}:${i.hora}:${n}`}` : i.tipo + (i.codigo || i.data + i.projeto?.codigo)
+
+  const botao = (i, n) =>
+    i.tipo === 'google' ? (
+      i.link ? (
+        <a
+          key={chaveItem(i, n)}
+          className={'cal-e ' + classeItem(i)}
+          title={rotuloItem(i)}
+          href={i.link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {rotuloItem(i)}
+        </a>
+      ) : (
+        <span key={chaveItem(i, n)} className={'cal-e ' + classeItem(i)} title={rotuloItem(i)}>
+          {rotuloItem(i)}
+        </span>
+      )
+    ) : (
+      <button key={chaveItem(i, n)} type="button" className={'cal-e ' + classeItem(i)} title={rotuloItem(i)} onClick={() => abrirItem(i)}>
+        {rotuloItem(i)}
+      </button>
+    )
 
   return (
     <>
@@ -202,6 +247,7 @@ export default function Agenda() {
           <span className="cal-e ag-prazo">Prazo</span>
           <span className="cal-e ag-prazo atrasada">Atrasada</span>
           <span className="cal-e ag-capacitacao">Capacitação</span>
+          {situacaoGoogle && situacaoGoogle !== 'indisponivel' && <span className="cal-e ag-google">Google</span>}
         </div>
         {gestao && (
           <label className="d-flex align-items-center gap-2 m-0">
@@ -246,17 +292,21 @@ export default function Agenda() {
             {/* No celular a grade vira lista (responsive.css). */}
             <div className="cal-ag">
               {doMes.length ? (
-                doMes.map(i => (
-                  <div className="ag" key={i.tipo + (i.codigo || i.data + i.projeto?.codigo)} onClick={() => abrirItem(i)}>
+                doMes.map((i, n) => (
+                  <div className="ag" key={chaveItem(i, n)} onClick={() => abrirItem(i)}>
                     <span className={chip()}>{fd(i.data).slice(0, 5)}</span>
                     <div>
-                      <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.titulo}</b>
+                      <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.tipo === 'google' ? i.titulo || 'Ocupado' : i.titulo}</b>
                       <small>
-                        {i.tipo === 'reuniao'
-                          ? `Reunião às ${i.hora}, ${textoDuracao(i.duracaoMinutos)}`
-                          : i.tipo === 'capacitacao'
-                            ? `Capacitação às ${i.hora}, ${i.sala}`
-                            : `${i.projeto?.nome || ''}${i.concluida ? ', concluída' : i.atrasada ? ', atrasada' : ''}`}
+                        {i.tipo === 'google'
+                          ? i.diaInteiro || !i.hora
+                            ? 'Google Agenda, dia inteiro'
+                            : `Google Agenda às ${i.hora}`
+                          : i.tipo === 'reuniao'
+                            ? `Reunião às ${i.hora}, ${textoDuracao(i.duracaoMinutos)}`
+                            : i.tipo === 'capacitacao'
+                              ? `Capacitação às ${i.hora}, ${i.sala}`
+                              : `${i.projeto?.nome || ''}${i.concluida ? ', concluída' : i.atrasada ? ', atrasada' : ''}`}
                       </small>
                     </div>
                     <span className={'ag-ponto ' + classeItem(i)} aria-hidden="true" />
@@ -266,6 +316,24 @@ export default function Agenda() {
                 <small>Nada na agenda neste mês.</small>
               )}
             </div>
+            {(textoGoogle || google?.cortado) && (
+              <div className="ag-google-aviso mt-2">
+                {textoGoogle && (
+                  <small className="d-block">
+                    {textoGoogle}
+                    {(situacaoGoogle === 'desconectado' || situacaoGoogle === 'reconectar') && (
+                      <>
+                        {' '}
+                        <Link className="link-texto" to="/perfil">
+                          Abrir meu perfil
+                        </Link>
+                      </>
+                    )}
+                  </small>
+                )}
+                {google?.cortado && <small className="d-block">Há mais compromissos no Google do que os mostrados aqui.</small>}
+              </div>
+            )}
           </>
         )}
       </div>

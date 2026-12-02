@@ -1778,6 +1778,13 @@ button.kc-tag {
     box-shadow: inset 3px 0 0 var(--ok)
 }
 
+.cal-e.ag-google {
+    background: var(--col);
+    box-shadow: inset 3px 0 0 var(--wa);
+    text-decoration: none;
+    color: inherit
+}
+
 .ag-legenda {
     display: flex;
     flex-wrap: wrap;
@@ -1799,6 +1806,10 @@ button.kc-tag {
 
 .ag-ponto.ag-reuniao {
     background: var(--ac)
+}
+
+.ag-ponto.ag-google {
+    background: var(--wa)
 }
 
 .ag-ponto.ag-prazo {
