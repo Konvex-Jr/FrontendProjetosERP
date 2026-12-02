@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { fm, hj } from '../lib/utils'
@@ -182,6 +182,10 @@ export default function Projeto() {
     [pid, me, comRequisitos],
     { chave: `requisitos:${me}:${pid}:${comRequisitos ? 'completo' : 'sem'}` },
   )
+  // Ao abrir a aba (33d), relê: a memória mostra na hora e a contagem não fica velha depois do cronograma.
+  useEffect(() => {
+    if (pt === 'requisitos' && comRequisitos) recarregarRequisitos()
+  }, [pt, comRequisitos, recarregarRequisitos])
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -446,7 +450,7 @@ export default function Projeto() {
         <RequisitosProjeto
           pid={pid}
           projeto={projeto}
-          lista={requisitos || []}
+          lista={comRequisitos ? requisitos : []}
           tarefas={todas}
           organiza={papel.organiza}
           recarregar={() => recarregarRequisitos()}

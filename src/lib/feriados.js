@@ -59,8 +59,11 @@ export function feriadosNacionais(ano) {
  */
 export function comFeriadosNacionais(pausas, anoDe, anoAte) {
   const cadastradas = pausas || []
-  const feriados = cadastradas.filter(p => p.tipo === 'feriado')
-  const coberto = d => feriados.some(f => String(f.inicio).slice(0, 10) <= d && d <= String(f.fim).slice(0, 10))
+  const dia = s => String(s).slice(0, 10)
+  // Feriado cadastrado que cobre o dia, ou o próprio dia cadastrado como pausa de um dia só (33d: a marca saía
+  // duas vezes). Pausa longa (recesso) não tira o feriado: ele marca a semana.
+  const coberto = d =>
+    cadastradas.some(p => (p.tipo === 'feriado' ? dia(p.inicio) <= d && d <= dia(p.fim) : dia(p.inicio) === d && dia(p.fim) === d))
   const nacionais = []
   for (let ano = anoDe; ano <= anoAte; ano++) nacionais.push(...feriadosNacionais(ano).filter(f => !coberto(f.inicio)))
   return [...cadastradas, ...nacionais]

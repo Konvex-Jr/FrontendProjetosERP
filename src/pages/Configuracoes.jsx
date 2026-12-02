@@ -14,6 +14,7 @@ import PausasKonvex from '../components/PausasKonvex'
 import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
 import { textoLimiteSobrecarga } from '../lib/avisos'
+import { lerPosicao } from '../lib/periodos'
 
 const LIDERA = [
   ['false', 'Não'],
@@ -141,17 +142,24 @@ export default function Configuracoes() {
         ativo: String(c?.ativo ?? true),
         lideraArea: String(c?.lideraArea ?? false),
       },
-      v =>
-        salvar(
+      v => {
+        // Vazio virava 0 (Number('')): a tela avisa antes de mandar.
+        const posicao = lerPosicao(v.posicao)
+        if (posicao == null) {
+          alerts.error('Confira a posição', 'Informe a posição do cargo: um número inteiro de 1 em diante.')
+          return false
+        }
+        return salvar(
           () =>
             configuracoes.salvarCargo(c?.codigo, {
               nome: v.nome,
-              posicao: Number(v.posicao),
+              posicao,
               ativo: v.ativo === 'true',
               lideraArea: v.lideraArea === 'true',
             }),
           'Cargo salvo',
-        ),
+        )
+      },
     )
 
   const editarSenioridade = s =>

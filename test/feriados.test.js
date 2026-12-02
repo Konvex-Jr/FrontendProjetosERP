@@ -40,6 +40,16 @@ test('comFeriadosNacionais: soma os anos e não repete dia já cadastrado como f
   assert.deepEqual(comFeriadosNacionais(null, 2026, 2026).length, 13)
 })
 
+test('comFeriadosNacionais: o dia cadastrado como pausa de um dia só não repete o nacional', () => {
+  const pausa = { codigo: 'p', nome: 'Tiradentes', tipo: 'pausa', inicio: '2026-04-21', fim: '2026-04-21' }
+  const r = comFeriadosNacionais([pausa], 2026, 2026)
+  assert.deepEqual(
+    r.filter(f => f.inicio === '2026-04-21').map(f => f.codigo),
+    ['p'],
+  )
+  assert.equal(r.length, 1 + 12)
+})
+
 test('dias úteis descontam os nacionais', () => {
   assert.equal(diasUteis('2026-12-21', '2026-12-25', comFeriadosNacionais([], 2026, 2026)), 4)
 })

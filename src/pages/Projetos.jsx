@@ -316,6 +316,9 @@ export default function Projetos() {
     { l: 'Equipe', render: p => (p.cartao ? <EquipeDoCartao membros={p.membros} /> : <Av D={D} ids={membrosAtivos(p)} />) },
     { l: 'Ações', render: p => <Ac p={p} /> },
   ]
+  // Área que sumiu da lista (33d: projeto excluído, área renomeada): o filtro volta a "todas", sem lista vazia sem motivo.
+  const opcoesArea = areasDosProjetos(lista)
+  if (areaId && !opcoesArea.some(([k]) => String(k) === String(areaId))) setAreaId('')
   const linhas = filtrarProjetos(lista, { tipo, areaId })
     .filter(p => !grupo || GRUPOS_PROJETO[grupo].status.includes(p.status))
     .map(p => ({ ...p, id: p.codigo }))
@@ -350,7 +353,7 @@ export default function Projetos() {
       </select>
       <select className="form-select w-auto" aria-label="Área do projeto" value={areaId} onChange={e => setAreaId(e.target.value)}>
         <option value="">Área: todas</option>
-        {areasDosProjetos(lista).map(([k, nome]) => (
+        {opcoesArea.map(([k, nome]) => (
           <option key={k} value={k}>
             {nome}
           </option>

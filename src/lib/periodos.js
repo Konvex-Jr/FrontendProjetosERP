@@ -61,3 +61,22 @@ export function periodoTrainee(u) {
 
 /** Motivo da saída; inativo sem motivo = "Não informado". */
 export const rotuloMotivo = u => (u?.status === 'inativo' ? u.motivoSaida || 'Não informado' : null)
+
+/**
+ * Cargos que quem está logado pode dar ao lançar ou trocar período (31a, regra da API em hierarquia.ts): o
+ * presidente (posição 1) dá qualquer um; os demais, só cargos de posição maior (abaixo) que a sua; sem cargo, nenhum.
+ * `manter` (código do cargo que o período já tem) fica na lista, para a janela de edição mostrar o valor atual.
+ */
+export function cargosQuePodeDar(cargos, meuCargo, manter = null) {
+  const minha = meuCargo?.posicao
+  const pode = c => minha === 1 || (minha != null && (c.posicao ?? Infinity) > minha)
+  return (cargos || []).filter(c => c.codigo === manter || pode(c))
+}
+
+/** Posição digitada no cargo: inteiro de 1 em diante; vazio ou outro valor = null (a tela avisa, sem mandar 0). */
+export function lerPosicao(valor) {
+  const texto = String(valor ?? '').trim()
+  if (!/^\d+$/.test(texto)) return null
+  const n = Number(texto)
+  return n >= 1 ? n : null
+}

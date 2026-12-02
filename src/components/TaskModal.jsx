@@ -295,6 +295,21 @@ export default function TaskModal({
     if (!mudou) return close()
     if ((await salvar(original, draft)) !== false) close()
   }
+  // Concluir/Reabrir no rodapé (pode virar pedido de revisão); reabrir uma concluída é de quem aprova.
+  const botaoConcluir = !criando && !emAnalise && (t.status == 'concluida' ? aprova : podeStatus)
+  const mudouSituacao = draft.status !== original.status || (draft.coluna?.id ?? null) !== (original.coluna?.id ?? null)
+  // Quem edita (33d): com alterações, salva primeiro e só então conclui ou reabre (se salvar falhar, a janela fica).
+  const concluirOuReabrir = async () => {
+    if (salvando) return
+    setSalvando(true)
+    try {
+      if (mudou && (await salvar(original, draft)) === false) return
+      await tog(t)
+      close()
+    } finally {
+      setSalvando(false)
+    }
+  }
   // Aprovar, devolver ou retirar o pedido: com alteração não salva, confirma antes de descartar.
   const agir = async acao => {
     if (mudou && !(await alerts.confirm({ title: 'Descartar alterações?', confirmText: 'Descartar', danger: true }))) return
@@ -823,7 +838,14 @@ export default function TaskModal({
                   <button className="btn btn-g" onClick={fechar}>
                     Cancelar
                   </button>
-                  <button className="btn btn-primary" onClick={save}>
+                  {/* 33d: quem edita também conclui/reabre daqui; com a Situação/Etapa já mudada no rascunho, vale o Salvar. */}
+                  {botaoConcluir && !mudouSituacao && (
+                    <button className="btn btn-g" disabled={salvando} onClick={concluirOuReabrir}>
+                      <Ic k={t.status == 'concluida' ? 'undo' : 'check'} />
+                      {t.status == 'concluida' ? 'Reabrir' : mudou ? 'Salvar e concluir' : 'Concluir'}
+                    </button>
+                  )}
+                  <button className="btn btn-primary" disabled={salvando} onClick={save}>
                     Salvar alterações
                   </button>
                 </div>
@@ -846,7 +868,7 @@ export default function TaskModal({
                     </button>
                   )}
                   {/* Concluir (pode virar pedido de revisão); reabrir uma concluída é de quem aprova. */}
-                  {!emAnalise && (t.status == 'concluida' ? aprova : podeStatus) && (
+                  {botaoConcluir && (
                     <button
                       className="btn btn-primary"
                       onClick={() => {

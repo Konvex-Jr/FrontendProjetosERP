@@ -64,7 +64,10 @@ export function rascunhoNovo({ projetoId, organiza, membros, me, colunas, respon
  * tira dos itens quem deixou de ser responsável e volta para a coluna de entrada do novo quadro.
  */
 export function noProjeto(rascunho, { projetoId, organiza, membros, me, colunas, podeCronograma = true }) {
-  const responsaveis = responsaveisNoProjeto(rascunho.responsaveis, { organiza, membros, me })
+  // Só a própria pessoa (o padrão de quem não organiza) não segue para um projeto que ela organiza (33d): o líder que
+  // cria para outra pessoa não precisa se tirar, e a tarefa não vira dele (a própria iria para Em análise).
+  const soEu = (rascunho.responsaveis || []).length === 1 && rascunho.responsaveis[0] === me
+  const responsaveis = responsaveisNoProjeto(organiza && soEu ? [] : rascunho.responsaveis, { organiza, membros, me })
   return {
     ...rascunho,
     projetoId,
