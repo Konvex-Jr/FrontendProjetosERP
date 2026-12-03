@@ -9,6 +9,17 @@ export const PERIODOS = [
   ['datas', 'Escolher datas'],
 ]
 
+/** Períodos de Relatórios (sessão 35a): sem "Próximas 2 semanas", com os semestres. */
+export const PERIODOS_RELATORIO = [
+  ['semana', 'Esta semana'],
+  ['mes', 'Este mês'],
+  ['semestre', 'Este semestre'],
+  ['semestrePassado', 'Semestre passado'],
+  ['ano', 'Este ano'],
+  ['anoPassado', 'Ano passado'],
+  ['datas', 'Escolher datas'],
+]
+
 const DIA = 86_400_000
 const data = iso => new Date(`${String(iso).slice(0, 10)}T00:00:00Z`)
 const iso = d => d.toISOString().slice(0, 10)
@@ -35,6 +46,10 @@ export function intervaloDoPeriodo(tipo, hoje = hojeLocal(), datas = {}) {
       return { de: iso(s), ate: iso(new Date(s.getTime() + 13 * DIA)) }
     case 'mes':
       return { de: `${hoje.slice(0, 7)}-01`, ate: iso(new Date(Date.UTC(ano, mes, 0))) }
+    case 'semestre':
+      return mes <= 6 ? { de: `${ano}-01-01`, ate: `${ano}-06-30` } : { de: `${ano}-07-01`, ate: `${ano}-12-31` }
+    case 'semestrePassado':
+      return mes <= 6 ? { de: `${ano - 1}-07-01`, ate: `${ano - 1}-12-31` } : { de: `${ano}-01-01`, ate: `${ano}-06-30` }
     case 'ano':
       return { de: `${ano}-01-01`, ate: `${ano}-12-31` }
     case 'anoPassado':

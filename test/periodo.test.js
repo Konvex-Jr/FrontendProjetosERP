@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PERIODOS, intervaloDoPeriodo, rotuloIntervalo, tituloDoPeriodo } from '../src/lib/periodo.js'
+import { PERIODOS, intervaloDoPeriodo, rotuloIntervalo, tituloDoPeriodo, PERIODOS_RELATORIO } from '../src/lib/periodo.js'
 
 const QUINTA = '2026-11-26'
 
@@ -41,4 +41,13 @@ test('tituloDoPeriodo: segue o período escolhido', () => {
   assert.equal(tituloDoPeriodo('ano'), 'Tarefas do ano')
   assert.equal(tituloDoPeriodo('anoPassado'), 'Tarefas do ano passado')
   assert.equal(tituloDoPeriodo('datas'), 'Tarefas do período')
+})
+
+test('semestres para Relatórios (sessão 35a)', () => {
+  assert.deepEqual(intervaloDoPeriodo('semestre', '2026-12-02'), { de: '2026-07-01', ate: '2026-12-31' })
+  assert.deepEqual(intervaloDoPeriodo('semestre', '2026-03-10'), { de: '2026-01-01', ate: '2026-06-30' })
+  assert.deepEqual(intervaloDoPeriodo('semestrePassado', '2026-03-10'), { de: '2025-07-01', ate: '2025-12-31' })
+  assert.deepEqual(intervaloDoPeriodo('semestrePassado', '2026-12-02'), { de: '2026-01-01', ate: '2026-06-30' })
+  assert.ok(PERIODOS_RELATORIO.some(([v]) => v === 'semestre'))
+  assert.ok(!PERIODOS_RELATORIO.some(([v]) => v === 'duasSemanas'))
 })

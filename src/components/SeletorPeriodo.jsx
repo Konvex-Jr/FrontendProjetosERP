@@ -10,9 +10,9 @@ const PADRAO = { tipo: 'semana', datas: { de: '', ate: '' } }
  * Período escolhido numa tela (sessão 32b), guardado na memória da aba só para a pessoa logada.
  * Devolve `[valor, mudar, intervalo]`; `intervalo` = `{ de, ate }` para a API.
  */
-export function usePeriodo(chave) {
+export function usePeriodo(chave, padrao = PADRAO) {
   const { me } = useApp()
-  const [valor, setValor] = useState(() => lerPreferencia(me, `periodo:${chave}`, PADRAO))
+  const [valor, setValor] = useState(() => lerPreferencia(me, `periodo:${chave}`, padrao))
   const mudar = novo => {
     setValor(novo)
     guardarPreferencia(me, `periodo:${chave}`, novo)
@@ -21,7 +21,7 @@ export function usePeriodo(chave) {
 }
 
 /** Select do período (esta semana, próximas 2 semanas, mês, ano, ano passado ou datas) com o intervalo escrito. */
-export default function SeletorPeriodo({ valor, onChange, id = 'periodo' }) {
+export default function SeletorPeriodo({ valor, onChange, id = 'periodo', opcoes = PERIODOS }) {
   const intervalo = intervaloDoPeriodo(valor.tipo, undefined, valor.datas)
   return (
     <div className="d-flex flex-wrap align-items-center gap-2 seletor-periodo">
@@ -34,7 +34,7 @@ export default function SeletorPeriodo({ valor, onChange, id = 'periodo' }) {
         value={valor.tipo}
         onChange={e => onChange({ ...valor, tipo: e.target.value })}
       >
-        {PERIODOS.map(([v, r]) => (
+        {opcoes.map(([v, r]) => (
           <option key={v} value={v}>
             {r}
           </option>
