@@ -4,7 +4,7 @@
  *
  *   a. Bia envia uma foto pela tela (PNG gerado aqui) e vê a foto no topo e no próprio perfil
  *   b. num projeto de que Bia participa, a foto aparece na equipe
- *   c. Bia preenche LinkedIn, GitHub e Google Agenda e vê os três cartões com logo
+ *   c. Bia preenche LinkedIn e GitHub e vê os dois cartões com logo
  *   d. troca de conta na mesma aba: Caio entra e o topo mostra as iniciais dele, sem a foto de Bia
  *   e. Bia volta e remove a foto: topo e perfil voltam às iniciais
  *   f. celular (375 px): cartões dos links um por linha, sem rolagem lateral
@@ -28,7 +28,6 @@ const B = 'caio@dev.konvex'
 const LINKS = {
   linkedinUrl: 'https://www.linkedin.com/in/bia-e2e/',
   githubUrl: 'https://github.com/bia-e2e',
-  calendarioUrl: 'https://calendar.app.google/e2e',
 }
 
 function carregarPlaywright() {
@@ -131,7 +130,6 @@ const usuarioA = eu.usuario || eu
 const linksAntes = {
   linkedinUrl: usuarioA.linkedinUrl ?? null,
   githubUrl: usuarioA.githubUrl ?? null,
-  calendarioUrl: usuarioA.calendarioUrl ?? null,
 }
 const projetoDeA = (await api('GET', '/projetos', null, tokenA)).find(
   p => p.status !== 'concluido' && (p.membros || []).some(m => (m.codigo || m.codigoUsuario || m) === usuarioA.codigo),
@@ -175,19 +173,18 @@ try {
     await fotoCarregada(page.locator(`main .av img[alt="${usuarioA.nome}"]`), 'a equipe do projeto não mostra a foto')
   })
 
-  await passo('c. preenche os três links e vê os cartões com logo', async () => {
+  await passo('c. preenche os dois links e vê os cartões com logo', async () => {
     await abrirMeuPerfil(page)
     await page.getByRole('button', { name: 'Editar meus dados' }).click()
     await page.getByLabel('LinkedIn (link)').fill(LINKS.linkedinUrl)
     await page.getByLabel('GitHub (link)').fill(LINKS.githubUrl)
-    await page.getByLabel('Calendário (link)').fill(LINKS.calendarioUrl)
     await page.locator('.modal').getByRole('button', { name: 'Salvar' }).click()
     await page.waitForSelector('.modal', { state: 'detached', timeout: 15000 })
     const cartoes = page.locator('.links-perfil .link-perfil')
-    await cartoes.nth(2).waitFor({ timeout: 15000 })
+    await cartoes.nth(1).waitFor({ timeout: 15000 })
     const rotulos = (await cartoes.locator('b').allTextContents()).map(s => s.trim())
-    exigir(JSON.stringify(rotulos) === '["LinkedIn","GitHub","Google Agenda"]', `cartões: ${rotulos.join(', ')}`)
-    exigir((await cartoes.locator('.logo-marca svg').count()) === 3, 'falta logo em algum cartão')
+    exigir(JSON.stringify(rotulos) === '["LinkedIn","GitHub"]', `cartões: ${rotulos.join(', ')}`)
+    exigir((await cartoes.locator('.logo-marca svg').count()) === 2, 'falta logo em algum cartão')
     exigir((await cartoes.first().getAttribute('href')) === LINKS.linkedinUrl, 'link do LinkedIn errado')
     exigir((await cartoes.first().getAttribute('target')) === '_blank', 'o cartão não abre em nova aba')
     exigir((await cartoes.first().getAttribute('rel')) === 'noreferrer', 'o cartão não tem rel=noreferrer')
@@ -225,9 +222,9 @@ try {
     await entrar(m, A, SENHA)
     await m.goto(`${APP}/#/perfil`)
     const cartoes = m.locator('.links-perfil .link-perfil')
-    await cartoes.nth(2).waitFor({ timeout: 15000 })
+    await cartoes.nth(1).waitFor({ timeout: 15000 })
     const caixas = await cartoes.evaluateAll(l => l.map(e => e.getBoundingClientRect().top))
-    exigir(new Set(caixas).size === 3, 'os cartões não ficam um por linha')
+    exigir(new Set(caixas).size === 2, 'os cartões não ficam um por linha')
     const sobra = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     exigir(sobra <= 0, `a página rola na horizontal (${sobra} px)`)
     await m.screenshot({ path: `${PRINTS}perfil-f.png` })

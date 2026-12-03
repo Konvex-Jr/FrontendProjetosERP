@@ -1778,6 +1778,13 @@ button.kc-tag {
     box-shadow: inset 3px 0 0 var(--ok)
 }
 
+.cal-e.ag-google {
+    background: var(--col);
+    box-shadow: inset 3px 0 0 var(--wa);
+    text-decoration: none;
+    color: inherit
+}
+
 .ag-legenda {
     display: flex;
     flex-wrap: wrap;
@@ -1799,6 +1806,10 @@ button.kc-tag {
 
 .ag-ponto.ag-reuniao {
     background: var(--ac)
+}
+
+.ag-ponto.ag-google {
+    background: var(--wa)
 }
 
 .ag-ponto.ag-prazo {
@@ -4066,4 +4077,30 @@ button.campo-data-btn:focus-visible {
 
 .pedidos-periodo>div:first-child .btn {
     white-space: nowrap
+}
+
+.cartao-google {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    background: var(--c)
+}
+
+.cartao-google-txt {
+    flex: 1;
+    min-width: 0
+}
+
+.cartao-google-txt b {
+    display: block;
+    font-size: .9rem
+}
+
+.cartao-google-txt small {
+    display: block;
+    color: var(--mu);
+    overflow-wrap: anywhere
 }

@@ -14,6 +14,7 @@ import { forcaSenha } from '../lib/senha'
 import { minhaConta, pessoas, rotuloStatus } from '../services/pessoas'
 import { cartoesDeLinks } from '../lib/linksPerfil'
 import LogoMarca from '../components/LogosMarcas'
+import CartaoGoogle from '../components/CartaoGoogle'
 import { horas } from '../services/capacitacoes'
 import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
@@ -243,13 +244,6 @@ export default function Perfil() {
         { k: 'emailPessoal', l: 'E-mail pessoal', t: 'email', opt: true, maxLength: 254 },
         { k: 'linkedinUrl', l: 'LinkedIn (link)', t: 'url', opt: true },
         { k: 'githubUrl', l: 'GitHub (link)', t: 'url', opt: true },
-        {
-          k: 'calendarioUrl',
-          l: 'Calendário (link)',
-          t: 'url',
-          opt: true,
-          h: 'Link público da sua agenda (Google Agenda, Calendly…), para marcarem reuniões com você.',
-        },
         { k: 'curso', l: 'Curso', o: opcoesCurso(u) },
         {
           k: 'ingresso',
@@ -271,7 +265,7 @@ export default function Perfil() {
           ),
         },
         { k: 'dataEntrada', l: 'Entrada na EJ', t: 'date', opt: true, max: iso(new Date()) },
-        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()), h: 'Os colegas veem só o dia e o mês.' },
+        { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()) },
         { k: 'bio', l: 'Sobre você', t: 'textarea', opt: true },
       ],
       {
@@ -280,7 +274,6 @@ export default function Perfil() {
         emailPessoal: u.emailPessoal || '',
         linkedinUrl: u.linkedinUrl || '',
         githubUrl: u.githubUrl || '',
-        calendarioUrl: u.calendarioUrl || '',
         curso: u.curso || '',
         ingresso: u.ingresso || '',
         dataEntrada: u.dataEntrada?.slice(0, 10) || '',
@@ -518,6 +511,7 @@ export default function Perfil() {
               meu && <small className="d-block mt-3">Adicione seus links em Editar meus dados.</small>
             )}
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
+            {meu && <CartaoGoogle />}
             {meu && <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />}
             {meu && (
               <div className="d-flex flex-wrap gap-2 mt-3">

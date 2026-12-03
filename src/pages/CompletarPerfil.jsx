@@ -11,15 +11,12 @@ import { iso } from '../lib/utils'
 import { request } from '../services/api'
 import { CURSOS, minhaConta } from '../services/pessoas'
 
-const AJUDA_AGENDA = 'Link público da sua agenda (Google Agenda, Calendly…), para marcarem reuniões com você.'
-
 const ROTULOS = {
   curso: 'Curso',
   telefone: 'Telefone',
   emailPessoal: 'E-mail pessoal',
   ingresso: 'Ingresso na faculdade',
   nascimento: 'Data de nascimento',
-  calendarioUrl: 'Link da agenda',
 }
 
 // Curso fora dos 3 e telefone fora da regra (ex.: com +55) começam vazios: a pessoa escolhe e digita de novo,
@@ -30,7 +27,6 @@ const valoresDe = u => ({
   emailPessoal: u.emailPessoal || '',
   ingresso: u.ingresso || '',
   nascimento: u.nascimento?.slice(0, 10) || '',
-  calendarioUrl: u.calendarioUrl || '',
   linkedinUrl: u.linkedinUrl || '',
   githubUrl: u.githubUrl || '',
 })
@@ -164,19 +160,12 @@ export default function CompletarPerfil() {
             </label>
             <label>
               Data de nascimento
-              <CampoData value={v.nascimento} max={iso(new Date())} onChange={e => set('nascimento', e.target.value)} />
-              <small>Os colegas veem só o dia e o mês.</small>
-            </label>
-            <label>
-              Link da agenda
-              <input
+              <CampoData
                 className="form-control"
-                type="url"
-                autoComplete="off"
-                value={v.calendarioUrl}
-                onChange={e => set('calendarioUrl', e.target.value)}
+                value={v.nascimento}
+                max={iso(new Date())}
+                onChange={e => set('nascimento', e.target.value)}
               />
-              <small>{AJUDA_AGENDA}</small>
             </label>
             <label>
               LinkedIn (opcional)

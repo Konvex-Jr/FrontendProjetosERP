@@ -50,9 +50,7 @@ function carregarPlaywright() {
 // ---------- banco (só preparação, conferência e limpeza) ----------
 const DA_BIA = `usuario_codigo = (SELECT codigo FROM usuarios WHERE email = '${BIA}')`
 function arrumarBanco() {
-  sql(
-    `UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, calendario_url=NULL, nascimento=NULL WHERE email='${PAULA}'`,
-  )
+  sql(`UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, nascimento=NULL WHERE email='${PAULA}'`)
   sql(`DELETE FROM periodos_area WHERE ${DA_BIA} AND inicio IN ('${APROVADO.inicioIso}', '${RECUSADO.inicioIso}')`)
   sql(`DELETE FROM pedidos_periodo WHERE ${DA_BIA}`) // os avisos dos pedidos saem junto (CASCADE)
   parabensNaoVisto()
@@ -200,7 +198,6 @@ try {
     await campoDaTela(page, 'Telefone').locator('input').fill('11987654321')
     await campoDaTela(page, 'E-mail pessoal').locator('input').fill('paula@gmail.com')
     await campoDaTela(page, 'Ingresso na faculdade').locator('input').fill('20251')
-    await campoDaTela(page, 'Link da agenda').locator('input').fill('https://cal.com/paula')
     // Sem a data de nascimento não passa.
     await page.getByRole('button', { name: 'Salvar e continuar' }).click()
     await page.getByText('Informe a sua data de nascimento.').waitFor({ timeout: 5000 })

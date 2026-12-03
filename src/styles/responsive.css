@@ -514,4 +514,12 @@
     width: 88px;
     height: 88px
   }
+
+  .cartao-google {
+    flex-wrap: wrap
+  }
+
+  .cartao-google .btn {
+    width: 100%
+  }
 }

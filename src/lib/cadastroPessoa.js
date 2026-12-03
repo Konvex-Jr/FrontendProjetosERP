@@ -70,7 +70,6 @@ export function corpoEdicaoPerfil(v, u) {
   return corpo
 }
 
-const LINK = /^https?:\/\/\S+$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const diaLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -89,16 +88,13 @@ export function erroCompletarPerfil(v, hoje = new Date()) {
   }
   const nascimento = erroNascimento(v.nascimento, diaLocal(hoje))
   if (nascimento) return { titulo: 'Data de nascimento', texto: nascimento }
-  if (!LINK.test((v.calendarioUrl ?? '').trim())) {
-    return { titulo: 'Link da agenda inválido', texto: 'Informe um link que comece com http:// ou https://.' }
-  }
   return null
 }
 
 /** Corpo do PUT /auth/perfil da tela de completar: só o que mudou em relação à pessoa. */
 export function corpoCompletarPerfil(v, u) {
   const corpo = {}
-  for (const k of ['curso', 'telefone', 'emailPessoal', 'ingresso', 'calendarioUrl', 'linkedinUrl', 'githubUrl']) {
+  for (const k of ['curso', 'telefone', 'emailPessoal', 'ingresso', 'linkedinUrl', 'githubUrl']) {
     if (v[k] !== undefined && !igual(v[k], u[k])) corpo[k] = v[k].trim()
   }
   if (v.nascimento && v.nascimento !== (u.nascimento || '').slice(0, 10)) corpo.nascimento = v.nascimento
@@ -111,7 +107,6 @@ const OBRIGATORIOS = [
   ['emailPessoal', 'E-mail pessoal'],
   ['ingresso', 'Ingresso na faculdade'],
   ['nascimento', 'Data de nascimento'],
-  ['calendarioUrl', 'Link da agenda'],
 ]
 
 /** Em "Editar meus dados": quem já tem um dos campos obrigatórios não pode apagá-lo. */

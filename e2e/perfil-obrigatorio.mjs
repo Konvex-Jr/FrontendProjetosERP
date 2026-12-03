@@ -2,7 +2,7 @@
 /**
  * Perfil obrigatório (sessão 25b), ponta a ponta, tudo pela tela (o banco só prepara e restaura):
  *   1. Paula (pendente) entra e cai em "Complete seu perfil"; abrir /projetos pela URL volta para lá
- *   2. ingresso digitado 20251 vira 2025/1; salvar sem agenda não deixa (aviso) e segue na tela
+ *   2. ingresso digitado 20251 vira 2025/1; salvar sem nascimento não deixa (aviso) e segue na tela
  *   3. preenche tudo e salva: vai ao início; F5 segue no sistema
  *   4. sai e entra como pessoa completa (Bia): direto ao início, sem a tela de completar
  *   5. 375 px, escuro: a tela de completar sem rolagem lateral
@@ -37,9 +37,7 @@ function carregarPlaywright() {
 const sql = comando =>
   execSync(`docker exec -i ${DB_CONTAINER} psql -U postgres -d konvex_dev -v ON_ERROR_STOP=1 -c "${comando}"`).toString()
 const deixarPaulaPendente = () =>
-  sql(
-    "UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, calendario_url=NULL, nascimento=NULL WHERE email='paula@dev.konvex'",
-  )
+  sql("UPDATE usuarios SET curso=NULL, telefone=NULL, email_pessoal=NULL, ingresso=NULL, nascimento=NULL WHERE email='paula@dev.konvex'")
 
 let paginaAtual
 let falhou = false
@@ -95,22 +93,21 @@ try {
     await page.screenshot({ path: `${PRINTS}perfil-obrigatorio-1-completar.png` })
   })
 
-  await passo('2. ingresso 20251 vira 2025/1; sem agenda não deixa', async () => {
+  await passo('2. ingresso 20251 vira 2025/1; sem nascimento não deixa', async () => {
     await campo(page, 'Curso').locator('select').selectOption({ label: 'Engenharia Mecânica' })
     await campo(page, 'Telefone').locator('input').fill('11987654321')
     exigir((await campo(page, 'Telefone').locator('input').inputValue()) === '(11) 98765-4321', 'máscara do telefone')
     await campo(page, 'E-mail pessoal').locator('input').fill('paula@gmail.com')
     await campo(page, 'Ingresso na faculdade').locator('input').fill('20251')
     exigir((await campo(page, 'Ingresso na faculdade').locator('input').inputValue()) === '2025/1', 'máscara do ingresso')
-    await campo(page, 'Data de nascimento').locator('input').fill('15/03/2001')
     await page.getByRole('button', { name: 'Salvar e continuar' }).click()
-    await page.getByText('Link da agenda inválido').waitFor({ timeout: 5000 })
+    await page.locator('.swal2-popup').waitFor({ timeout: 5000 })
     await page.getByRole('button', { name: 'Entendi' }).click()
-    exigir(page.url().includes('/completar-perfil'), 'saiu da tela sem agenda')
+    exigir(page.url().includes('/completar-perfil'), 'saiu da tela sem nascimento')
   })
 
   await passo('3. preenche tudo, vai ao início e F5 segue no sistema', async () => {
-    await campo(page, 'Link da agenda').locator('input').fill('https://cal.com/paula')
+    await campo(page, 'Data de nascimento').locator('input').fill('15/03/2001')
     await page.getByRole('button', { name: 'Salvar e continuar' }).click()
     await page.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
     exigir(!page.url().includes('/completar-perfil'), 'continuou na tela de completar')
