@@ -4114,3 +4114,5 @@ button.campo-data-btn:focus-visible {
 .alocacao td[data-tom='3'] { background: color-mix(in srgb, var(--kc-azul) 50%, var(--c)) }
 .alocacao td[data-tom='4'] { background: var(--td); color: #fff }
 .alocacao .mes-atual { box-shadow: inset 0 -2px 0 var(--ac) }
+/* No escuro o marinho do tom 4 some no fundo: o tom mais forte é o azul mais aceso. */
+:root[data-theme=dark] .alocacao td[data-tom='4'] { background: color-mix(in srgb, var(--kc-azul) 80%, var(--c)); color: #fff }

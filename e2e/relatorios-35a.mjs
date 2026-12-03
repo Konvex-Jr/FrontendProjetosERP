@@ -62,6 +62,27 @@ async function abrirRelatorios(page) {
 }
 const nomesDaTabela = async page => (await page.locator('.tbx tbody .btn-nome').allInnerTexts()).map(t => t.trim())
 
+/** Luminância dos tons 1 a 4 da Alocação, lida de células de teste dentro da tabela (tom 0 é o fundo). */
+const lumDosTons = page =>
+  page.evaluate(() => {
+    const linha = document.querySelector('.alocacao tbody tr')
+    const lum = cor => {
+      // color-mix volta como color(srgb 0..1); rgb() vem em 0..255.
+      const escala = cor.startsWith('color(') ? 255 : 1
+      const [r, g, b] = cor.match(/[\d.]+/g).map(n => Number(n) * escala)
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    return [1, 2, 3, 4].map(t => {
+      const td = document.createElement('td')
+      td.dataset.tom = String(t)
+      linha.appendChild(td)
+      const v = lum(getComputedStyle(td).backgroundColor)
+      td.remove()
+      return v
+    })
+  })
+const crescente = v => v.every((x, i) => i === 0 || x > v[i - 1])
+
 let browser
 try {
   mkdirSync(PRINTS, { recursive: true })
@@ -108,6 +129,8 @@ try {
     await page.locator('.alocacao thead').getByText('Total', { exact: true }).waitFor()
     await page.locator('.alocacao thead').getByText('Dez', { exact: true }).waitFor()
     exigir((await page.locator('.alocacao td[data-tom]').count()) >= 12, 'sem células de mês')
+    const claro = await lumDosTons(page)
+    exigir(crescente([...claro].reverse()), `no claro o tom mais forte deve ser o mais escuro: ${claro}`)
   })
 
   await passo('4. Resumo do ano passado com a nota do histórico', async () => {
@@ -151,6 +174,8 @@ try {
     await entrar(p, PRESIDENTE)
     await p.goto(`${APP}/#/estrategia?visao=alocacao`)
     await p.locator('.alocacao tbody tr').first().waitFor({ timeout: 15000 })
+    const escuro = await lumDosTons(p)
+    exigir(crescente(escuro), `no escuro o tom mais forte deve ser o mais claro: ${escuro}`)
     const larguras = await p.evaluate(() => ({ doc: document.documentElement.scrollWidth, tela: window.innerWidth }))
     exigir(larguras.doc <= larguras.tela + 1, `rolagem lateral da página: ${JSON.stringify(larguras)}`)
     await p.screenshot({ path: `${PRINTS}relatorios-35a-celular.png`, fullPage: true })
