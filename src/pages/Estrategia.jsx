@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { DAY, chip, d, fm, hj, nm, prog } from '../lib/utils'
 import Burn from '../components/Burn'
@@ -8,6 +9,49 @@ import OcupacaoSemana from '../components/OcupacaoSemana'
 import { PageBar, Prog, Seg } from '../components/Ui'
 import { contagemTarefas } from '../lib/indicadores'
 import { FILTRO_TIPO, filtrarProjetos } from '../lib/projetosInternos'
+import Esqueleto from '../components/Esqueleto'
+
+// Abas da sessão 35a fora do pacote da tela: só carregam quando abertas.
+const Contribuicao = lazy(() => import('../components/relatorios/Contribuicao'))
+const Alocacao = lazy(() => import('../components/relatorios/Alocacao'))
+const Resumo = lazy(() => import('../components/relatorios/Resumo'))
+
+const ABAS = [
+  ['geral', 'Geral'],
+  ['contribuicao', 'Contribuição'],
+  ['alocacao', 'Alocação'],
+  ['resumo', 'Resumo'],
+]
+
+/**
+ * Relatórios: aba Geral (estrategia.ver) e, desde a sessão 35a, Contribuição, Alocação e Resumo
+ * (relatorios.verTodos ou relatorios.verDaArea; a API recorta pela alçada). `?visao=` escolhe a aba.
+ */
+export default function Relatorios() {
+  const { pode } = useApp()
+  const [busca, setBusca] = useSearchParams()
+  const novas = pode('relatorios.verTodos') || pode('relatorios.verDaArea')
+  const abas = ABAS.filter(([k]) => (k === 'geral' ? pode('estrategia.ver') : novas))
+  const pedida = busca.get('visao')
+  const visao = abas.some(([k]) => k === pedida) ? pedida : abas[0]?.[0]
+  const mudar = k => setBusca(k === 'geral' ? {} : { visao: k }, { replace: true })
+  return (
+    <>
+      <PageBar title="Relatórios" />
+      {abas.length > 1 && (
+        <div className="mb-3">
+          <Seg items={abas} value={visao} onChange={mudar} />
+        </div>
+      )}
+      <Suspense fallback={<Esqueleto />}>
+        {visao === 'geral' && <Geral />}
+        {visao === 'contribuicao' && <Contribuicao />}
+        {visao === 'alocacao' && <Alocacao />}
+        {visao === 'resumo' && <Resumo />}
+      </Suspense>
+    </>
+  )
+}
 
 const TB = { late: ['Atrasadas', 'er'], and: ['Em andamento', 'an'], done: ['Concluídas', 'ok'] }
 
@@ -15,7 +59,7 @@ const TB = { late: ['Atrasadas', 'er'], and: ['Em andamento', 'an'], done: ['Con
  * Relatórios (gestão; era a Visão Estratégica): os sete indicadores e a ocupação da semana (saíram do Dashboard em 25/11), projetos em execução que pedem atenção, tarefas por situação
  * e participação das pessoas em capacitações. Usa os dados do contexto (D).
  */
-export default function Estrategia() {
+function Geral() {
   const { D: Dtodos, go } = useApp()
   const [tipo, setTipo] = useState('')
   // O filtro vale para tudo que sai de projetos e tarefas (cartões, burndown, listas); capacitações não mudam.
@@ -72,7 +116,6 @@ export default function Estrategia() {
 
   return (
     <>
-      <PageBar title="Relatórios" />
       <Indicadores D={Dtodos} go={go} />
       <OcupacaoSemana />
       <div className="mb-3">
