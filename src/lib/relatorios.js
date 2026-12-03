@@ -34,5 +34,5 @@ function celula(v) {
 /** CSV para o Excel em português: separador `;`, UTF-8 com BOM, linhas em CRLF. */
 export function csvContribuicao(linhas) {
   const corpo = [COLUNAS_CSV.map(([t]) => t).join(';'), ...linhas.map(l => COLUNAS_CSV.map(([, c]) => celula(l[c])).join(';'))]
-  return `﻿${corpo.join('\r\n')}`
+  return `\uFEFF${corpo.join('\r\n')}`
 }
