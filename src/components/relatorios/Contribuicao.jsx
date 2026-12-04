@@ -29,6 +29,7 @@ export default function Contribuicao() {
   const [classe, setClasse] = useState('')
   // Linhas que a busca da tabela deixa (35b): o CSV leva só essas.
   const visiveis = useRef([])
+  const [quantasVisiveis, setQuantasVisiveis] = useState(0)
   const { dados, carregando } = useCarregar(
     () => relatorios.contribuicao(intervalo, { classe }),
     [me, intervalo.de, intervalo.ate, classe],
@@ -44,7 +45,8 @@ export default function Contribuicao() {
         .sort((a, b) => b.concluidas - a.concluidas || a.nome.localeCompare(b.nome, 'pt-BR')),
     [dados, soNaEj],
   )
-  const num = k => ({ k, get: p => p[k] ?? -1, render: p => textoNumero(p[k]) })
+  // Sem valor (null) fica no fim nos dois sentidos da ordenação (Table).
+  const num = k => ({ k, get: p => p[k], render: p => textoNumero(p[k]) })
   const colunas = [
     {
       k: 'nome',
@@ -80,7 +82,7 @@ export default function Contribuicao() {
         <button
           type="button"
           className="btn btn-g btn-sm ms-auto"
-          disabled={!linhas.length}
+          disabled={!linhas.length || !quantasVisiveis}
           onClick={() => baixar(csvContribuicao(visiveis.current), `contribuicao-${intervalo.de}-a-${intervalo.ate}.csv`)}
         >
           Baixar CSV
@@ -92,7 +94,11 @@ export default function Contribuicao() {
         <Table
           cols={colunas}
           rows={linhas}
-          aoMudarVisiveis={l => (visiveis.current = l)}
+          aoMudarVisiveis={l => {
+            visiveis.current = l
+            // Só muda o estado quando a contagem muda: senão a tabela redesenharia sem parar.
+            if (l.length !== quantasVisiveis) setQuantasVisiveis(l.length)
+          }}
           itens={['pessoa', 'pessoas']}
           vazio="Ninguém com atividade neste período."
         />

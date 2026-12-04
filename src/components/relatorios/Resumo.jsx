@@ -43,7 +43,7 @@ export default function Resumo() {
   const colunas = [
     { k: 'nome', l: porProjeto ? 'Projeto' : 'Área' },
     { k: 'concluidas', l: 'Concluídas' },
-    { k: 'noPrazo', l: 'No prazo', get: a => a.noPrazo ?? -1, render: a => (a.noPrazo === null ? '–' : `${a.noPrazo}%`) },
+    { k: 'noPrazo', l: 'No prazo', render: a => (a.noPrazo === null ? '–' : `${a.noPrazo}%`) },
     { k: 'atrasadas', l: 'Atrasadas hoje' },
   ]
 
