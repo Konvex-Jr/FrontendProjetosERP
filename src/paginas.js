@@ -16,6 +16,8 @@ export const Configuracoes = carregarPagina(() => import('./pages/Configuracoes'
 export const CompletarPerfil = carregarPagina(() => import('./pages/CompletarPerfil'))
 export const CriarSenha = carregarPagina(() => import('./pages/CriarSenha'))
 export const EsqueciSenha = carregarPagina(() => import('./pages/EsqueciSenha'))
+// Tela de endereço errado ou sem acesso (27c): rara, fica fora do pacote de entrada.
+export const TelaAviso = carregarPagina(() => import('./components/TelaAviso'))
 export const CertificadoLote = carregarPagina(() => import('./pages/CertificadoLote'))
 export const AssinarCertificados = carregarPagina(() => import('./pages/AssinarCertificados'))
 export const ValidarCertificado = carregarPagina(() => import('./pages/ValidarCertificado'))

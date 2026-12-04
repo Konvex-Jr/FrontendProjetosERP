@@ -6,7 +6,7 @@
  *   2. presidente: Lotes de certificados → lote sem professor (Assinar travado); Configurações recusa nome só com espaços e
  *      grava nome e e-mail do professor
  *   3. presidente assina: senha errada recusada; senha certa vira "Aguardando o professor"; e-mail ao professor
- *   4. professor (sem login): pede o código, código errado avisa as tentativas, código certo assina
+ *   4. professor (sem login): pede o código, recarrega e volta ao campo, código errado avisa as tentativas, certo assina
  *   5. Caio: PDF com as duas assinaturas eletrônicas, o código de validação e o QR, sem "·"
  *   6. validação pública: código certo = "Certificado válido"; código inventado = "não encontrado"
  *   7. troca de conta na mesma aba (Caio → Davi, fora do projeto): cartão sem o projeto do Caio
@@ -193,6 +193,9 @@ try {
     await p.getByRole('button', { name: 'Receber código por e-mail' }).click()
     await p.getByText('Enviamos o código para ru').waitFor({ timeout: 10000 })
     const codigo = (await emailPara(PROFESSOR, 'Código para assinar os certificados', pedido)).texto.match(/é (\d{6})/)[1]
+    // Recarregar com o código ainda valendo volta direto ao campo do código.
+    await p.reload()
+    await p.getByLabel('Código').waitFor({ timeout: 10000 })
     const errado = codigo === '000000' ? '111111' : '000000'
     await p.getByLabel('Código').fill(errado)
     await p.getByRole('button', { name: /^Assinar (o certificado|os \d+ certificados)$/ }).click()

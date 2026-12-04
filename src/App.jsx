@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import TelaAviso from './components/TelaAviso'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import {
@@ -20,6 +19,7 @@ import {
   Projeto,
   Projetos,
   Tarefas,
+  TelaAviso,
   ValidarCertificado,
 } from './paginas'
 
@@ -52,17 +52,14 @@ export default function App() {
           </Suspense>
         }
       />
-      {['/validar', '/validar/:codigo'].map(caminho => (
-        <Route
-          key={caminho}
-          path={caminho}
-          element={
-            <Suspense fallback={null}>
-              <ValidarCertificado />
-            </Suspense>
-          }
-        />
-      ))}
+      <Route
+        path="/validar/:codigo?"
+        element={
+          <Suspense fallback={null}>
+            <ValidarCertificado />
+          </Suspense>
+        }
+      />
       <Route
         path="/esqueci-senha"
         element={

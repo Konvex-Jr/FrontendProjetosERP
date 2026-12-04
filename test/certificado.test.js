@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   avisoDoCertificado,
   codigoDigitado,
+  codigoAindaVale,
   textoQuantos,
   enderecoValidacao,
   professorDoCertificado,
@@ -118,4 +119,11 @@ test('svgDoQr: devolve um SVG', async () => {
 test('textoQuantos: singular e plural', () => {
   assert.equal(textoQuantos(1), 'o certificado')
   assert.equal(textoQuantos(3), 'os 3 certificados')
+})
+
+test('codigoAindaVale: código pedido há menos de 10 minutos', () => {
+  const agora = new Date('2026-12-04T12:00:00Z')
+  assert.equal(codigoAindaVale('2026-12-04T11:55:00Z', agora), true)
+  assert.equal(codigoAindaVale('2026-12-04T11:49:00Z', agora), false)
+  assert.equal(codigoAindaVale(null, agora), false)
 })

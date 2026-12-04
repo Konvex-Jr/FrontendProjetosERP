@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import CascaConta from '../components/CascaConta'
 import alerts from '../lib/alerts'
-import { codigoDigitado, textoAssinatura, textoHoras, textoQuantos } from '../lib/certificado'
+import { codigoAindaVale, codigoDigitado, textoAssinatura, textoHoras, textoQuantos } from '../lib/certificado'
 import { longa } from '../lib/cronogramaImpressao'
 import { certificados } from '../services/certificados'
 
@@ -26,7 +26,12 @@ export default function AssinarCertificados() {
     let ativo = true
     certificados
       .verLink(token)
-      .then(d => ativo && setLote(d))
+      .then(d => {
+        if (!ativo) return
+        setLote(d)
+        // Recarregou com um código ainda valendo: volta direto ao campo do código.
+        if (codigoAindaVale(d.codigoEnviadoEm)) setEnviadoPara(d.emailMascarado)
+      })
       .catch(error => ativo && setErro(error.message))
     return () => {
       ativo = false

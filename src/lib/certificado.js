@@ -85,3 +85,7 @@ export const codigoDigitado = texto =>
 
 /** "o certificado" ou "os N certificados". */
 export const textoQuantos = n => (n === 1 ? 'o certificado' : `os ${n} certificados`)
+
+/** O código pedido pelo professor ainda vale (10 minutos)? Ao recarregar a página, a tela volta ao campo do código. */
+export const codigoAindaVale = (enviadoEm, agora = new Date()) =>
+  Boolean(enviadoEm) && new Date(agora) - new Date(enviadoEm) < 10 * 60 * 1000

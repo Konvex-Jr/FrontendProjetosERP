@@ -88,7 +88,7 @@ export default function CartaoCertificados() {
             <small>Os certificados aparecem aqui quando um projeto de que você participou é concluído.</small>
           ) : (
             meus.map(c => (
-              <div className="ag" key={c.codigoProjeto}>
+              <div className="ag" key={c.codigoLote}>
                 <div>
                   <b>{c.projeto}</b>
                   <small>

@@ -8,10 +8,9 @@ import alerts from '../lib/alerts'
 import Avatar from './Avatar'
 import Avisos from './Avisos'
 import { destinoPorPendencia, situacaoDaSecao } from '../lib/rotas'
-import TelaAviso from './TelaAviso'
 import FormModal from './FormModal'
 import Esqueleto from './Esqueleto'
-import { PAGINAS } from '../paginas'
+import { PAGINAS, TelaAviso } from '../paginas'
 import { anteciparDados, precarregarPaginas } from '../lib/antecipar'
 
 // Tela de parabéns (34a): carregada à parte para não pesar no pacote de entrada.
