@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import CascaConta from '../components/CascaConta'
 import alerts from '../lib/alerts'
-import { codigoDigitado, textoAssinatura, textoHoras } from '../lib/certificado'
+import { codigoDigitado, textoAssinatura, textoHoras, textoQuantos } from '../lib/certificado'
 import { longa } from '../lib/cronogramaImpressao'
 import { certificados } from '../services/certificados'
 
@@ -70,8 +70,9 @@ export default function AssinarCertificados() {
       <div>
         <h2>Pronto, obrigado!</h2>
         <small role="status">
-          Os {assinado.quantidade} certificados do projeto {assinado.projeto} foram assinados. Cada pessoa recebe um aviso para baixar o
-          seu. Pode fechar esta página.
+          {assinado.quantidade === 1 ? 'O certificado' : `Os ${assinado.quantidade} certificados`} do projeto {assinado.projeto}{' '}
+          {assinado.quantidade === 1 ? 'foi assinado' : 'foram assinados'}. Cada pessoa recebe um aviso para baixar o seu. Pode fechar esta
+          página.
         </small>
       </div>,
     )
@@ -126,7 +127,7 @@ export default function AssinarCertificados() {
             />
           </label>
           <button type="submit" className="btn btn-dk w-100" disabled={ocupado || codigo.length !== 6}>
-            {ocupado ? 'Assinando…' : `Assinar os ${lote.certificados.length} certificados`}
+            {ocupado ? 'Assinando…' : `Assinar ${textoQuantos(lote.certificados.length)}`}
           </button>
           <button type="button" className="btn btn-g w-100" disabled={ocupado} onClick={pedir}>
             Enviar outro código

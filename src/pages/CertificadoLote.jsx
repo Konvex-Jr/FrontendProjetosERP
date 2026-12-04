@@ -10,7 +10,7 @@ import CertificadoImpressao from '../components/CertificadoImpressao'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import { longa } from '../lib/cronogramaImpressao'
-import { rotuloSituacao, textoAssinatura, textoHoras, textoSemHoras } from '../lib/certificado'
+import { rotuloSituacao, textoAssinatura, textoHoras, textoQuantos, textoSemHoras } from '../lib/certificado'
 import { prepararCertificado } from '../lib/baixarCertificado'
 import { chip } from '../lib/utils'
 import { certificados } from '../services/certificados'
@@ -77,7 +77,7 @@ export default function CertificadoLote() {
           k: 'senha',
           l: 'Sua senha',
           t: 'password',
-          h: `Você assina eletronicamente os ${dados.itens.length} certificados. Depois, o professor recebe o link por e-mail.`,
+          h: `Você assina eletronicamente ${textoQuantos(dados.itens.length)}. Depois, o professor recebe o link por e-mail.`,
         },
       ],
       { senha: '' },
@@ -87,7 +87,7 @@ export default function CertificadoLote() {
   const reenviar = async () => {
     const ok = await alerts.confirm({
       title: 'Reenviar ao professor?',
-      text: 'Um link novo vai para o e-mail do professor. O link anterior deixa de valer.',
+      text: 'Um link novo vai para o professor configurado em Configurações, aba Certificado. O link anterior deixa de valer.',
       confirmText: 'Reenviar',
     })
     if (ok) agir(() => certificados.reenviar(codigo), 'Link reenviado').catch(() => {})

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   avisoDoCertificado,
   codigoDigitado,
+  textoQuantos,
   enderecoValidacao,
   professorDoCertificado,
   rotuloSituacao,
@@ -112,4 +113,9 @@ test('svgDoQr: devolve um SVG', async () => {
   const { svgDoQr } = await import('../src/lib/qr.js')
   const svg = await svgDoQr('https://erp.konvexjr.com.br/#/validar/AB2C-3D4E-5F6G')
   assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/)
+})
+
+test('textoQuantos: singular e plural', () => {
+  assert.equal(textoQuantos(1), 'o certificado')
+  assert.equal(textoQuantos(3), 'os 3 certificados')
 })

@@ -82,3 +82,6 @@ export const codigoDigitado = texto =>
   String(texto ?? '')
     .replace(/\D/g, '')
     .slice(0, 6)
+
+/** "o certificado" ou "os N certificados". */
+export const textoQuantos = n => (n === 1 ? 'o certificado' : `os ${n} certificados`)

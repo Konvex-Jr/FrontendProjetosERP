@@ -3,7 +3,7 @@
  * Certificado por projeto com assinatura eletrônica (sessão 36), do encerramento ao PDF.
  *
  *   1. projeto concluído: e-mail ao presidente com o link do lote; Caio vê "Aguardando o presidente"
- *   2. presidente: Para assinar → lote sem professor (Assinar travado); Configurações recusa nome só com espaços e
+ *   2. presidente: Lotes de certificados → lote sem professor (Assinar travado); Configurações recusa nome só com espaços e
  *      grava nome e e-mail do professor
  *   3. presidente assina: senha errada recusada; senha certa vira "Aguardando o professor"; e-mail ao professor
  *   4. professor (sem login): pede o código, código errado avisa as tentativas, código certo assina
@@ -144,7 +144,7 @@ try {
   await passo('2. presidente abre o lote sem professor; Configurações grava o professor', async () => {
     await trocar(page, PRESIDENTE)
     await abrirPerfil(page)
-    await cartao(page).getByText('Para assinar').waitFor({ timeout: 10000 })
+    await cartao(page).getByText('Lotes de certificados').waitFor({ timeout: 10000 })
     await cartao(page)
       .getByRole('link', { name: `Abrir os certificados do projeto ${PROJETO}` })
       .click()
@@ -195,11 +195,11 @@ try {
     const codigo = (await emailPara(PROFESSOR, 'Código para assinar os certificados', pedido)).texto.match(/é (\d{6})/)[1]
     const errado = codigo === '000000' ? '111111' : '000000'
     await p.getByLabel('Código').fill(errado)
-    await p.getByRole('button', { name: /^Assinar os \d+ certificados$/ }).click()
+    await p.getByRole('button', { name: /^Assinar (o certificado|os \d+ certificados)$/ }).click()
     await p.locator('.swal2-popup').getByText('Restam 4 tentativa(s).', { exact: false }).waitFor({ timeout: 10000 })
     await p.locator('.swal2-confirm').click()
     await p.getByLabel('Código').fill(codigo)
-    await p.getByRole('button', { name: /^Assinar os \d+ certificados$/ }).click()
+    await p.getByRole('button', { name: /^Assinar (o certificado|os \d+ certificados)$/ }).click()
     await p.getByRole('heading', { name: 'Pronto, obrigado!' }).waitFor({ timeout: 10000 })
     // Link usado: abrir de novo (recarregando, a URL é a mesma) diz que não vale mais.
     await p.reload()

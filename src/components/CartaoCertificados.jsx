@@ -15,7 +15,7 @@ import CertificadoImpressao from './CertificadoImpressao'
 
 /**
  * Cartão "Certificados" do Meu perfil (sessão 36): os certificados da pessoa com a situação (aguardando o
- * presidente, o professor ou disponível, com PDF). Para o presidente, também "Para assinar". A lista e o PDF são
+ * presidente, o professor ou disponível, com PDF). Para o presidente, também os lotes (aguardando e assinados). A lista e o PDF são
  * sempre da pessoa conectada (chave e resposta guardadas com `me`); o Perfil monta o cartão com `key={me}`.
  */
 export default function CartaoCertificados() {
@@ -24,7 +24,8 @@ export default function CartaoCertificados() {
   const { dados, carregando } = useCarregar(
     async () => ({
       meus: await certificados.listar(),
-      lotes: presidente ? await certificados.lotes() : [],
+      // Quem deixou de ser presidente recebe 403 aqui: os próprios certificados continuam aparecendo.
+      lotes: presidente ? await certificados.lotes().catch(() => []) : [],
     }),
     [me, presidente],
     { chave: `certificados:${me}:${presidente}` },
@@ -64,7 +65,7 @@ export default function CartaoCertificados() {
         <>
           {presidente && lotes.length > 0 && (
             <>
-              <h3 className="h6 mt-1">Para assinar</h3>
+              <h3 className="h6 mt-1">Lotes de certificados</h3>
               {lotes.map(l => (
                 <div className="ag" key={l.codigo}>
                   <div>
