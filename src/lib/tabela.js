@@ -27,3 +27,9 @@ export function paginar(linhas, pagina, porPagina) {
   const inicio = (atual - 1) * porPagina
   return { itens: linhas.slice(inicio, inicio + porPagina), pagina: atual, paginas, inicio }
 }
+
+/** Direção do primeiro clique numa coluna (sessão 35b): número começa do maior para o menor (-1); texto, de A a Z (1). */
+export function primeiraDirecao(valores) {
+  const cheios = (valores || []).filter(v => v !== undefined && v !== null && v !== '')
+  return cheios.length && cheios.every(v => typeof v === 'number') ? -1 : 1
+}

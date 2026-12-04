@@ -14,7 +14,15 @@ import Esqueleto from '../components/Esqueleto'
 import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
 import { gravarProjeto } from '../lib/gravarProjeto'
 import { consumir } from '../lib/atalho'
-import { FILTRO_TIPO, TIPOS_PROJETO, areasDosProjetos, comArea, erroDoFormularioProjeto, filtrarProjetos } from '../lib/projetosInternos'
+import {
+  FILTRO_TIPO,
+  TIPOS_PROJETO,
+  areasDosProjetos,
+  classesDosProjetos,
+  comArea,
+  erroDoFormularioProjeto,
+  filtrarProjetos,
+} from '../lib/projetosInternos'
 import { GRUPOS_PROJETO } from '../lib/indicadores'
 import { CamposClientes } from '../components/ClientesProjeto'
 import { clientesParaFormulario, erroDosClientes, textoClientes } from '../lib/clientesProjeto'
@@ -196,7 +204,8 @@ export default function Projetos() {
   const [pv, setPv] = useState('grid'),
     [grupo, setGrupo] = useState(() => consumir('projetos') || 'ativos'),
     [tipo, setTipo] = useState(''),
-    [areaId, setAreaId] = useState('')
+    [areaId, setAreaId] = useState(''),
+    [classe, setClasse] = useState('')
   const gestor = pode('projetos.editar')
   const visoes = pode('gestao.visoes')
   // `?visao=alocacao` (vem da seção "Equipe" do sininho, 32c): abre a Alocação, só para quem tem as visões da gestão.
@@ -319,10 +328,13 @@ export default function Projetos() {
   // Área que sumiu da lista (33d: projeto excluído, área renomeada): o filtro volta a "todas", sem lista vazia sem motivo.
   const opcoesArea = areasDosProjetos(lista)
   if (areaId && !opcoesArea.some(([k]) => String(k) === String(areaId))) setAreaId('')
-  const linhas = filtrarProjetos(lista, { tipo, areaId })
+  // Classe (35b): só as que aparecem na lista; a que sumiu volta a "todas", como a área.
+  const opcoesClasse = classesDosProjetos(lista)
+  if (classe && !opcoesClasse.includes(classe)) setClasse('')
+  const linhas = filtrarProjetos(lista, { tipo, areaId, classe })
     .filter(p => !grupo || GRUPOS_PROJETO[grupo].status.includes(p.status))
     .map(p => ({ ...p, id: p.codigo }))
-  const filtrando = grupo || tipo || areaId
+  const filtrando = grupo || tipo || areaId || classe
   const vazio = filtrando
     ? 'Nenhum projeto com estes filtros. Escolha “Todos” nos filtros.'
     : gestor
@@ -359,6 +371,16 @@ export default function Projetos() {
           </option>
         ))}
       </select>
+      {opcoesClasse.length > 0 && (
+        <select className="form-select w-auto" aria-label="Classe do projeto" value={classe} onChange={e => setClasse(e.target.value)}>
+          <option value="">Classe: todas</option>
+          {opcoesClasse.map(nome => (
+            <option key={nome} value={nome}>
+              {nome}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   )
 
