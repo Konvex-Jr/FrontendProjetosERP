@@ -4123,3 +4123,72 @@ button.campo-data-btn:focus-visible {
 .nomes-certificado { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px }
 .nomes-certificado dt { color: var(--mu); font-weight: 500 }
 .nomes-certificado dd { margin: 0; font-weight: 600 }
+
+/* Certificado por projeto (sessão 36). */
+.certificado-aviso { display: block; color: var(--wa) }
+
+@media print {
+    @page certificado {
+        size: A4 landscape;
+        margin: 14mm 18mm
+    }
+
+    .impressao-raiz.imp-cert {
+        page: certificado;
+        display: flex;
+        flex-direction: column;
+        min-height: 178mm;
+        font-size: 13pt;
+        line-height: 1.6
+    }
+
+    .imp-cert .cert-corpo {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding: 0 18mm
+    }
+
+    .imp-cert .cert-corpo h1 {
+        font-size: 30pt;
+        letter-spacing: .02em;
+        margin: 0 0 18px
+    }
+
+    .imp-cert .cert-texto {
+        font-size: 15pt;
+        margin: 0 0 12px
+    }
+
+    .imp-cert .cert-atividades,
+    .imp-cert .cert-data {
+        color: #48515e;
+        margin: 0 0 6px
+    }
+
+    .imp-cert .cert-assinaturas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30mm;
+        padding: 0 24mm 10mm;
+        text-align: center;
+        break-inside: avoid
+    }
+
+    .imp-cert .cert-assinaturas b,
+    .imp-cert .cert-assinaturas small {
+        display: block
+    }
+
+    .imp-cert .cert-assinaturas small {
+        color: #48515e
+    }
+
+    .imp-cert .cert-linha {
+        display: block;
+        border-top: 1px solid #0e2340;
+        margin-bottom: 6px
+    }
+}
