@@ -573,7 +573,7 @@ export default function Perfil() {
         </div>
         {meu && (
           <div className="col-md-6">
-            <CartaoCertificados />
+            <CartaoCertificados key={me} />
           </div>
         )}
       </div>

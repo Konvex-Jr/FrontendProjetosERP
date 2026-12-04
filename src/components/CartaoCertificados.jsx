@@ -13,7 +13,8 @@ import CertificadoImpressao from './CertificadoImpressao'
 
 /**
  * Cartão "Certificados" do Meu perfil (sessão 36): projetos concluídos de que a pessoa participou, cada um com o
- * botão PDF. A lista e o PDF são sempre da pessoa conectada (chave e resposta guardadas com `me`).
+ * botão PDF. A lista e o PDF são sempre da pessoa conectada (chave e resposta guardadas com `me`); o Perfil
+ * monta o cartão com `key={me}`, então a troca de conta recomeça o estado.
  */
 export default function CartaoCertificados() {
   const { me } = useApp()
@@ -23,8 +24,6 @@ export default function CartaoCertificados() {
   const pessoa = useRef(me)
   useEffect(() => {
     pessoa.current = me
-    setPdf(null)
-    setGerando(null)
   }, [me])
 
   const gerar = async codigo => {
