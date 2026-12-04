@@ -118,7 +118,7 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar CSV' }).click()])
     exigir(/^contribuicao-\d{4}-\d{2}-\d{2}-a-\d{4}-\d{2}-\d{2}\.csv$/.test(download.suggestedFilename()), download.suggestedFilename())
     const texto = readFileSync(await download.path(), 'utf8')
-    exigir(texto.startsWith('﻿Pessoa;Concluídas;No prazo (%)'), `início do CSV: ${JSON.stringify(texto.slice(0, 40))}`)
+    exigir(texto.startsWith('﻿Pessoa;Concluídas;Com atraso;No prazo (%)'), `início do CSV: ${JSON.stringify(texto.slice(0, 40))}`)
     exigir(texto.includes('Bia'), 'CSV sem a Bia')
   })
 

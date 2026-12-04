@@ -17,6 +17,7 @@ export function tomDaCelula(valor, maximo) {
 const COLUNAS_CSV = [
   ['Pessoa', 'nome'],
   ['Concluídas', 'concluidas'],
+  ['Com atraso', 'comAtraso'],
   ['No prazo (%)', 'noPrazo'],
   ['Horas estimadas', 'horasEstimadas'],
   ['Projetos', 'projetos'],

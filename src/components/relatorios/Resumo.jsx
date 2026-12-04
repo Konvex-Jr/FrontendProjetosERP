@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import useCarregar from '../../lib/useCarregar'
 import { PERIODOS_RELATORIO } from '../../lib/periodo'
@@ -5,7 +6,9 @@ import { antesDoHistorico, textoNumero } from '../../lib/relatorios'
 import { relatorios } from '../../services/relatorios'
 import Esqueleto from '../Esqueleto'
 import SeletorPeriodo, { usePeriodo } from '../SeletorPeriodo'
+import { Seg } from '../Ui'
 import Table from '../Table'
+import FiltroClasse from './FiltroClasse'
 
 const PADRAO = { tipo: 'semana', datas: { de: '', ate: '' } }
 const CARTOES = [
@@ -17,15 +20,28 @@ const CARTOES = [
   ['devolvidas', 'Devolvidas'],
 ]
 
-/** O que aconteceu na semana ou no mês (sessão 35a), tirado do histórico das tarefas, e o prazo por área. */
+const AGRUPAR = [
+  ['area', 'Por área'],
+  ['projeto', 'Por projeto'],
+]
+
+/**
+ * O que aconteceu na semana ou no mês (sessão 35a), tirado do histórico das tarefas, e o prazo por área
+ * ou, desde a 35b, por projeto. Por área, cada linha conta só os projetos da própria área (sem somar as subáreas).
+ */
 export default function Resumo() {
   const { me } = useApp()
   const [periodo, setPeriodo, intervalo] = usePeriodo('relatorios-resumo', PADRAO)
-  const { dados, carregando } = useCarregar(() => relatorios.resumo(intervalo), [me, intervalo.de, intervalo.ate], {
-    chave: `relatorios:resumo:${me}:${intervalo.de}:${intervalo.ate}`,
-  })
+  const [agrupar, setAgrupar] = useState('area')
+  const [classe, setClasse] = useState('')
+  const { dados, carregando } = useCarregar(
+    () => relatorios.resumo(intervalo, { agrupar, classe }),
+    [me, intervalo.de, intervalo.ate, agrupar, classe],
+    { chave: `relatorios:resumo:${me}:${intervalo.de}:${intervalo.ate}:${agrupar}:${classe}` },
+  )
+  const porProjeto = agrupar === 'projeto'
   const colunas = [
-    { k: 'nome', l: 'Área' },
+    { k: 'nome', l: porProjeto ? 'Projeto' : 'Área' },
     { k: 'concluidas', l: 'Concluídas' },
     { k: 'noPrazo', l: 'No prazo', get: a => a.noPrazo ?? -1, render: a => (a.noPrazo === null ? '–' : `${a.noPrazo}%`) },
     { k: 'atrasadas', l: 'Atrasadas hoje' },
@@ -33,8 +49,10 @@ export default function Resumo() {
 
   return (
     <>
-      <div className="mb-3">
+      <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
         <SeletorPeriodo valor={periodo} onChange={setPeriodo} id="periodo-resumo" opcoes={PERIODOS_RELATORIO} />
+        <FiltroClasse valor={classe} onChange={setClasse} id="classe-resumo" />
+        <Seg items={AGRUPAR} value={agrupar} onChange={setAgrupar} />
       </div>
       {antesDoHistorico(intervalo.de) && (
         <p className="text-mu small">
@@ -56,11 +74,12 @@ export default function Resumo() {
             ))}
           </div>
           <Table
+            key={agrupar}
             cols={colunas}
-            rows={(dados?.areas || []).map(a => ({ ...a, id: a.codigo ?? 'sem-area' }))}
+            rows={(dados?.linhas || []).map(a => ({ ...a, id: a.codigo ?? 'sem-area' }))}
             busca={false}
-            itens={['área', 'áreas']}
-            vazio="Nenhuma área nesta alçada."
+            itens={porProjeto ? ['projeto', 'projetos'] : ['área', 'áreas']}
+            vazio={porProjeto ? 'Nenhum projeto nesta alçada e neste período.' : 'Nenhuma área nesta alçada.'}
           />
         </>
       )}

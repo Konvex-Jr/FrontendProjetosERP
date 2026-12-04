@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   areasDosProjetos,
+  classesDosProjetos,
   comArea,
   erroDoFormularioProjeto,
   filtrarProjetos,
@@ -102,4 +103,18 @@ test('gruposDeProjetos agrupa por área também o projeto cru da API (area aninh
     gruposDeProjetos(crus).map(g => g.rotulo),
     ['Clientes', 'Inovação'],
   )
+})
+
+test('filtrarProjetos por classe: cartão (nome) e projeto completo (objeto)', () => {
+  const lista = [
+    { id: 1, nome: 'A', tipo: 'cliente', classe: 'Site' },
+    { id: 2, nome: 'B', tipo: 'cliente', classe: { codigo: 'c1', nome: 'Site' } },
+    { id: 3, nome: 'C', tipo: 'cliente', classe: { codigo: 'c2', nome: 'CRM' } },
+    { id: 4, nome: 'D', tipo: 'cliente', classe: null },
+  ]
+  assert.deepEqual(
+    filtrarProjetos(lista, { classe: 'Site' }).map(p => p.id),
+    [1, 2],
+  )
+  assert.deepEqual(classesDosProjetos(lista), ['CRM', 'Site'])
 })

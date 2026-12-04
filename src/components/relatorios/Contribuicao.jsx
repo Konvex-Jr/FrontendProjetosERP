@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import useCarregar from '../../lib/useCarregar'
 import { csvContribuicao, textoNumero } from '../../lib/relatorios'
@@ -8,6 +8,7 @@ import Avatar from '../Avatar'
 import Esqueleto from '../Esqueleto'
 import SeletorPeriodo, { usePeriodo } from '../SeletorPeriodo'
 import Table from '../Table'
+import FiltroClasse from './FiltroClasse'
 
 const PADRAO = { tipo: 'semestre', datas: { de: '', ate: '' } }
 
@@ -25,9 +26,16 @@ export default function Contribuicao() {
   const { me, go } = useApp()
   const [periodo, setPeriodo, intervalo] = usePeriodo('relatorios', PADRAO)
   const [soNaEj, setSoNaEj] = useState(true)
-  const { dados, carregando } = useCarregar(() => relatorios.contribuicao(intervalo), [me, intervalo.de, intervalo.ate], {
-    chave: `relatorios:contribuicao:${me}:${intervalo.de}:${intervalo.ate}`,
-  })
+  const [classe, setClasse] = useState('')
+  // Linhas que a busca da tabela deixa (35b): o CSV leva só essas.
+  const visiveis = useRef([])
+  const { dados, carregando } = useCarregar(
+    () => relatorios.contribuicao(intervalo, { classe }),
+    [me, intervalo.de, intervalo.ate, classe],
+    {
+      chave: `relatorios:contribuicao:${me}:${intervalo.de}:${intervalo.ate}:${classe}`,
+    },
+  )
   const linhas = useMemo(
     () =>
       (dados?.pessoas || [])
@@ -49,6 +57,7 @@ export default function Contribuicao() {
       ),
     },
     { ...num('concluidas'), l: 'Concluídas' },
+    { ...num('comAtraso'), l: 'Com atraso' },
     { ...num('noPrazo'), l: 'No prazo', render: p => (p.noPrazo === null ? '–' : `${p.noPrazo}%`) },
     { ...num('horasEstimadas'), l: 'Horas estimadas' },
     { ...num('projetos'), l: 'Projetos' },
@@ -61,6 +70,7 @@ export default function Contribuicao() {
     <>
       <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
         <SeletorPeriodo valor={periodo} onChange={setPeriodo} id="periodo-contribuicao" opcoes={PERIODOS_RELATORIO} />
+        <FiltroClasse valor={classe} onChange={setClasse} id="classe-contribuicao" />
         <div className="form-check mb-0">
           <input id="so-na-ej" type="checkbox" className="form-check-input" checked={soNaEj} onChange={e => setSoNaEj(e.target.checked)} />
           <label className="form-check-label" htmlFor="so-na-ej">
@@ -71,7 +81,7 @@ export default function Contribuicao() {
           type="button"
           className="btn btn-g btn-sm ms-auto"
           disabled={!linhas.length}
-          onClick={() => baixar(csvContribuicao(linhas), `contribuicao-${intervalo.de}-a-${intervalo.ate}.csv`)}
+          onClick={() => baixar(csvContribuicao(visiveis.current), `contribuicao-${intervalo.de}-a-${intervalo.ate}.csv`)}
         >
           Baixar CSV
         </button>
@@ -79,7 +89,13 @@ export default function Contribuicao() {
       {carregando && !dados ? (
         <Esqueleto />
       ) : (
-        <Table cols={colunas} rows={linhas} itens={['pessoa', 'pessoas']} vazio="Ninguém com atividade neste período." />
+        <Table
+          cols={colunas}
+          rows={linhas}
+          aoMudarVisiveis={l => (visiveis.current = l)}
+          itens={['pessoa', 'pessoas']}
+          vazio="Ninguém com atividade neste período."
+        />
       )}
     </>
   )

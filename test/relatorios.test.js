@@ -6,6 +6,7 @@ const linha = {
   codigo: 'a',
   nome: 'Ana Souza',
   concluidas: 3,
+  comAtraso: 1,
   noPrazo: 67,
   horasEstimadas: null,
   projetos: 2,
@@ -18,8 +19,8 @@ test('CSV da contribuição: BOM, cabeçalho, nulo vazio e separador ;', () => {
   const csv = csvContribuicao([linha])
   assert.ok(csv.startsWith('﻿'))
   const [cabecalho, primeira] = csv.slice(1).split('\r\n')
-  assert.equal(cabecalho, 'Pessoa;Concluídas;No prazo (%);Horas estimadas;Projetos;Liderou;Deu capacitação;Assistiu')
-  assert.equal(primeira, 'Ana Souza;3;67;;2;1;0;4')
+  assert.equal(cabecalho, 'Pessoa;Concluídas;Com atraso;No prazo (%);Horas estimadas;Projetos;Liderou;Deu capacitação;Assistiu')
+  assert.equal(primeira, 'Ana Souza;3;1;67;;2;1;0;4')
 })
 
 test('CSV escapa nome com ; ou aspas', () => {

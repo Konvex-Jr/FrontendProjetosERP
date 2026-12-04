@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { comparar, haLinhaNova, paginar } from '../src/lib/tabela.js'
+import { comparar, haLinhaNova, paginar, primeiraDirecao } from '../src/lib/tabela.js'
 
 test('linha com id novo conta como inclusão', () => {
   assert.equal(haLinhaNova(new Set(['a', 'b']), [{ id: 'a' }, { id: 'b' }, { id: 'c' }]), true)
@@ -28,4 +28,11 @@ test('paginar: tudo numa página quando cabe; página fora do intervalo cai na �
   assert.deepEqual([p9.pagina, p9.itens.length], [3, 5])
   assert.deepEqual(paginar([], 1, 20), { itens: [], pagina: 1, paginas: 1, inicio: 0 })
   assert.deepEqual(paginar([1, 2, 3], 1, Infinity), { itens: [1, 2, 3], pagina: 1, paginas: 1, inicio: 0 })
+})
+
+test('primeiraDirecao: número do maior para o menor, texto de A a Z', () => {
+  assert.equal(primeiraDirecao([3, null, 1]), -1)
+  assert.equal(primeiraDirecao(['a', 'b']), 1)
+  assert.equal(primeiraDirecao([1, 'b']), 1)
+  assert.equal(primeiraDirecao([]), 1)
 })

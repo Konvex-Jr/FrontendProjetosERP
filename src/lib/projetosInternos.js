@@ -3,8 +3,18 @@
 export const rotuloTipo = p => (p?.geralDaArea ? 'Geral da área' : p?.tipo === 'interno' ? 'Interno' : 'Cliente')
 
 /** `tipo`: '' (todos), 'cliente' ou 'interno'; `areaId` vazio = todas as áreas. */
-export const filtrarProjetos = (projetos, { tipo = '', areaId = '' } = {}) =>
-  (projetos || []).filter(p => (!tipo || p.tipo === tipo) && (!areaId || String(p.areaId) === String(areaId)))
+export const filtrarProjetos = (projetos, { tipo = '', areaId = '', classe = '' } = {}) =>
+  (projetos || []).filter(
+    p => (!tipo || p.tipo === tipo) && (!areaId || String(p.areaId) === String(areaId)) && (!classe || nomeDaClasse(p) === classe),
+  )
+
+/** Nome da classe do projeto (sessão 35b): o cartão traz o nome; o projeto completo, o objeto `{ codigo, nome }`. */
+export const nomeDaClasse = p => (typeof p?.classe === 'string' ? p.classe : (p?.classe?.nome ?? null))
+
+/** Classes que aparecem nos projetos da lista, em ordem alfabética (opções do filtro "Classe"; sessão 35b). */
+export function classesDosProjetos(projetos) {
+  return [...new Set((projetos || []).map(nomeDaClasse).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
 
 /** Grupos para a tela: Clientes, depois uma área por grupo (ordem alfabética; geral primeiro, internos por nome). */
 export function gruposDeProjetos(projetos) {

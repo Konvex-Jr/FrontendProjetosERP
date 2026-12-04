@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { comparar, haLinhaNova, paginar } from '../lib/tabela'
+import { comparar, haLinhaNova, paginar, primeiraDirecao } from '../lib/tabela'
 
 /**
  * Tabela configurável (ADR-007). `vazio`: texto quando não há linhas (diga o que fazer em seguida).
@@ -16,6 +16,8 @@ import { comparar, haLinhaNova, paginar } from '../lib/tabela'
  * `reiniciarAoIncluir`: quando aparece linha com `id` novo, limpa a busca e os filtros (lista em que o usuário acaba de adicionar alguém);
  * `linhaCls(linha)`: classe extra da linha (ex.: esmaecer). A primeira coluna é o título do cartão no celular. Cada linha precisa de `id` (key do React).
  * `itens`: [singular, plural] da contagem do rodapé (padrão: resultado/resultados).
+ * `aoMudarVisiveis(linhas)`: recebe, a cada desenho, as linhas que a busca e os filtros deixam, na ordem (todas as páginas).
+ *   Guarde numa ref, não num estado (um setState aqui redesenha sem parar). Usada pelo CSV dos relatórios (35b).
  * `porPagina`: liga a paginação só nas listas que crescem (Tarefas, Projetos, Biblioteca); ela só aparece quando a lista passa disso (25/11).
  */
 export default function Table({
@@ -28,6 +30,7 @@ export default function Table({
   reiniciarAoIncluir = false,
   itens = ['resultado', 'resultados'],
   porPagina = Infinity,
+  aoMudarVisiveis,
 }) {
   const [q, setQ] = useState(''),
     [s, setS] = useState({ k: null, dir: 1 }),
@@ -54,13 +57,20 @@ export default function Table({
     const c = cols.find(c => c.k == s.k)
     R = [...R].sort((a, b) => {
       const x = val(a, c),
-        y = val(b, c)
-      return comparar(x, y) * s.dir
+        y = val(b, c),
+        semValor = v => v === undefined || v === null || v === ''
+      // Sem valor fica no fim nos dois sentidos.
+      return semValor(x) || semValor(y) ? comparar(x, y) : comparar(x, y) * s.dir
     })
   }
   const pagina = paginar(R, pg, porPagina)
   // Mudou a busca, um filtro ou a ordem: volta para a primeira página.
-  const sort = c => c.k && (setS(o => ({ k: c.k, dir: o.k == c.k ? -o.dir : 1 })), setPg(1))
+  // Primeiro clique: número do maior para o menor, texto de A a Z (35b); de novo na mesma coluna, inverte.
+  const sort = c => c.k && (setS(o => ({ k: c.k, dir: o.k == c.k ? -o.dir : primeiraDirecao(rows.map(r => val(r, c))) })), setPg(1))
+  // Linhas que a busca e os filtros deixam, na ordem da tabela (todas as páginas): o CSV leva só essas (35b).
+  useEffect(() => {
+    aoMudarVisiveis?.(R)
+  })
   return (
     <div>
       {busca && (
