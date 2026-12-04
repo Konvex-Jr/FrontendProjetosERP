@@ -13,6 +13,7 @@ import GradePermissoes from '../components/GradePermissoes'
 import PausasKonvex from '../components/PausasKonvex'
 import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
+import { certificados } from '../services/certificados'
 import { textoLimiteSobrecarga } from '../lib/avisos'
 import { lerPosicao } from '../lib/periodos'
 
@@ -35,7 +36,7 @@ export function dadosDaTela(contexto) {
   return {
     chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}:${veAvisos ? 'avisos' : 'sem-avisos'}`,
     carregar: async () => {
-      const [areas, cargos, senioridades, grade, classes, avisos, pausas] = await Promise.all([
+      const [areas, cargos, senioridades, grade, classes, avisos, pausas, certificado] = await Promise.all([
         configuracoes.areas(),
         configuracoes.cargos(),
         configuracoes.senioridades(),
@@ -44,8 +45,10 @@ export function dadosDaTela(contexto) {
         veAvisos ? configAvisos.obter() : null,
         // Pausas e feriados (33a): a aba é de quem tem `config.estrutura`, como Avisos.
         veAvisos ? servicoPausas.listar() : null,
+        // Nomes que assinam o certificado (36): mesma permissão.
+        veAvisos ? certificados.config() : null,
       ])
-      return { areas, cargos, senioridades, grade, classes, avisos, pausas }
+      return { areas, cargos, senioridades, grade, classes, avisos, pausas, certificado }
     },
   }
 }
@@ -67,7 +70,7 @@ export default function Configuracoes() {
       </>
     )
 
-  const { areas, cargos, senioridades, grade, classes = [], avisos, pausas } = dados
+  const { areas, cargos, senioridades, grade, classes = [], avisos, pausas, certificado } = dados
   const nomeArea = codigo => areas.find(a => a.codigo === codigo)?.nome || '—'
 
   const salvar = async (acao, sucesso) => {
@@ -203,6 +206,22 @@ export default function Configuracoes() {
       v => salvar(() => configAvisos.salvar(Number(v.limiteSobrecarga)), 'Limite salvo'),
     )
 
+  const editarCertificado = () =>
+    form(
+      'Nomes do certificado',
+      [
+        { k: 'presidenteNome', l: 'Presidente', maxLength: 120, h: 'Nome impresso na linha de assinatura do presidente.' },
+        {
+          k: 'orientadorNome',
+          l: 'Professor orientador',
+          maxLength: 120,
+          h: 'Nome impresso na linha de assinatura do professor orientador.',
+        },
+      ],
+      { presidenteNome: certificado?.presidenteNome ?? '', orientadorNome: certificado?.orientadorNome ?? '' },
+      v => salvar(() => certificados.salvarConfig(v), 'Nomes salvos'),
+    )
+
   const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
   // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
   const excluirSenioridade = async s => {
@@ -303,6 +322,25 @@ export default function Configuracoes() {
               <small className="d-block">Quem passar deste número aparece em “Equipe” no sininho de gerentes e diretores.</small>
             </div>
             {editarBotao(editarLimite)}
+          </div>
+        ) : (
+          <Esqueleto />
+        )
+      ) : aba === 'certificado' ? (
+        certificado ? (
+          <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
+            <div className="me-auto">
+              <dl className="mb-1 nomes-certificado">
+                <dt>Presidente</dt>
+                <dd>{certificado.presidenteNome || 'Não informado'}</dd>
+                <dt>Professor orientador</dt>
+                <dd>{certificado.orientadorNome || 'Não informado'}</dd>
+              </dl>
+              <small className="d-block">
+                Os nomes saem nas linhas de assinatura do certificado. Sem os dois, ninguém consegue gerar o certificado.
+              </small>
+            </div>
+            {editarBotao(editarCertificado)}
           </div>
         ) : (
           <Esqueleto />

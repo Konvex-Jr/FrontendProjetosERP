@@ -4118,3 +4118,8 @@ button.campo-data-btn:focus-visible {
 :root[data-theme=dark] .alocacao td[data-tom='4'] { background: color-mix(in srgb, var(--kc-azul) 80%, var(--c)); color: #fff }
 /* Alocação (35b): o cabeçalho "Pessoa" também fica parado ao rolar para o lado (celular). */
 .alocacao thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--c) }
+
+/* Configurações → Certificado (sessão 36): os dois nomes que assinam. */
+.nomes-certificado { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px }
+.nomes-certificado dt { color: var(--mu); font-weight: 500 }
+.nomes-certificado dd { margin: 0; font-weight: 600 }
