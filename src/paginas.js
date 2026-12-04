@@ -16,6 +16,9 @@ export const Configuracoes = carregarPagina(() => import('./pages/Configuracoes'
 export const CompletarPerfil = carregarPagina(() => import('./pages/CompletarPerfil'))
 export const CriarSenha = carregarPagina(() => import('./pages/CriarSenha'))
 export const EsqueciSenha = carregarPagina(() => import('./pages/EsqueciSenha'))
+export const CertificadoLote = carregarPagina(() => import('./pages/CertificadoLote'))
+export const AssinarCertificados = carregarPagina(() => import('./pages/AssinarCertificados'))
+export const ValidarCertificado = carregarPagina(() => import('./pages/ValidarCertificado'))
 
 /** Caminho do menu (`nav`, vindo da API) → página. O menu baixa essas páginas com antecedência. */
 export const PAGINAS = {

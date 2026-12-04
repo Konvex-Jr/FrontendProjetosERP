@@ -14,6 +14,7 @@ import PausasKonvex from '../components/PausasKonvex'
 import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
 import { certificados } from '../services/certificados'
+import { professorDoCertificado } from '../lib/certificado'
 import { textoLimiteSobrecarga } from '../lib/avisos'
 import { lerPosicao } from '../lib/periodos'
 
@@ -45,7 +46,7 @@ export function dadosDaTela(contexto) {
         veAvisos ? configAvisos.obter() : null,
         // Pausas e feriados (33a): a aba é de quem tem `config.estrutura`, como Avisos.
         veAvisos ? servicoPausas.listar() : null,
-        // Nomes que assinam o certificado (36): mesma permissão.
+        // Professor orientador do certificado (36): mesma permissão.
         veAvisos ? certificados.config() : null,
       ])
       return { areas, cargos, senioridades, grade, classes, avisos, pausas, certificado }
@@ -208,18 +209,26 @@ export default function Configuracoes() {
 
   const editarCertificado = () =>
     form(
-      'Nomes do certificado',
+      'Professor orientador',
       [
-        { k: 'presidenteNome', l: 'Presidente', maxLength: 120, h: 'Nome impresso na linha de assinatura do presidente.' },
+        { k: 'orientadorNome', l: 'Nome', maxLength: 120, h: 'Sai no certificado, abaixo da assinatura do professor.' },
         {
-          k: 'orientadorNome',
-          l: 'Professor orientador',
-          maxLength: 120,
-          h: 'Nome impresso na linha de assinatura do professor orientador.',
+          k: 'orientadorEmail',
+          l: 'E-mail',
+          t: 'email',
+          maxLength: 200,
+          h: 'Recebe o link para assinar depois do presidente. Pode ser o e-mail da faculdade.',
         },
       ],
-      { presidenteNome: certificado?.presidenteNome ?? '', orientadorNome: certificado?.orientadorNome ?? '' },
-      v => salvar(() => certificados.salvarConfig(v), 'Nomes salvos'),
+      { orientadorNome: certificado?.orientadorNome ?? '', orientadorEmail: certificado?.orientadorEmail ?? '' },
+      v => {
+        const professor = professorDoCertificado(v)
+        if (professor.erro) {
+          alerts.error('Não foi possível salvar', professor.erro)
+          return false
+        }
+        return salvar(() => certificados.salvarConfig(professor), 'Professor salvo')
+      },
     )
 
   const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
@@ -331,13 +340,14 @@ export default function Configuracoes() {
           <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
             <div className="me-auto">
               <dl className="mb-1 nomes-certificado">
-                <dt>Presidente</dt>
-                <dd>{certificado.presidenteNome || 'Não informado'}</dd>
                 <dt>Professor orientador</dt>
                 <dd>{certificado.orientadorNome || 'Não informado'}</dd>
+                <dt>E-mail</dt>
+                <dd>{certificado.orientadorEmail || 'Não informado'}</dd>
               </dl>
               <small className="d-block">
-                Os nomes saem nas linhas de assinatura do certificado. Sem os dois, ninguém consegue gerar o certificado.
+                Assina os certificados pelo link que recebe por e-mail, depois do presidente. O presidente é quem tem o cargo de posição 1.
+                Sem o professor, o presidente não consegue assinar.
               </small>
             </div>
             {editarBotao(editarCertificado)}

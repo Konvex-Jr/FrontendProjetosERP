@@ -13,12 +13,18 @@ export const textoCertificado = d =>
 
 const juntar = lista => (lista.length < 2 ? lista.join('') : `${lista.slice(0, -1).join(', ')} e ${lista.at(-1)}`)
 
-/** "Concluiu N tarefas, entre elas: ..." quando os destaques não são todas; vazio sem destaques. */
+const MAX_TITULO = 80
+const curto = t => (t.length > MAX_TITULO ? `${t.slice(0, MAX_TITULO - 1)}…` : t)
+
+/**
+ * "Concluiu N tarefas, entre elas: ..." quando os destaques não são todas; vazio sem destaques. Cada título vai até
+ * 80 caracteres, para as assinaturas não irem para a segunda página.
+ */
 export function textoAtividades({ tarefasConcluidas, destaques }) {
   if (!destaques?.length) return ''
   const tarefas = `${tarefasConcluidas} ${tarefasConcluidas === 1 ? 'tarefa' : 'tarefas'}`
   const ligacao = destaques.length < tarefasConcluidas ? ', entre elas:' : ':'
-  return `Concluiu ${tarefas}${ligacao} ${juntar(destaques)}.`
+  return `Concluiu ${tarefas}${ligacao} ${juntar(destaques.map(curto))}.`
 }
 
 export const textoSemHoras = n =>
@@ -29,3 +35,50 @@ export const avisoDoCertificado = ({ horas, tarefasSemHoras }) =>
   horas === 0
     ? 'Nenhuma hora registrada: o certificado sairia com 0 horas. Peça ao líder as horas estimadas das suas tarefas.'
     : textoSemHoras(tarefasSemHoras)
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Professor orientador da aba Certificado: nome aparado e e-mail em minúsculas; vazio ou e-mail inválido vira erro. */
+export function professorDoCertificado({ orientadorNome, orientadorEmail }) {
+  const nome = String(orientadorNome ?? '').trim()
+  const email = String(orientadorEmail ?? '')
+    .trim()
+    .toLowerCase()
+  if (!nome) return { erro: 'Preencha o nome do professor orientador.' }
+  if (!EMAIL.test(email)) return { erro: 'Preencha um e-mail válido do professor orientador.' }
+  return { orientadorNome: nome, orientadorEmail: email }
+}
+
+const SITUACOES = {
+  aguardando_presidente: 'Aguardando o presidente',
+  aguardando_orientador: 'Aguardando o professor',
+  disponivel: 'Disponível',
+  assinado: 'Assinado',
+}
+
+export const rotuloSituacao = s => SITUACOES[s] || ''
+
+const partesSP = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** "Assinado eletronicamente por Paula em 4 de dezembro de 2026, às 20h30." (horário de São Paulo). */
+export function textoAssinatura({ nome, em }) {
+  const p = Object.fromEntries(partesSP.formatToParts(new Date(em)).map(x => [x.type, x.value]))
+  return `Assinado eletronicamente por ${nome} em ${dataPorExtenso(`${p.year}-${p.month}-${p.day}`)}, às ${Number(p.hour)}h${p.minute}.`
+}
+
+/** Endereço público de validação de um certificado. */
+export const enderecoValidacao = (raiz, codigo) => `${raiz.replace(/\/?$/, '/')}#/validar/${encodeURIComponent(codigo)}`
+
+/** Código de 6 dígitos digitado pelo professor (tira espaços e traços). */
+export const codigoDigitado = texto =>
+  String(texto ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 6)

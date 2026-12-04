@@ -57,6 +57,10 @@ export function fraseNovidade(aviso) {
       return `Seu pedido de período em ${aviso.pedido.area.nome} foi recusado${aviso.motivo ? `: ${aviso.motivo}` : ''}`
     case 'capacitacao_nova':
       return `Capacitação nova: ${aviso.capacitacao.titulo}, ${quandoCapacitacao(aviso.capacitacao)}`
+    case 'certificados_para_assinar':
+      return `Certificados do projeto ${aviso.lote.projeto} para assinar`
+    case 'certificado_disponivel':
+      return `Seu certificado do projeto ${aviso.lote.projeto} está disponível`
     default:
       return ''
   }
@@ -109,6 +113,8 @@ export function destinoAviso(aviso) {
   if (aviso.tarefa) return linkTarefa(aviso.tarefa, aviso.tipo === 'tarefa_para_aprovar')
   // Resposta a um pedido de período (34a): o resultado está no próprio perfil.
   if (aviso.pedido) return '/perfil'
+  // Certificado (36): o presidente abre o lote; a pessoa baixa no próprio perfil.
+  if (aviso.lote) return aviso.tipo === 'certificados_para_assinar' ? `/certificados/${aviso.lote.codigo}` : '/perfil'
   return null
 }
 

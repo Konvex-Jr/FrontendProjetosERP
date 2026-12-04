@@ -4119,7 +4119,7 @@ button.campo-data-btn:focus-visible {
 /* Alocação (35b): o cabeçalho "Pessoa" também fica parado ao rolar para o lado (celular). */
 .alocacao thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--c) }
 
-/* Configurações → Certificado (sessão 36): os dois nomes que assinam. */
+/* Configurações → Certificado (sessão 36): nome e e-mail do professor orientador. */
 .nomes-certificado { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px }
 .nomes-certificado dt { color: var(--mu); font-weight: 500 }
 .nomes-certificado dd { margin: 0; font-weight: 600 }
@@ -4172,7 +4172,7 @@ button.campo-data-btn:focus-visible {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 30mm;
-        padding: 0 24mm 10mm;
+        padding: 0 24mm 6mm;
         text-align: center;
         break-inside: avoid
     }
@@ -4191,4 +4191,42 @@ button.campo-data-btn:focus-visible {
         border-top: 1px solid #0e2340;
         margin-bottom: 6px
     }
+
+    .imp-cert .cert-eletronica {
+        font-size: 9pt;
+        line-height: 1.35;
+        margin-top: 2px
+    }
+
+    .imp-cert .cert-validacao {
+        display: flex;
+        align-items: center;
+        gap: 5mm;
+        border-top: 1px solid #d6dbe3;
+        padding-top: 3mm;
+        font-size: 8.5pt;
+        line-height: 1.45;
+        color: #48515e;
+        break-inside: avoid
+    }
+
+    .imp-cert .cert-qr svg {
+        display: block;
+        width: 22mm;
+        height: 22mm
+    }
+
+    .imp-cert .cert-hash {
+        font-family: ui-monospace, monospace;
+        font-size: 7pt;
+        word-break: break-all
+    }
 }
+
+/* Certificado (sessão 36): telas do lote, do professor e da validação. */
+.lote-cert p + p { margin-top: 4px }
+.lista-cert { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 260px; overflow-y: auto }
+.lista-cert li { display: grid; padding: 8px 12px; border: 1px solid var(--ln); border-radius: 10px }
+.lista-cert small { font-size: 13px }
+.codigo-cert { font-size: 22px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums }
+.cert-hash-tela { font-family: ui-monospace, monospace; font-size: 11px !important; word-break: break-all }

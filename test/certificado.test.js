@@ -1,6 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { avisoDoCertificado, dataPorExtenso, textoAtividades, textoCertificado, textoHoras, textoSemHoras } from '../src/lib/certificado.js'
+import {
+  avisoDoCertificado,
+  codigoDigitado,
+  enderecoValidacao,
+  professorDoCertificado,
+  rotuloSituacao,
+  textoAssinatura,
+  dataPorExtenso,
+  textoAtividades,
+  textoCertificado,
+  textoHoras,
+  textoSemHoras,
+} from '../src/lib/certificado.js'
 
 test('textoHoras: singular, plural e vírgula', () => {
   assert.equal(textoHoras(3.5), '3,5 horas')
@@ -47,4 +59,57 @@ test('avisoDoCertificado: sem horas nenhuma avisa; com tarefas sem horas avisa q
   )
   assert.equal(avisoDoCertificado({ horas: 3, tarefasSemHoras: 1 }), '1 tarefa sem horas estimadas conta como 0.')
   assert.equal(avisoDoCertificado({ horas: 3, tarefasSemHoras: 0 }), '')
+})
+
+test('textoAtividades: título longo é cortado em 80 caracteres com reticências', () => {
+  const longo = 'x'.repeat(120)
+  const t = textoAtividades({ tarefasConcluidas: 1, destaques: [longo] })
+  assert.equal(t, `Concluiu 1 tarefa: ${'x'.repeat(79)}….`)
+})
+
+test('professorDoCertificado: apara, põe o e-mail em minúsculas e recusa vazio ou e-mail inválido', () => {
+  assert.deepEqual(professorDoCertificado({ orientadorNome: ' Rui ', orientadorEmail: ' Rui@Uni.BR ' }), {
+    orientadorNome: 'Rui',
+    orientadorEmail: 'rui@uni.br',
+  })
+  assert.deepEqual(professorDoCertificado({ orientadorNome: '  ', orientadorEmail: 'rui@uni.br' }), {
+    erro: 'Preencha o nome do professor orientador.',
+  })
+  assert.deepEqual(professorDoCertificado({ orientadorNome: 'Rui', orientadorEmail: 'rui' }), {
+    erro: 'Preencha um e-mail válido do professor orientador.',
+  })
+})
+
+test('rotuloSituacao', () => {
+  assert.equal(rotuloSituacao('aguardando_presidente'), 'Aguardando o presidente')
+  assert.equal(rotuloSituacao('aguardando_orientador'), 'Aguardando o professor')
+  assert.equal(rotuloSituacao('disponivel'), 'Disponível')
+  assert.equal(rotuloSituacao('assinado'), 'Assinado')
+})
+
+test('textoAssinatura: data e hora de São Paulo por extenso', () => {
+  assert.equal(
+    textoAssinatura({ nome: 'Paula', em: '2026-12-04T23:30:00.000Z' }),
+    'Assinado eletronicamente por Paula em 4 de dezembro de 2026, às 20h30.',
+  )
+  assert.equal(
+    textoAssinatura({ nome: 'Rui', em: '2026-12-05T02:05:00.000Z' }),
+    'Assinado eletronicamente por Rui em 4 de dezembro de 2026, às 23h05.',
+  )
+})
+
+test('enderecoValidacao: raiz com ou sem barra', () => {
+  assert.equal(enderecoValidacao('https://erp.konvexjr.com.br/', 'AB2C-3D4E-5F6G'), 'https://erp.konvexjr.com.br/#/validar/AB2C-3D4E-5F6G')
+  assert.equal(enderecoValidacao('http://localhost:4173', 'X'), 'http://localhost:4173/#/validar/X')
+})
+
+test('codigoDigitado: só os 6 dígitos', () => {
+  assert.equal(codigoDigitado(' 12 34-56 '), '123456')
+  assert.equal(codigoDigitado('1234567'), '123456')
+})
+
+test('svgDoQr: devolve um SVG', async () => {
+  const { svgDoQr } = await import('../src/lib/qr.js')
+  const svg = await svgDoQr('https://erp.konvexjr.com.br/#/validar/AB2C-3D4E-5F6G')
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 \d+ \d+"/)
 })

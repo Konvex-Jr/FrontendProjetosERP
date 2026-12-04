@@ -191,3 +191,15 @@ it('pedido de período (34a): novidades de aprovado e recusado levam ao próprio
   assert.equal(fraseNovidade({ tipo: 'periodo_recusado', pedido }), 'Seu pedido de período em Execução foi recusado')
   assert.equal(destinoAviso({ tipo: 'periodo_aprovado', pedido }), '/perfil')
 })
+
+describe('avisos do certificado (sessão 36)', () => {
+  const lote = { codigo: 'l1', projeto: 'Site' }
+  it('frase', () => {
+    assert.equal(fraseNovidade({ tipo: 'certificados_para_assinar', lote }), 'Certificados do projeto Site para assinar')
+    assert.equal(fraseNovidade({ tipo: 'certificado_disponivel', lote }), 'Seu certificado do projeto Site está disponível')
+  })
+  it('destino: presidente vai ao lote, pessoa ao perfil', () => {
+    assert.equal(destinoAviso({ tipo: 'certificados_para_assinar', lote }), '/certificados/l1')
+    assert.equal(destinoAviso({ tipo: 'certificado_disponivel', lote }), '/perfil')
+  })
+})
