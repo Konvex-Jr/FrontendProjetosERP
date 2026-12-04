@@ -23,3 +23,9 @@ export function textoAtividades({ tarefasConcluidas, destaques }) {
 
 export const textoSemHoras = n =>
   !n ? '' : n === 1 ? '1 tarefa sem horas estimadas conta como 0.' : `${n} tarefas sem horas estimadas contam como 0.`
+
+/** Aviso do cartão: sem nenhuma hora, o certificado sairia com 0 horas; senão, quantas tarefas ficaram sem horas. */
+export const avisoDoCertificado = ({ horas, tarefasSemHoras }) =>
+  horas === 0
+    ? 'Nenhuma hora registrada: o certificado sairia com 0 horas. Peça ao líder as horas estimadas das suas tarefas.'
+    : textoSemHoras(tarefasSemHoras)

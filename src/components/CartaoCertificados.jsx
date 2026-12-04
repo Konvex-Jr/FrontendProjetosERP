@@ -5,7 +5,7 @@ import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import { longa } from '../lib/cronogramaImpressao'
 import { hojeEmSaoPaulo } from '../lib/cronograma'
-import { textoHoras, textoSemHoras } from '../lib/certificado'
+import { avisoDoCertificado, textoHoras } from '../lib/certificado'
 import { certificados } from '../services/certificados'
 import Esqueleto from './Esqueleto'
 import Ic from './Icon'
@@ -58,7 +58,7 @@ export default function CartaoCertificados() {
               <small>
                 {longa(c.inicio)} a {longa(c.fim)}, {textoHoras(c.horas)}
               </small>
-              {c.tarefasSemHoras > 0 && <small className="certificado-aviso">{textoSemHoras(c.tarefasSemHoras)}</small>}
+              {avisoDoCertificado(c) && <small className="certificado-aviso">{avisoDoCertificado(c)}</small>}
             </div>
             <button
               className="btn btn-g btn-sm"

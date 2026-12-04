@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataPorExtenso, textoAtividades, textoCertificado, textoHoras, textoSemHoras } from '../src/lib/certificado.js'
+import { avisoDoCertificado, dataPorExtenso, textoAtividades, textoCertificado, textoHoras, textoSemHoras } from '../src/lib/certificado.js'
 
 test('textoHoras: singular, plural e vírgula', () => {
   assert.equal(textoHoras(3.5), '3,5 horas')
@@ -34,4 +34,17 @@ test('textoSemHoras', () => {
   assert.equal(textoSemHoras(0), '')
   assert.equal(textoSemHoras(1), '1 tarefa sem horas estimadas conta como 0.')
   assert.equal(textoSemHoras(3), '3 tarefas sem horas estimadas contam como 0.')
+})
+
+test('avisoDoCertificado: sem horas nenhuma avisa; com tarefas sem horas avisa quantas', () => {
+  assert.equal(
+    avisoDoCertificado({ horas: 0, tarefasSemHoras: 0 }),
+    'Nenhuma hora registrada: o certificado sairia com 0 horas. Peça ao líder as horas estimadas das suas tarefas.',
+  )
+  assert.equal(
+    avisoDoCertificado({ horas: 0, tarefasSemHoras: 2 }),
+    'Nenhuma hora registrada: o certificado sairia com 0 horas. Peça ao líder as horas estimadas das suas tarefas.',
+  )
+  assert.equal(avisoDoCertificado({ horas: 3, tarefasSemHoras: 1 }), '1 tarefa sem horas estimadas conta como 0.')
+  assert.equal(avisoDoCertificado({ horas: 3, tarefasSemHoras: 0 }), '')
 })
