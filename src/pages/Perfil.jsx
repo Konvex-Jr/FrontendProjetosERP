@@ -15,6 +15,7 @@ import { minhaConta, pessoas, rotuloStatus } from '../services/pessoas'
 import { cartoesDeLinks } from '../lib/linksPerfil'
 import LogoMarca from '../components/LogosMarcas'
 import CartaoGoogle from '../components/CartaoGoogle'
+import CartaoCertificados from '../components/CartaoCertificados'
 import { horas } from '../services/capacitacoes'
 import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
@@ -570,6 +571,11 @@ export default function Perfil() {
             onMudou={aoMudarPeriodos}
           />
         </div>
+        {meu && (
+          <div className="col-md-6">
+            <CartaoCertificados key={me} />
+          </div>
+        )}
       </div>
       {trocandoFoto && <FotoModal aoFechar={() => setTrocandoFoto(false)} aoSalvo={aoMudarFoto} />}
     </>

@@ -13,6 +13,8 @@ import GradePermissoes from '../components/GradePermissoes'
 import PausasKonvex from '../components/PausasKonvex'
 import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
+import { certificados } from '../services/certificados'
+import { professorDoCertificado } from '../lib/certificado'
 import { textoLimiteSobrecarga } from '../lib/avisos'
 import { lerPosicao } from '../lib/periodos'
 
@@ -35,7 +37,7 @@ export function dadosDaTela(contexto) {
   return {
     chave: `configuracoes:${veGrade ? 'grade' : 'sem-grade'}:${veAvisos ? 'avisos' : 'sem-avisos'}`,
     carregar: async () => {
-      const [areas, cargos, senioridades, grade, classes, avisos, pausas] = await Promise.all([
+      const [areas, cargos, senioridades, grade, classes, avisos, pausas, certificado] = await Promise.all([
         configuracoes.areas(),
         configuracoes.cargos(),
         configuracoes.senioridades(),
@@ -44,8 +46,10 @@ export function dadosDaTela(contexto) {
         veAvisos ? configAvisos.obter() : null,
         // Pausas e feriados (33a): a aba é de quem tem `config.estrutura`, como Avisos.
         veAvisos ? servicoPausas.listar() : null,
+        // Professor orientador do certificado (36): mesma permissão.
+        veAvisos ? certificados.config() : null,
       ])
-      return { areas, cargos, senioridades, grade, classes, avisos, pausas }
+      return { areas, cargos, senioridades, grade, classes, avisos, pausas, certificado }
     },
   }
 }
@@ -67,7 +71,7 @@ export default function Configuracoes() {
       </>
     )
 
-  const { areas, cargos, senioridades, grade, classes = [], avisos, pausas } = dados
+  const { areas, cargos, senioridades, grade, classes = [], avisos, pausas, certificado } = dados
   const nomeArea = codigo => areas.find(a => a.codigo === codigo)?.nome || '—'
 
   const salvar = async (acao, sucesso) => {
@@ -203,6 +207,30 @@ export default function Configuracoes() {
       v => salvar(() => configAvisos.salvar(Number(v.limiteSobrecarga)), 'Limite salvo'),
     )
 
+  const editarCertificado = () =>
+    form(
+      'Professor orientador',
+      [
+        { k: 'orientadorNome', l: 'Nome', maxLength: 120, h: 'Sai no certificado, abaixo da assinatura do professor.' },
+        {
+          k: 'orientadorEmail',
+          l: 'E-mail',
+          t: 'email',
+          maxLength: 200,
+          h: 'Recebe o link para assinar depois do presidente. Pode ser o e-mail da faculdade.',
+        },
+      ],
+      { orientadorNome: certificado?.orientadorNome ?? '', orientadorEmail: certificado?.orientadorEmail ?? '' },
+      v => {
+        const professor = professorDoCertificado(v)
+        if (professor.erro) {
+          alerts.error('Não foi possível salvar', professor.erro)
+          return false
+        }
+        return salvar(() => certificados.salvarConfig(professor), 'Professor salvo')
+      },
+    )
+
   const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
   // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
   const excluirSenioridade = async s => {
@@ -303,6 +331,26 @@ export default function Configuracoes() {
               <small className="d-block">Quem passar deste número aparece em “Equipe” no sininho de gerentes e diretores.</small>
             </div>
             {editarBotao(editarLimite)}
+          </div>
+        ) : (
+          <Esqueleto />
+        )
+      ) : aba === 'certificado' ? (
+        certificado ? (
+          <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
+            <div className="me-auto">
+              <dl className="mb-1 nomes-certificado">
+                <dt>Professor orientador</dt>
+                <dd>{certificado.orientadorNome || 'Não informado'}</dd>
+                <dt>E-mail</dt>
+                <dd>{certificado.orientadorEmail || 'Não informado'}</dd>
+              </dl>
+              <small className="d-block">
+                Assina os certificados pelo link que recebe por e-mail, depois do presidente. O presidente é quem tem o cargo de posição 1.
+                Sem o professor, o presidente não consegue assinar.
+              </small>
+            </div>
+            {editarBotao(editarCertificado)}
           </div>
         ) : (
           <Esqueleto />

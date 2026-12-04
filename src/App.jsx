@@ -1,10 +1,11 @@
 import { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import TelaAviso from './components/TelaAviso'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import {
+  AssinarCertificados,
   Biblioteca,
+  CertificadoLote,
   Capacitacoes,
   CompletarPerfil,
   Configuracoes,
@@ -18,6 +19,8 @@ import {
   Projeto,
   Projetos,
   Tarefas,
+  TelaAviso,
+  ValidarCertificado,
 } from './paginas'
 
 // As páginas (arquivos separados, baixados sob demanda) estão em src/paginas.js. O Login fica no pacote de entrada.
@@ -37,6 +40,23 @@ export default function App() {
         element={
           <Suspense fallback={null}>
             <CriarSenha />
+          </Suspense>
+        }
+      />
+      {/* Certificado (sessão 36): o professor orientador assina e qualquer pessoa valida, sem login. */}
+      <Route
+        path="/assinar/:token"
+        element={
+          <Suspense fallback={null}>
+            <AssinarCertificados />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/validar/:codigo?"
+        element={
+          <Suspense fallback={null}>
+            <ValidarCertificado />
           </Suspense>
         }
       />
@@ -78,6 +98,7 @@ export default function App() {
         <Route path="perfil" element={<Perfil />} />
         <Route path="perfil/:codigo" element={<Perfil />} />
         <Route path="configuracoes" element={<Configuracoes />} />
+        <Route path="certificados/:lote" element={<CertificadoLote />} />
         {/* Endereço desconhecido (logado): tela "página não existe"; sem login, o Layout manda ao /login. */}
         <Route path="*" element={<TelaAviso tipo="inexistente" />} />
       </Route>

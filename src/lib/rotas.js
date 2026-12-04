@@ -1,8 +1,9 @@
 /**
  * Telas que toda pessoa logada abre mesmo sem item no menu: o perfil abre pelo avatar do topo (sessão 22);
- * a agenda saiu do menu em 25/11 e o endereço antigo (favoritos) leva ao Dashboard (`App.jsx`).
+ * a agenda saiu do menu em 25/11 e o endereço antigo (favoritos) leva ao Dashboard (`App.jsx`); o lote de
+ * certificados (36) abre pelo perfil e pelo e-mail do presidente (a API recusa quem não é presidente).
  */
-const SEMPRE_LIBERADAS = ['perfil', 'agenda']
+const SEMPRE_LIBERADAS = ['perfil', 'agenda', 'certificados']
 
 /** Seções que existem no sistema (primeiro trecho do caminho). As de fora mostram a tela "página não existe". */
 const SECOES = [
@@ -16,6 +17,7 @@ const SECOES = [
   'usuarios',
   'perfil',
   'configuracoes',
+  'certificados',
 ]
 
 /** A seção (primeiro trecho do caminho, sem "/") pode abrir? Início sempre; outras só se vieram no menu (`nav`). */
