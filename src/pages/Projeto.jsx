@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { definirProjetoDaAjuda } from '../lib/ajudaContexto'
 import { fm, hj } from '../lib/utils'
 import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
@@ -186,6 +187,15 @@ export default function Projeto() {
   useEffect(() => {
     if (pt === 'requisitos' && comRequisitos) recarregarRequisitos()
   }, [pt, comRequisitos, recarregarRequisitos])
+  // Ajuda do Dash (29b): os tutoriais desta tela seguem o papel neste projeto.
+  const organizaAqui =
+    !!dados?.projeto &&
+    !dados.projeto.cartao &&
+    papelNasTarefas({ me, gestao: pode('tarefas.gerirTodas'), projeto: dados.projeto }).organiza
+  useEffect(() => {
+    definirProjetoDaAjuda({ organiza: organizaAqui })
+    return () => definirProjetoDaAjuda(null)
+  }, [organizaAqui])
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />

@@ -62,3 +62,27 @@ export function validarSugestao({ tipo, texto }) {
   if (limpo.length > TEXTO_SUGESTAO_MAXIMO) return `A sugestão passa de ${TEXTO_SUGESTAO_MAXIMO} caracteres.`
   return null
 }
+
+const MARGEM = 12
+
+/**
+ * Onde o balão do passeio fica: embaixo do alvo se cabe, senão em cima; sempre dentro da tela, com 12 px de margem.
+ * `alvo` = getBoundingClientRect; `balao` e `tela` = { largura, altura }.
+ */
+export function posicaoDoBalao(alvo, balao, tela) {
+  const cabeEmbaixo = alvo.bottom + MARGEM + balao.altura <= tela.altura - MARGEM
+  const top = cabeEmbaixo ? alvo.bottom + MARGEM : Math.max(MARGEM, alvo.top - MARGEM - balao.altura)
+  const left = Math.min(Math.max(alvo.left, MARGEM), Math.max(MARGEM, tela.largura - balao.largura - MARGEM))
+  return { top, left, lado: cabeEmbaixo ? 'baixo' : 'cima' }
+}
+
+/** Nome da tela no painel do Dash. */
+export const NOME_DA_TELA = {
+  dashboard: 'Dashboard',
+  tarefas: 'Tarefas',
+  projetos: 'Projetos',
+  projeto: 'Projeto',
+  capacitacoes: 'Capacitações',
+  biblioteca: 'Biblioteca',
+  perfil: 'Meu perfil',
+}

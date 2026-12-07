@@ -118,3 +118,27 @@ test('validarSugestao segue as regras do servidor', () => {
   assert.equal(validarSugestao({ tipo: 'melhoria', texto: 'a'.repeat(2000) }), null)
   assert.match(validarSugestao({ tipo: 'bug', texto: 'x' }), /tipo/i)
 })
+
+test('o Layout carrega a ajuda só sob demanda (fora do pacote de entrada)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const layout = readFileSync('src/components/Layout.jsx', 'utf8')
+  assert.match(layout, /lazy\(\(\) => import\('\.\/ajuda\/Ajuda'\)\)/)
+  assert.doesNotMatch(layout, /^import .*ajuda/m)
+})
+
+test('posicaoDoBalao: embaixo do alvo quando cabe, em cima quando não; sempre dentro da tela', async () => {
+  const { posicaoDoBalao } = await import('../src/lib/ajuda.js')
+  const tela = { largura: 1280, altura: 800 }
+  const balao = { largura: 380, altura: 180 }
+  const embaixo = posicaoDoBalao({ top: 100, bottom: 140, left: 50, right: 250 }, balao, tela)
+  assert.deepEqual(embaixo, { top: 152, left: 50, lado: 'baixo' })
+  const emCima = posicaoDoBalao({ top: 700, bottom: 760, left: 1200, right: 1260 }, balao, tela)
+  assert.deepEqual(emCima, { top: 508, left: 1280 - 380 - 12, lado: 'cima' })
+  // Celular: balão mais largo que a folga vira a largura da tela menos as margens.
+  const celular = posicaoDoBalao(
+    { top: 300, bottom: 340, left: 10, right: 60 },
+    { largura: 351, altura: 180 },
+    { largura: 375, altura: 700 },
+  )
+  assert.equal(celular.left, 12)
+})
