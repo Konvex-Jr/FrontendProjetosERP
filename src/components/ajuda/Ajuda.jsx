@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
 import { PASSEIOS, TUTORIAIS } from '../../ajuda/conteudo'
-import { NOME_DA_TELA, lideraAlgum, proximaAjuda, rotaSemDados, telaDaRota, tutoriaisDaPessoa } from '../../lib/ajuda'
+import { NOME_DA_TELA, lideraAlgum, proximaAjuda, rotaAoComecar, rotaSemDados, telaDaRota, tutoriaisDaPessoa } from '../../lib/ajuda'
 import { EVENTO_AJUDA_LIMPA, projetoDaAjuda } from '../../lib/ajudaContexto'
 import { ajuda } from '../../services/ajuda'
 import '../../styles/ajuda.css'
@@ -23,8 +23,14 @@ const rosto = import.meta.env.BASE_URL + 'assets/dash/dash-rosto.webp'
  */
 export default function Ajuda({ me, parabensOcupado }) {
   const { D, pode } = useApp()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
   const tela = telaDaRota(pathname)
+  // Chegou por link de fora (`?tarefa=`): nada abre sozinho nesta rota, nem depois que a tela limpa o parâmetro
+  // e abre a ficha. Ao trocar de rota, volta ao normal. (Ajuste do estado durante o render, sem efeito.)
+  const [adiadaEm, setAdiadaEm] = useState(null)
+  if (/[?&]tarefa=/.test(search) && adiadaEm !== pathname) setAdiadaEm(pathname)
+  else if (adiadaEm && adiadaEm !== pathname && !/[?&]tarefa=/.test(search)) setAdiadaEm(null)
   const [vistas, setVistas] = useState(null)
   // Aberto pela pessoa (painel, tutorial, lista, sugestão, refazer o passeio); vale só na rota em que abriu.
   const [modo, setModo] = useState(null)
@@ -61,7 +67,15 @@ export default function Ajuda({ me, parabensOcupado }) {
 
   // Trocar de tela fecha o que a pessoa abriu; o que aparece sozinho é calculado a cada render (sem estado).
   const aberto = modo && modo.rota === pathname ? modo.tipo : null
-  const automatico = aberto ? null : proximaAjuda({ vistas, parabensAberto: parabensOcupado, tela, temPasseio: !!PASSEIOS[tela] })
+  const automatico = aberto
+    ? null
+    : proximaAjuda({
+        vistas,
+        parabensAberto: parabensOcupado,
+        tela,
+        temPasseio: !!PASSEIOS[tela],
+        adiada: adiadaEm === pathname,
+      })
   const comPasseio = aberto === 'passeio' || automatico === 'passeio'
   const abrir = (tipo, extra = {}) => setModo({ tipo, rota: pathname, ...extra })
   const fechar = () => setModo(null)
@@ -82,6 +96,9 @@ export default function Ajuda({ me, parabensOcupado }) {
     // "Começar o passeio" só grava as boas-vindas: o passeio da tela aparece em seguida, sozinho.
     if (escolha === 'agora-nao') marcar('boas-vindas', 'passeios:desligados')
     else marcar('boas-vindas')
+    // Tela sem passeio: o botão leva ao Dashboard, onde o passeio começa.
+    const destino = escolha === 'passeio' && rotaAoComecar(tela, PASSEIOS)
+    if (destino) navigate(destino)
   }
 
   // Calculado a cada render (poucos itens): na página do projeto, vale o papel no projeto aberto.

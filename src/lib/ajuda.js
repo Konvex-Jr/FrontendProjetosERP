@@ -36,20 +36,29 @@ export function tutoriaisDaPessoa(tutoriais, ctx) {
     .filter(t => t.passos.length > 0)
 }
 
-/** A pessoa lidera algum projeto ativo (pelos projetos que o app já carregou). */
+// Mesmos status ativos de `STATUS_ATIVOS` (services/projetos.js), sem puxar o serviço para cá.
+const ATIVOS = ['em_execucao', 'atencao', 'bloqueado']
+
+/** A pessoa lidera algum projeto ativo (pelos projetos que o app já carregou; status crus da API). */
 export function lideraAlgum(projetos, me) {
-  return !!me && (projetos || []).some(p => p.liderId === me && p.status === 'ativo')
+  return !!me && (projetos || []).some(p => p.liderId === me && ATIVOS.includes(p.status))
 }
 
 /**
  * O que o Dash mostra sozinho agora. Nunca junto dos parabéns; antes de saber as vistas, nada.
- * `vistas`: Set de chaves ou null (ainda carregando).
+ * `vistas`: Set de chaves ou null (ainda carregando). `adiada`: a pessoa chegou por um link de fora (`?tarefa=`,
+ * de aviso ou e-mail) e está na ficha que veio abrir; a ajuda espera a próxima tela.
  */
-export function proximaAjuda({ vistas, parabensAberto, tela, temPasseio }) {
-  if (!vistas || parabensAberto) return null
+export function proximaAjuda({ vistas, parabensAberto, tela, temPasseio, adiada }) {
+  if (!vistas || parabensAberto || adiada) return null
   if (!vistas.has('boas-vindas')) return 'boas-vindas'
   if (!tela || !temPasseio || vistas.has('passeios:desligados') || vistas.has(`passeio:${tela}`)) return null
   return 'passeio'
+}
+
+/** "Começar o passeio" numa tela sem passeio (Pessoas, Configurações...) leva ao Dashboard; null = fica. */
+export function rotaAoComecar(tela, passeios) {
+  return tela && passeios[tela] ? null : '/'
 }
 
 export const TEXTO_SUGESTAO_MAXIMO = 2000

@@ -11,10 +11,13 @@
  *   6. troca de conta na mesma aba (Caio -> Bia): as boas-vindas são da Bia; fechar com Esc não desliga os
  *      passeios (o do Dashboard aparece em seguida)
  *   7. 375 px, tema escuro: balão do passeio e tutorial dentro da tela, sem rolagem lateral
+ *   8. link de fora (`?tarefa=`) com o Caio sem chaves: a ficha abre e nada do Dash por cima; a próxima tela traz
+ *      as boas-vindas
+ *   9. a diretora entra em Configurações (sem passeio): "Começar o passeio" leva ao Dashboard
  *
  * Pré-requisitos: dados fictícios no backend de dev (banco no container konvex-dev-db-1) e Playwright à parte:
  *   API_URL=http://localhost:5002 APP_URL=http://localhost:5173 node e2e/ajuda-29b.mjs
- * No início, o aniversário do Caio vai para hoje e Caio, Lia e Bia perdem as chaves da ajuda (os demais ficam como quem já viu). No fim, todos voltam a
+ * No início, o aniversário do Caio vai para hoje e Caio, Lia e Bia perdem (a diretora perde no passo 9) as chaves da ajuda (os demais ficam como quem já viu). No fim, todos voltam a
  * ficar como quem já viu, para os outros scripts, e o Caio volta ao nascimento de antes. Pode rodar de novo.
  */
 import { mkdirSync } from 'node:fs'
@@ -277,6 +280,46 @@ try {
     exigir(await semRolagemLateral(p), 'rolagem lateral com o tutorial aberto')
     await p.screenshot({ path: `${PRINTS}ajuda-29b-375-tutorial.png` })
     await cel.close()
+  })
+
+  await passo('8. link de fora (?tarefa=): a ficha abre e a ajuda espera a próxima tela', async () => {
+    sql(`DELETE FROM ajuda_vistas WHERE usuario_codigo = (SELECT codigo FROM usuarios WHERE email = '${CAIO}')`)
+    const [tarefa, projeto] = sql(
+      `SELECT t.codigo || '|' || t.projeto_codigo FROM tarefas t JOIN tarefa_responsaveis r ON r.tarefa_codigo = t.codigo JOIN usuarios u ON u.codigo = r.usuario_codigo WHERE u.email = '${CAIO}' AND t.excluida_em IS NULL AND t.status <> 'concluida' LIMIT 1`,
+    ).split('|')
+    exigir(tarefa && projeto, 'Caio sem tarefa aberta nos dados fictícios')
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const p = await c.newPage()
+    paginaAtual = p
+    await ir(p, `/tarefas?tarefa=${tarefa}&projeto=${projeto}`)
+    await p.waitForSelector('input[type=email]', { timeout: 15000 })
+    await preencherLogin(p, CAIO)
+    const ficha = p.getByRole('dialog', { name: 'Detalhes da tarefa' })
+    await ficha.waitFor({ timeout: 15000 })
+    await p.waitForTimeout(2500)
+    exigir((await boasVindas(p).count()) === 0 && (await balao(p).count()) === 0, 'a ajuda abriu por cima da ficha da tarefa')
+    await p.keyboard.press('Escape')
+    await ficha.waitFor({ state: 'detached', timeout: 5000 })
+    await ir(p, '/capacitacoes')
+    await boasVindas(p).waitFor({ timeout: 8000 })
+    await c.close()
+  })
+
+  await passo('9. "Começar o passeio" numa tela sem passeio leva ao Dashboard', async () => {
+    sql(`DELETE FROM ajuda_vistas WHERE usuario_codigo = (SELECT codigo FROM usuarios WHERE email = '${DIRETORA[0]}')`)
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const p = await c.newPage()
+    paginaAtual = p
+    await ir(p, '/configuracoes')
+    await p.waitForSelector('input[type=email]', { timeout: 15000 })
+    await preencherLogin(p, ...DIRETORA)
+    await boasVindas(p).waitFor({ timeout: 10000 })
+    exigir(p.url().includes('/configuracoes'), `URL antes: ${p.url()}`)
+    await p.getByRole('button', { name: 'Começar o passeio' }).click()
+    await balao(p).waitFor({ timeout: 8000 })
+    exigir((await tituloDoBalao(p)) === 'O menu', `primeiro passo: "${await tituloDoBalao(p)}"`)
+    exigir(/#\/$/.test(p.url()), `URL depois: ${p.url()}`)
+    await c.close()
   })
 } finally {
   await browser.close()

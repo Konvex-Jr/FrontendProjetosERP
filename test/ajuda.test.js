@@ -4,6 +4,7 @@ import {
   lideraAlgum,
   passosVisiveis,
   proximaAjuda,
+  rotaAoComecar,
   rotaSemDados,
   telaDaRota,
   tutoriaisDaPessoa,
@@ -89,10 +90,13 @@ test('tutoriaisDaPessoa: aprovar aparece para quem lidera algum projeto e some p
 test('lideraAlgum: só projeto ativo liderado pela pessoa conta', () => {
   const projetos = [
     { id: 'p1', liderId: 'u-1', status: 'concluido' },
-    { id: 'p2', liderId: 'u-2', status: 'ativo' },
+    { id: 'p2', liderId: 'u-2', status: 'em_execucao' },
   ]
   assert.equal(lideraAlgum(projetos, 'u-1'), false)
-  assert.equal(lideraAlgum([...projetos, { id: 'p3', liderId: 'u-1', status: 'ativo' }], 'u-1'), true)
+  // Status reais da API: em_execucao, atencao e bloqueado contam como ativos.
+  for (const status of ['em_execucao', 'atencao', 'bloqueado'])
+    assert.equal(lideraAlgum([...projetos, { id: 'p3', liderId: 'u-1', status }], 'u-1'), true, status)
+  assert.equal(lideraAlgum([{ id: 'p4', liderId: 'u-1', status: 'arquivado' }], 'u-1'), false)
   assert.equal(lideraAlgum(null, 'u-1'), false)
   assert.equal(lideraAlgum(projetos, null), false)
 })
@@ -109,6 +113,12 @@ test('proximaAjuda: parabéns primeiro, depois boas-vindas, depois o passeio da 
   assert.equal(proximaAjuda({ ...base, vistas: viuBoasVindas, tela: null }), null)
   // Vistas ainda não carregadas: nada aparece.
   assert.equal(proximaAjuda({ ...base, vistas: null }), null)
+})
+
+test('proximaAjuda: chegada por link de fora (?tarefa=) adia boas-vindas e passeio', () => {
+  const base = { vistas: new Set(), parabensAberto: false, tela: 'tarefas', temPasseio: true, adiada: true }
+  assert.equal(proximaAjuda(base), null)
+  assert.equal(proximaAjuda({ ...base, vistas: new Set(['boas-vindas']) }), null)
 })
 
 test('validarSugestao segue as regras do servidor', () => {
@@ -166,4 +176,11 @@ test('linhaSugestao: data e hora de São Paulo, tipo escrito e tela', async () =
     linhaSugestao({ codigo: 's2', tipo: 'melhoria', texto: 'y', tela: '', autorNome: 'Bia', criadaEm: '2026-12-10T12:00:00Z' }).tela,
     'Não informada',
   )
+})
+
+test('rotaAoComecar: tela sem passeio leva ao Dashboard; com passeio fica', () => {
+  const passeios = { dashboard: [1], tarefas: [1] }
+  assert.equal(rotaAoComecar('tarefas', passeios), null)
+  assert.equal(rotaAoComecar(null, passeios), '/')
+  assert.equal(rotaAoComecar('pessoas', passeios), '/')
 })
