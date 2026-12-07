@@ -13,7 +13,7 @@ export function CamposClientes({ valor, aoMudar }) {
   return (
     <div className="clientes-form">
       <div className="form-label mb-0">Clientes</div>
-      <small className="d-block">Telefone e e-mail só a diretoria vê; a equipe vê o nome e a empresa.</small>
+      <small className="d-block">Telefone e e-mail: só a diretoria vê.</small>
       {lista.map((c, i) => (
         <fieldset className="clientes-linha" key={i}>
           <legend className="visually-hidden">Cliente {i + 1}</legend>

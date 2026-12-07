@@ -155,10 +155,7 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
           >
             <div className="modal-body">
               <h3 className="h5 fw-bold mb-1">Colunas do quadro</h3>
-              <p className="text-muted small mb-3">
-                De 3 a 12 colunas. A de entrada recebe as tarefas novas. Em análise e Concluído são fixas (a aprovação usa as duas): dá para
-                mudar o nome e a cor, não excluir nem mover.
-              </p>
+              <p className="text-muted small mb-3">De 3 a 12 colunas. Em análise e Concluído são fixas: mudam só nome e cor.</p>
               <div className="cl-lista">
                 {rascunho.map((c, i) => {
                   const presa = fixa(c)

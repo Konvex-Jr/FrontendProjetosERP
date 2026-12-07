@@ -91,9 +91,7 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
               <div className="modal-content">
                 <div className="modal-body">
                   <h3 className="h5 fw-bold mb-1">Lixeira</h3>
-                  <p className="text-muted small mb-3">
-                    Tarefas excluídas ficam 7 dias aqui. Depois são apagadas de vez, com anexos e comentários.
-                  </p>
+                  <p className="text-muted small mb-3">Tarefas excluídas ficam aqui por 7 dias.</p>
                   <ul className="lixeira-lista">
                     {itens.map(i => (
                       <li key={i.codigo}>

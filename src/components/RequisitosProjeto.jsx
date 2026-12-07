@@ -34,7 +34,7 @@ export default function RequisitosProjeto({ pid, projeto, lista, tarefas, organi
           l: 'Texto',
           t: 'textarea',
           rows: 5,
-          h: 'Para criar vários de uma vez, separe por ponto e vírgula (;) ou escreva um por linha. O código sai sozinho em sequência.',
+          h: 'Vários de uma vez: um por linha ou separados por ;',
         },
       ],
       { tipo: 'RF', texto: '' },
@@ -64,7 +64,7 @@ export default function RequisitosProjeto({ pid, projeto, lista, tarefas, organi
   const editar = r =>
     form(
       `Editar ${rotulo(r)}`,
-      [{ k: 'texto', l: 'Texto', t: 'textarea', rows: 5, maxLength: MAX_TEXTO, h: 'O tipo e o código não mudam.' }],
+      [{ k: 'texto', l: 'Texto', t: 'textarea', rows: 5, maxLength: MAX_TEXTO }],
       { texto: r.texto },
       async v => {
         try {
@@ -97,10 +97,7 @@ export default function RequisitosProjeto({ pid, projeto, lista, tarefas, organi
   return (
     <div className="req">
       <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <small className="me-auto">
-          RF funcional, RNF não funcional, RN regra de negócio e AC critério de aceite. Ligue as tarefas aos requisitos pela ficha da
-          tarefa; o cronograma e o PDF mostram a ligação.
-        </small>
+        <small className="me-auto">RF funcional, RNF não funcional, RN regra de negócio, AC critério de aceite.</small>
         {ordenados.length > 0 && (
           <button className="btn btn-g" onClick={() => setPdf(true)}>
             <Ic k="download" />

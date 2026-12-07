@@ -85,13 +85,12 @@ export default function Pessoas() {
       p ? 'Editar pessoa' : 'Nova pessoa',
       [
         { k: 'nome', l: 'Nome' },
-        { k: 'email', l: 'E-mail', t: 'email', ...(p ? {} : { h: 'A pessoa recebe neste e-mail um convite para criar a própria senha.' }) },
+        { k: 'email', l: 'E-mail', t: 'email', ...(p ? {} : { h: 'Recebe o convite para criar a senha.' }) },
         {
           k: 'status',
           l: 'Status',
           o: STATUS_PESSOA.slice(0, 2),
           s: () => !p,
-          h: 'Trainee recebe as permissões do conjunto "Trainee" (Configurações → Permissões). Só se entra como trainee no cadastro. O que cada pessoa pode vem do cargo, lançado nas Áreas do perfil.',
         },
         { k: 'codigoSenioridade', l: 'Senioridade', o: senioridades.map(s => [s.codigo, s.nome]) },
         { k: 'dataEntrada', l: 'Data de entrada na EJ', t: 'date', opt: true },
@@ -103,7 +102,6 @@ export default function Pessoas() {
           opt: true,
           max: iso(new Date()),
           s: () => Boolean(p) && p.status !== 'trainee',
-          h: 'Gravado ao passar de Trainee para Ativo; corrija aqui se precisar.',
         },
         // Nascimento (34a): a pessoa preenche no próprio perfil; a gestão só corrige o de quem já existe.
         { k: 'nascimento', l: 'Data de nascimento', t: 'date', opt: true, max: iso(new Date()), s: () => Boolean(p) },
@@ -179,7 +177,7 @@ export default function Pessoas() {
           t: 'date',
           opt: true,
           s: v => SAIDA.includes(v.status),
-          h: 'Encerra as participações em projetos abertos. A pessoa e o histórico continuam registrados.',
+          h: 'Sai das equipes dos projetos; o histórico fica.',
         },
         {
           k: 'motivoSaida',
@@ -187,7 +185,6 @@ export default function Pessoas() {
           t: 'textarea',
           maxLength: 500,
           s: v => pedeMotivoSaida(p.status, v.status),
-          h: 'Obrigatório. Aparece no perfil da pessoa (até 500 caracteres).',
         },
       ],
       { status: p.status, dataSaida: '', motivoSaida: '' },
@@ -214,6 +211,12 @@ export default function Pessoas() {
   // Convite pendente = reenvia o convite; com senha = link de redefinição. A gestão nunca vê o link nem a senha.
   const enviarLink = async p => {
     if (enviandoLink.current) return
+    const ok = await alerts.confirm({
+      title: p.convitePendente ? 'Reenviar convite?' : 'Enviar link de redefinição?',
+      text: `Para ${p.email}.`,
+      confirmText: 'Enviar',
+    })
+    if (!ok) return
     enviandoLink.current = true
     try {
       const { enviado, tipo } = await pessoas.enviarLinkSenha(p.codigo)
@@ -331,13 +334,7 @@ export default function Pessoas() {
         )}
       </PageBar>
       {!senioridades.length && <p className="text-mu">Cadastre uma senioridade em Configurações antes de criar pessoas.</p>}
-      <Table
-        cols={colunas}
-        rows={linhas}
-        filtros={filtros}
-        itens={['pessoa', 'pessoas']}
-        vazio="Ninguém cadastrado ainda. Use “Nova pessoa”."
-      />
+      <Table cols={colunas} rows={linhas} filtros={filtros} itens={['pessoa', 'pessoas']} vazio="Ninguém cadastrado." />
     </>
   )
 }

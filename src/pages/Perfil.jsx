@@ -108,7 +108,6 @@ function InterruptorEmail({ inicial, aoGravar }) {
       <label className="form-check-label" htmlFor="avisos-email">
         Receber avisos por e-mail
       </label>
-      <small className="d-block">Tarefa recebida, aprovação, devolução e prazos chegam no seu e-mail da Konvex.</small>
     </div>
   )
 }
@@ -158,7 +157,6 @@ function CartaoOcupacao({ codigo, inicial }) {
               <small>Sem tarefas abertas neste período.</small>
             )}
           </div>
-          <small className="text-mu d-block mt-2">Abertas: o intervalo do início ao prazo cruza o período. Atrasadas contam sempre.</small>
         </>
       )}
     </div>
@@ -262,7 +260,7 @@ export default function Perfil() {
                 value={v.ingresso || ''}
                 onChange={e => set('ingresso', mascararIngresso(e.target.value))}
               />
-              <small className="text-muted">Ex.: 2025/1 para o primeiro semestre de 2025.</small>
+              <small className="text-muted">Ex.: 2025/1</small>
             </label>
           ),
         },

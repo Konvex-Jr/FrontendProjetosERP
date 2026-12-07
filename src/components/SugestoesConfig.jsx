@@ -24,7 +24,7 @@ export default function SugestoesConfig() {
       rows={(dados.sugestoes || []).map(linhaSugestao)}
       itens={['sugestão', 'sugestões']}
       porPagina={20}
-      vazio="Nenhuma sugestão ainda. Quando alguém mandar uma pelo Dash, ela aparece aqui."
+      vazio="Nenhuma sugestão ainda."
     />
   )
 }

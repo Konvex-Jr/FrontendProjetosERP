@@ -55,9 +55,7 @@ export default function Resumo() {
         <Seg items={AGRUPAR} value={agrupar} onChange={setAgrupar} />
       </div>
       {antesDoHistorico(intervalo.de) && (
-        <p className="text-mu small">
-          Antes de 29/11/2026, Criadas conta pela data de início da tarefa, e análise, aprovação e devolução não foram registradas.
-        </p>
+        <p className="text-mu small">Antes de 29/11/2026, análise, aprovação e devolução não foram registradas.</p>
       )}
       {carregando && !dados ? (
         <Esqueleto />

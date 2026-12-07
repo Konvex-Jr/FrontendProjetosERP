@@ -33,7 +33,6 @@ export default function Login() {
       <form onSubmit={send}>
         <div>
           <h2>Que bom te ver!</h2>
-          <small>Entre com seu e-mail da Konvex e sua senha.</small>
         </div>
         <label>
           E-mail

@@ -38,7 +38,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
   }
 
   const camposComuns = [
-    { k: 'funcao', l: 'Função no projeto', opt: true, h: 'Ex.: Gerente de projeto, Desenvolvedor, Consultor.' },
+    { k: 'funcao', l: 'Função no projeto', opt: true, h: 'Ex.: Desenvolvedor.' },
     { k: 'responsabilidades', l: 'Responsabilidades', t: 'textarea', opt: true },
   ]
 
@@ -52,7 +52,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
     form(
       'Adicionar à equipe',
       [
-        { k: 'codigoUsuario', l: 'Pessoa', o: opcoes, h: 'Ao lado do nome, as tarefas abertas na semana atual.' },
+        { k: 'codigoUsuario', l: 'Pessoa', o: opcoes },
         ...camposComuns,
         { k: 'dataEntrada', l: 'Entrada no projeto', t: 'date', opt: true, h: 'Vazio = hoje.' },
       ],
@@ -99,7 +99,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
           l: 'Saída do projeto',
           t: 'date',
           opt: true,
-          h: 'Vazio = hoje. A participação continua no histórico do projeto.',
+          h: 'Vazio = hoje.',
         },
       ],
       { dataSaida: '' },
@@ -177,12 +177,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
           </button>
         )}
       </div>
-      <Table
-        cols={colsAtivas}
-        rows={ativas}
-        reiniciarAoIncluir
-        vazio={gestor ? 'Ninguém na equipe ainda. Use “Adicionar pessoa”.' : 'Ninguém na equipe atual.'}
-      />
+      <Table cols={colsAtivas} rows={ativas} reiniciarAoIncluir vazio={gestor ? 'Ninguém na equipe.' : 'Ninguém na equipe atual.'} />
       {encerradas.length > 0 && (
         <>
           <h3 className="h6 fw-bold mt-4">Histórico da equipe</h3>

@@ -32,7 +32,6 @@ export default function OcupacaoSemana() {
   return (
     <section className="card card-body mb-3" aria-label="Quem está livre">
       <h2>Quem está livre</h2>
-      <p className="text-mu small mb-2">Tarefas abertas nesta semana, da pessoa mais livre para a mais cheia.</p>
       {!dados.length ? (
         <small>Ninguém na EJ.</small>
       ) : (

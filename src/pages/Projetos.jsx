@@ -37,8 +37,8 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
   const opcoes = (itens, ok) => [['', '—'], ...itens.filter(ok).map(i => [i.codigo, i.nome])]
   return [
     { k: 'nome', l: 'Nome' },
-    { k: 'tipo', l: 'Tipo', o: TIPOS_PROJETO, h: 'Interno é da Konvex e fica numa área; cliente é para quem a Konvex trabalha.' },
-    { k: 'referencia', l: 'Referência', opt: true, h: 'Código curto do projeto, ex.: PRJ-2026-01.' },
+    { k: 'tipo', l: 'Tipo', o: TIPOS_PROJETO },
+    { k: 'referencia', l: 'Referência', opt: true, h: 'Ex.: PRJ-2026-01.' },
     // Classe (31b): obrigatória no projeto novo; no antigo sem classe, a edição segue sem exigir.
     {
       k: 'codigoClasse',
@@ -46,7 +46,6 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
       o: [['', '—'], ...classes.map(c => [c.codigo, c.nome])],
       opt: !novo,
       s: () => !geral,
-      h: 'Tipo de entrega: landing page, CRM, SaaS... A lista fica em Configurações.',
     },
     // Clientes (31b): só quem tem clientes.ver edita (telefone e e-mail são da diretoria).
     {
@@ -68,14 +67,13 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
       l: 'Líder',
       o: opcoes(lista, u => u.naEj && u.status !== 'trainee'),
       s: () => novo,
-      h: 'Entra na equipe junto. Depois, a troca é pela aba Equipe.',
+      h: 'Entra na equipe junto.',
     },
     {
       k: 'codigoArea',
       l: 'Área',
       o: opcoes(areas, a => a.ativa),
       opt: !novo,
-      h: 'Obrigatória ao criar (31b). Quem tem acesso pelo cargo abre os projetos da sua área.',
     },
     {
       k: 'codigosMembros',
@@ -83,7 +81,7 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
       c: (lista || []).filter(u => u.naEj).map(u => ({ id: u.codigo, nome: u.nome })),
       s: () => novo,
       opt: true,
-      h: 'Só a equipe e quem tem acesso pelo cargo abrem o projeto. Se a área não for a do seu cargo, coloque-se na equipe.',
+      h: 'Se a área não for a do seu cargo, coloque-se na equipe.',
     },
   ]
 }
@@ -272,16 +270,13 @@ export default function Projetos() {
       { largo: podeClientes },
     )
   const mudarStatus = p =>
-    form(
-      'Mudar status',
-      [{ k: 'status', l: 'Status', o: STATUS_PROJETO, h: 'Concluído e Arquivado não contam na ocupação das pessoas.' }],
-      { status: p.status },
-      v => executar(() => projetos.alterarStatus(p.codigo, v.status), 'Status atualizado').then(r => (r === false ? false : undefined)),
+    form('Mudar status', [{ k: 'status', l: 'Status', o: STATUS_PROJETO }], { status: p.status }, v =>
+      executar(() => projetos.alterarStatus(p.codigo, v.status), 'Status atualizado').then(r => (r === false ? false : undefined)),
     )
   const excluir = async p => {
     const ok = await alerts.confirm({
       title: 'Excluir projeto?',
-      text: 'Remove o projeto e as tarefas dele. Para guardar o histórico, prefira o status Arquivado.',
+      text: 'Remove o projeto e as tarefas. Para guardar o histórico, use Arquivado.',
       confirmText: 'Excluir projeto',
       danger: true,
     })
@@ -335,11 +330,7 @@ export default function Projetos() {
     .filter(p => !grupo || GRUPOS_PROJETO[grupo].status.includes(p.status))
     .map(p => ({ ...p, id: p.codigo }))
   const filtrando = grupo || tipo || areaId || classe
-  const vazio = filtrando
-    ? 'Nenhum projeto com estes filtros. Escolha “Todos” nos filtros.'
-    : gestor
-      ? 'Nenhum projeto cadastrado. Use “Novo projeto”.'
-      : 'Nenhum projeto cadastrado ainda.'
+  const vazio = filtrando ? 'Nenhum projeto com estes filtros.' : gestor ? 'Nenhum projeto cadastrado.' : 'Nenhum projeto cadastrado.'
   const filtroGrupo = (
     <div className="fl d-flex flex-wrap gap-2 mb-3" data-ajuda="filtros-projetos">
       <select

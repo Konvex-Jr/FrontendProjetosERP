@@ -37,9 +37,9 @@ export default function PausasKonvex({ lista, recarregar }) {
       p ? 'Editar pausa ou feriado' : 'Nova pausa ou feriado',
       [
         { k: 'nome', l: 'Nome', maxLength: 80, h: 'Ex.: Carnaval, Semana livre, Férias coletivas.' },
-        { k: 'tipo', l: 'Tipo', o: TIPOS, h: 'Pausa deixa a semana cinza no cronograma; feriado marca a semana no topo.' },
+        { k: 'tipo', l: 'Tipo', o: TIPOS },
         { k: 'inicio', l: 'De', t: 'date' },
-        { k: 'fim', l: 'Até', t: 'date', h: 'Inclui o último dia. Para um dia só, repita a data de início.' },
+        { k: 'fim', l: 'Até', t: 'date', h: 'Para um dia só, repita a data de início.' },
       ],
       { nome: p?.nome || '', tipo: p?.tipo || 'feriado', inicio: p?.inicio?.slice(0, 10) || '', fim: p?.fim?.slice(0, 10) || '' },
       v => {
@@ -69,9 +69,7 @@ export default function PausasKonvex({ lista, recarregar }) {
   return (
     <>
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <small className="me-auto">
-          Valem para a Konvex inteira: os dias cobertos deixam de contar como dias úteis em todos os cronogramas.
-        </small>
+        <small className="me-auto">Os dias cobertos não contam como dias úteis nos cronogramas.</small>
         <button className="btn btn-primary" onClick={() => editar()}>
           <Ic k="plus" />
           Nova pausa ou feriado
@@ -100,7 +98,7 @@ export default function PausasKonvex({ lista, recarregar }) {
           },
         ]}
         rows={ordenadas.map(p => ({ ...p, id: p.codigo }))}
-        vazio="Nenhuma pausa ou feriado. Use “Nova pausa ou feriado”."
+        vazio="Nenhuma pausa ou feriado."
       />
       <FeriadosNacionais />
     </>
@@ -125,10 +123,7 @@ function FeriadosNacionais() {
           ))}
         </div>
       </div>
-      <small className="d-block mb-2">
-        Entram sozinhos em todos os cronogramas, inclusive os que mudam de data a cada ano (Carnaval, Sexta-feira Santa e Corpus Christi).
-        Cadastre acima só os feriados locais e as pausas.
-      </small>
+      <small className="d-block mb-2">Entram sozinhos em todos os cronogramas. Cadastre acima só os feriados locais e as pausas.</small>
       <Table
         cols={[
           { k: 'nome', l: 'Feriado' },

@@ -77,9 +77,7 @@ export default function GradePermissoes({ dados, aoSalvar, aoTerminar }) {
   return (
     <div className="grade-perm">
       <div className="grade-perm-topo d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-        <p className="text-muted small m-0">
-          Você altera só os cargos abaixo do seu e só liga permissões que você tem. A mudança vale no próximo clique de quem tem o cargo.
-        </p>
+        <p className="text-muted small m-0">Você altera só cargos abaixo do seu e permissões que você tem.</p>
         {botaoSalvar}
       </div>
 

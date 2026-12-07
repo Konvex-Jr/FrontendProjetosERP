@@ -29,7 +29,7 @@ export default function EsqueciSenha() {
       <form className="lgv-form" onSubmit={enviar}>
         <div>
           <h2>Esqueci a senha</h2>
-          <small>Informe seu e-mail da Konvex e enviaremos um link para criar uma senha nova.</small>
+          <small>Enviamos um link para criar uma senha nova.</small>
         </div>
         {resposta ? (
           <small role="status">{resposta}</small>

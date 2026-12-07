@@ -94,7 +94,18 @@ async function entrar(page, email, senha, manter = false) {
   await page.press('input[type=password]', 'Enter')
   await page.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
 }
+// Pessoa nova (Nina) vê os parabéns do dia (34a) e as boas-vindas do Dash (29b) por cima da tela.
+async function fecharSobreposicoes(page) {
+  const continuar = page.getByRole('button', { name: 'Continuar', exact: true })
+  if (await continuar.isVisible({ timeout: 3000 }).catch(() => false)) await continuar.click()
+  const agoraNao = page.getByRole('button', { name: 'Agora não', exact: true })
+  await agoraNao
+    .waitFor({ timeout: 3000 })
+    .then(() => agoraNao.click())
+    .catch(() => {})
+}
 const sair = async page => {
+  await fecharSobreposicoes(page)
   await page.click(SAIR)
   await page.click('.swal2-confirm') // confirma a saída (27c)
   await page.waitForSelector('input[type=email]', { timeout: 15000 })
@@ -193,6 +204,12 @@ try {
       .filter({ hasText: /^Ingresso na faculdade/ })
       .locator('input')
       .fill('20251')
+    // Nascimento é obrigatório desde a 34a.
+    await nina
+      .locator('label')
+      .filter({ hasText: /^Data de nascimento/ })
+      .locator('input')
+      .fill('15/03/2004')
     await nina.getByRole('button', { name: 'Salvar e continuar' }).click()
     await nina.waitForSelector(SAIR, { state: 'attached', timeout: 15000 })
     exigir(!nina.url().includes('/senha/') && !nina.url().includes('/completar-perfil'), 'continuou na tela da senha ou do perfil')
