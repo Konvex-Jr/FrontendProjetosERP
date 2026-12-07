@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { ajuda } from '../services/ajuda'
+import { EVENTO_AJUDA_LIMPA } from '../lib/ajudaContexto'
 import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
 import Ic from '../components/Icon'
 import Avatar from '../components/Avatar'
@@ -304,6 +306,15 @@ export default function Perfil() {
     await recarregar()
     refresh().catch(() => {})
   }
+  // Ajuda do Dash (29b): apaga o que já foi visto; as boas-vindas voltam na hora e os passeios na próxima visita.
+  const reverAjuda = async () => {
+    try {
+      await ajuda.limpar()
+      window.dispatchEvent(new Event(EVENTO_AJUDA_LIMPA))
+    } catch (error) {
+      alerts.error('Não foi possível', error.message)
+    }
+  }
   const removerFoto = async () => {
     if (
       !(await alerts.confirm({
@@ -453,7 +464,7 @@ export default function Perfil() {
           </button>
         )}
         {meu && (
-          <button className="btn btn-primary" onClick={editarDados}>
+          <button className="btn btn-primary" data-ajuda="perfil-editar" onClick={editarDados}>
             <Ic k="edit" />
             Editar meus dados
           </button>
@@ -511,8 +522,16 @@ export default function Perfil() {
               meu && <small className="d-block mt-3">Adicione seus links em Editar meus dados.</small>
             )}
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
-            {meu && <CartaoGoogle />}
-            {meu && <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />}
+            {meu && (
+              <div data-ajuda="perfil-google">
+                <CartaoGoogle />
+              </div>
+            )}
+            {meu && (
+              <div data-ajuda="perfil-email">
+                <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />
+              </div>
+            )}
             {meu && (
               <div className="d-flex flex-wrap gap-2 mt-3">
                 <button className="btn btn-g btn-sm" onClick={() => setTrocandoFoto(true)}>
@@ -524,6 +543,9 @@ export default function Perfil() {
                     Remover foto
                   </button>
                 )}
+                <button className="btn btn-g btn-sm" onClick={reverAjuda}>
+                  Rever as boas-vindas e os passeios
+                </button>
               </div>
             )}
           </div>
@@ -559,7 +581,7 @@ export default function Perfil() {
             )
           )}
         </div>
-        <div className="col-md-6">
+        <div className="col-md-6" data-ajuda="perfil-areas">
           <AreasPessoa
             periodos={periodos}
             trainee={periodoTrainee(u)}

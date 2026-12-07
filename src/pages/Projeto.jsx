@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { definirProjetoDaAjuda } from '../lib/ajudaContexto'
 import { fm, hj } from '../lib/utils'
 import Ic from '../components/Icon'
 import TaskModal from '../components/TaskModal'
@@ -186,6 +187,15 @@ export default function Projeto() {
   useEffect(() => {
     if (pt === 'requisitos' && comRequisitos) recarregarRequisitos()
   }, [pt, comRequisitos, recarregarRequisitos])
+  // Ajuda do Dash (29b): os tutoriais desta tela seguem o papel neste projeto.
+  const organizaAqui =
+    !!dados?.projeto &&
+    !dados.projeto.cartao &&
+    papelNasTarefas({ me, gestao: pode('tarefas.gerirTodas'), projeto: dados.projeto }).organiza
+  useEffect(() => {
+    definirProjetoDaAjuda({ organiza: organizaAqui })
+    return () => definirProjetoDaAjuda(null)
+  }, [organizaAqui])
   const voltar = (
     <button className="btn btn-g" onClick={() => go('projetos')}>
       <Ic k="back" />
@@ -419,7 +429,7 @@ export default function Projeto() {
           </span>
         </div>
         {aba == 'tarefas' && (
-          <div className="d-flex flex-wrap gap-2">
+          <div className="d-flex flex-wrap gap-2" data-ajuda="modos-projeto">
             <button className={'btn btn-g' + (!naCronograma && !naRequisitos ? ' on' : '')} onClick={() => setPt('kanban')}>
               Kanban
             </button>
@@ -434,7 +444,7 @@ export default function Projeto() {
               </button>
             )}
             {papel.participa && (
-              <button className="btn btn-primary" onClick={() => add()}>
+              <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => add()}>
                 <Ic k="plus" />
                 Nova tarefa
               </button>
@@ -442,7 +452,7 @@ export default function Projeto() {
           </div>
         )}
       </div>
-      <div className="mb-3">
+      <div className="mb-3" data-ajuda="abas-projeto">
         <Seg items={abas} value={aba} onChange={setAba} />
       </div>
       {aba == 'tarefas' && !naRequisitos && barraTarefas()}

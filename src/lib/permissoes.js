@@ -59,6 +59,7 @@ const ABAS = [
   ['avisos', 'Avisos', 'config.estrutura'],
   ['pausas', 'Pausas e feriados', 'config.estrutura'],
   ['permissoes', 'Permissões', 'permissoes.gerir'],
+  ['sugestoes', 'Sugestões', 'sugestoes.ver'],
 ]
 
 /** Abas de Configurações que a pessoa pode usar, como pares [chave, rótulo]. */

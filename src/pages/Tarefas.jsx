@@ -249,15 +249,17 @@ export default function Tarefas() {
   return (
     <>
       <PageBar title="Tarefas" sub={carregando && !dados ? '' : `${T.length} ${T.length == 1 ? 'tarefa' : 'tarefas'}`}>
-        <Seg items={VISOES} value={visao} onChange={setVisao} />
+        <div data-ajuda="visoes-tarefas">
+          <Seg items={VISOES} value={visao} onChange={setVisao} />
+        </div>
         {podeCriar && (
-          <button className="btn btn-primary" onClick={() => nova()}>
+          <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => nova()}>
             <Ic k="plus" />
             Nova tarefa
           </button>
         )}
       </PageBar>
-      <div className="fl d-flex flex-wrap gap-2 mb-3">
+      <div className="fl d-flex flex-wrap gap-2 mb-3" data-ajuda="filtros-tarefas">
         {gestao ? (
           sel('Pessoa', 'pessoa', pessoas)
         ) : (

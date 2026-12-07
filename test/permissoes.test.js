@@ -41,6 +41,15 @@ test('mudou ignora a ordem; desligadas lista o que saiu', () => {
   assert.deepEqual(desligadas(['a', 'b', 'c'], ['b']), ['a', 'c'])
 })
 
+test('aba Sugestões só com sugestoes.ver (29b)', () => {
+  const pode = lista => p => lista.includes(p)
+  assert.deepEqual(
+    abasConfiguracoes(pode(['sugestoes.ver'])).map(([k]) => k),
+    ['sugestoes'],
+  )
+  assert.ok(!abasConfiguracoes(pode(['config.estrutura'])).some(([k]) => k === 'sugestoes'))
+})
+
 test('abasConfiguracoes mostra só as abas que a pessoa pode usar', () => {
   const pode = lista => p => lista.includes(p)
   assert.deepEqual(

@@ -10,11 +10,14 @@ import { rotuloCargo } from '../lib/periodos'
  * Tela de parabéns (34a): na primeira entrada do dia, todos veem quem faz aniversário, com foto e confetes.
  * `me` é o código de quem está logado. A consulta é feita uma vez por pessoa; se falhar, nada aparece (parabéns
  * não pode travar a entrada). Fechar avisa o servidor, que guarda o dia: não repete em outro aparelho.
+ * `aoMudar(ocupado)` (29b): true enquanto a consulta não voltou ou a tela está aberta; o Dash espera.
  */
-export default function Parabens({ me }) {
+export default function Parabens({ me, aoMudar }) {
   // { de: código de quem consultou, pessoas }: a resposta guarda a dona, para a troca de conta na mesma aba
   // não mostrar a tela de uma pessoa para a outra.
   const [dados, setDados] = useState(null)
+  // Código de quem já teve a consulta respondida (com ou sem aniversariante, ou com falha).
+  const [consultado, setConsultado] = useState(null)
   const botao = useRef(null)
 
   useEffect(() => {
@@ -25,12 +28,15 @@ export default function Parabens({ me }) {
         if (ativo && r && !r.visto && r.pessoas?.length) setDados({ de: me, dia: r.dia, pessoas: r.pessoas })
       })
       .catch(() => {})
+      .finally(() => ativo && setConsultado(me))
     return () => {
       ativo = false
     }
   }, [me])
 
   const aberto = dados && dados.de === me
+  const ocupado = consultado !== me || !!aberto
+  useEffect(() => aoMudar?.(ocupado), [ocupado, aoMudar])
 
   const dia = dados?.dia
   const fechar = useCallback(() => {

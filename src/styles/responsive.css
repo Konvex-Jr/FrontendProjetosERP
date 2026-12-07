@@ -523,3 +523,36 @@
     width: 100%
   }
 }
+
+/* Ajuda do Dash (29b): no celular, o botão fica acima da barra do menu e o painel ocupa a largura.
+   `body` na frente: o ajuda.css chega depois (sob demanda) e ganharia com a mesma especificidade. */
+@media (max-width: 991.98px) {
+  body .dj-botao {
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px
+  }
+
+  body .dj-painel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 220px)
+  }
+}
+
+@media (max-width: 575.98px) {
+  body .dj-modal {
+    padding: 12px
+  }
+
+  body .dj-cartao {
+    padding: 18px
+  }
+
+  body .dj-grande {
+    width: 180px
+  }
+}

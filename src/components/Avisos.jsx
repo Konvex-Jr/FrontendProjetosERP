@@ -157,6 +157,7 @@ export default function Avisos({ me }) {
       <button
         ref={sino}
         className="tg"
+        data-ajuda="sininho"
         aria-label={numero ? `Avisos (${numero} para ver)` : 'Avisos'}
         aria-expanded={aberto}
         title="Avisos"

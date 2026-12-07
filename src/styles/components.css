@@ -4118,3 +4118,9 @@ button.campo-data-btn:focus-visible {
 :root[data-theme=dark] .alocacao td[data-tom='4'] { background: color-mix(in srgb, var(--kc-azul) 80%, var(--c)); color: #fff }
 /* Alocação (35b): o cabeçalho "Pessoa" também fica parado ao rolar para o lado (celular). */
 .alocacao thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--c) }
+
+/* Configurações → Sugestões (29b): o texto mantém as quebras de linha de quem escreveu. */
+.sg-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

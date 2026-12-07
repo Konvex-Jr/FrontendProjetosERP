@@ -1,0 +1,297 @@
+/* Ajuda do Dash (sessão 29b). Carregado só com a ajuda (components/ajuda). Celular: responsive.css. */
+.dj-botao {
+  position: fixed;
+  z-index: 1040;
+  right: 24px;
+  bottom: 24px;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--kc-laranja-b);
+  border: 2px solid var(--ac);
+  box-shadow: 0 10px 26px #07142b40;
+  transition: transform 0.15s ease;
+}
+.dj-botao:hover {
+  transform: translateY(-2px);
+}
+.dj-botao:focus-visible {
+  outline: 3px solid var(--t);
+  outline-offset: 3px;
+}
+.dj-botao img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dj-rosto {
+  flex: none;
+  border-radius: 50%;
+  background: var(--kc-laranja-b);
+  border: 2px solid var(--ac);
+  object-fit: cover;
+}
+
+.dj-painel {
+  position: fixed;
+  z-index: 1041;
+  right: 24px;
+  bottom: 96px;
+  width: 340px;
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+  background: var(--c);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  box-shadow: 0 18px 44px #07142b40;
+}
+.dj-painel header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--t);
+  color: #fff;
+}
+.dj-painel header strong {
+  display: block;
+  font-size: 15px;
+}
+.dj-painel header span {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.dj-painel header .dj-rosto {
+  border-color: #fff;
+}
+.dj-painel footer {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--ln);
+  background: var(--bg);
+}
+.dj-lista {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.dj-lista li + li {
+  border-top: 1px solid var(--ln);
+}
+.dj-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: none;
+  border: 0;
+  color: var(--tx);
+  font-size: 14px;
+  text-align: left;
+}
+.dj-item:hover,
+.dj-item:focus-visible {
+  background: var(--bg);
+}
+.dj-item em {
+  font-style: normal;
+  color: var(--mu);
+  white-space: nowrap;
+}
+
+/* Passeio: escurece em volta do alvo; o fundo transparente pega o clique fora. */
+.dj-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+}
+.dj-foco {
+  position: fixed;
+  z-index: 1061;
+  border-radius: 8px;
+  box-shadow: 0 0 0 4px var(--ac), 0 0 0 9999px #07142b8c;
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.dj-balao {
+  position: fixed;
+  z-index: 1062;
+  width: min(380px, calc(100vw - 24px));
+  background: var(--c);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px #07142b59;
+  padding: 16px 16px 14px;
+  display: grid;
+  gap: 12px;
+}
+.dj-linha {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.dj-linha strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+.dj-linha span {
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.dj-pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dj-pe small {
+  color: var(--mu);
+}
+.dj-acoes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dj-fim {
+  justify-content: flex-end;
+}
+.dj-liso {
+  border-color: transparent;
+  color: var(--mu);
+}
+
+/* Janelas: boas-vindas, tutorial, lista e sugestão. */
+.dj-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1065;
+  background: #07142b8c;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+}
+.dj-cartao {
+  width: min(480px, 100%);
+  background: var(--c);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-top: 4px solid var(--ac);
+  border-radius: var(--rd);
+  box-shadow: 0 24px 60px #07142b59;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+}
+.dj-boas {
+  text-align: center;
+  justify-items: center;
+  padding-top: 20px;
+}
+.dj-boas h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.dj-boas p {
+  margin: 0;
+  color: var(--mu);
+  max-width: 36ch;
+}
+.dj-grande {
+  width: 240px;
+  height: auto;
+}
+.dj-resumo {
+  text-align: left;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--mu);
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+.dj-resumo strong {
+  color: var(--tx);
+}
+.dj-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dj-topo h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.dj-passos {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dj-passos li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ln);
+}
+.dj-passos li.feito,
+.dj-passos li.on {
+  background: var(--ac);
+}
+.dj-texto {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dj-captura {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ln);
+  border-radius: var(--rd);
+}
+.dj-grupo h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mu);
+  margin: 8px 0 0;
+}
+.dj-grupo .dj-item {
+  padding-left: 0;
+  padding-right: 0;
+}
+.dj-tipos {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.dj-tipos legend {
+  float: left;
+  width: auto;
+  margin: 0 8px 0 0;
+}
+.dj-erro {
+  color: var(--kc-erro, #b42318);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dj-foco,
+  .dj-botao {
+    transition: none;
+  }
+}

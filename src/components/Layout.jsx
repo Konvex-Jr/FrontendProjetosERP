@@ -16,6 +16,8 @@ import { anteciparDados, precarregarPaginas } from '../lib/antecipar'
 
 // Tela de parabéns (34a): carregada à parte para não pesar no pacote de entrada.
 const Parabens = lazy(() => import('./Parabens'))
+// Ajuda do Dash (29b): fora do pacote de entrada.
+const Ajuda = lazy(() => import('./ajuda/Ajuda'))
 
 /** Barra do topo: data de hoje, troca de tema, avisos, pessoa logada (abre o perfil), Configurações (engrenagem) e Sair. */
 function Header() {
@@ -79,6 +81,7 @@ function Header() {
             tabIndex={0}
             title="Meu perfil"
             aria-label="Meu perfil"
+            data-ajuda="perfil-topo"
             onClick={() => navigate('/perfil')}
             onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), navigate('/perfil'))}
           />
@@ -133,7 +136,13 @@ function SideNav() {
   return (
     <>
       {/* --i posiciona a pílula animada no item ativo (layout.css). */}
-      <nav id="menu" aria-label="Menu principal" className={comMais ? 'cm-mais' : ''} style={{ '--i': Math.max(0, ativo) }}>
+      <nav
+        id="menu"
+        data-ajuda="menu"
+        aria-label="Menu principal"
+        className={comMais ? 'cm-mais' : ''}
+        style={{ '--i': Math.max(0, ativo) }}
+      >
         <i className="pill" />
         <img
           className="ml"
@@ -219,6 +228,8 @@ function SideNav() {
 export default function Layout() {
   const { me, nav, md, setMd, pendencias } = useApp(),
     { pathname, search } = useLocation()
+  // A tela de parabéns vem antes das boas-vindas do Dash: enquanto ela consulta ou está aberta, o Dash espera.
+  const [parabensOcupado, setParabensOcupado] = useState(true)
   // Sem login (ou perfil a completar), guarda o endereço pedido (ex.: link de tarefa vindo do e-mail) para
   // voltar a ele depois de entrar (`destinoAposEntrar`).
   if (!me) return <Navigate to="/login" replace state={{ de: pathname + search }} />
@@ -242,7 +253,10 @@ export default function Layout() {
       </main>
       {md && <FormModal {...md} close={() => setMd(null)} />}
       <Suspense fallback={null}>
-        <Parabens me={me} />
+        <Parabens me={me} aoMudar={setParabensOcupado} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Ajuda key={me} me={me} parabensOcupado={parabensOcupado} />
       </Suspense>
     </>
   )

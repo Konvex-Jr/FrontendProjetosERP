@@ -259,12 +259,12 @@ function Lista() {
   return (
     <>
       <PageBar title="Biblioteca">
-        <button className="btn btn-primary" onClick={() => abrirForm()}>
+        <button className="btn btn-primary" data-ajuda="nova-biblioteca" onClick={() => abrirForm()}>
           <Ic k="plus" />
           Novo item
         </button>
       </PageBar>
-      <div className="fl d-flex flex-wrap gap-2 mb-2">
+      <div className="fl d-flex flex-wrap gap-2 mb-2" data-ajuda="filtros-biblioteca">
         <input
           className="form-control w-auto flex-grow-1"
           style={{ maxWidth: 320 }}

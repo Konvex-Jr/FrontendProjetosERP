@@ -334,13 +334,17 @@ function Lista() {
     <>
       <PageBar title="Capacitações">
         {op.podeGerir && (
-          <button className="btn btn-primary" onClick={() => abrirForm({ D, form, aoSalvar: c => abrir(c.id) })}>
+          <button
+            className="btn btn-primary"
+            data-ajuda="nova-capacitacao"
+            onClick={() => abrirForm({ D, form, aoSalvar: c => abrir(c.id) })}
+          >
             <Ic k="plus" />
             Nova capacitação
           </button>
         )}
       </PageBar>
-      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3" data-ajuda="visoes-capacitacoes">
         <Seg
           items={[
             ['lista', 'Lista'],
