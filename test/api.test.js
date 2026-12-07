@@ -455,6 +455,71 @@ test('401 de A cuja renovação termina depois do login de B não encerra a sess
   }
 })
 
+test('401 de A que chega depois do login de B, com a renovação de A pendente, não encerra a sessão de B', async () => {
+  const { request, renovarSessao, sessao } = await import('../src/services/api.js')
+  sessao.salvar({ token: 'velho-a', refreshToken: 'refresh-a1' })
+  let avisado = false
+  sessao.onExpirada = () => {
+    avisado = true
+  }
+  const refresh = adiada()
+  const projetos = adiada()
+  const pedidosDeRefresh = []
+  globalThis.fetch = async (url, options) => {
+    const caminho = String(url).replace(apiUrl, '')
+    if (caminho === '/auth/refresh') {
+      pedidosDeRefresh.push(JSON.parse(options.body).refreshToken)
+      return refresh.promessa
+    }
+    if (caminho === '/auth/logout') return response(204)
+    return projetos.promessa
+  }
+  try {
+    const renovacaoDeA = renovarSessao()
+    const chamadaDeA = request('/projetos', { auth: true })
+    await ateAgora()
+    sessao.limpar()
+    sessao.salvar({ token: 'token-b', refreshToken: 'refresh-b' })
+    projetos.resolver(response(401, '{"message":"Token inválido ou expirado."}'))
+    await assert.rejects(chamadaDeA, error => error instanceof ApiError && error.status === 401)
+    refresh.resolver(response(200, '{"token":"novo-a","refreshToken":"refresh-a2"}'))
+    assert.equal(await renovacaoDeA, false)
+    assert.equal(sessao.token, 'token-b')
+    assert.equal(sessao.refreshToken, 'refresh-b')
+    assert.equal(avisado, false)
+    assert.deepEqual(pedidosDeRefresh, ['refresh-a1'])
+  } finally {
+    sessao.onExpirada = null
+    sessao.limpar()
+  }
+})
+
+test('renovação pendente de A não é compartilhada com B', async () => {
+  const { renovarSessao, sessao } = await import('../src/services/api.js')
+  sessao.salvar({ token: 'velho-a', refreshToken: 'refresh-a1' })
+  const refreshA = adiada()
+  globalThis.fetch = async (url, options) => {
+    const caminho = String(url).replace(apiUrl, '')
+    if (caminho === '/auth/logout') return response(204)
+    const usado = JSON.parse(options.body).refreshToken
+    return usado === 'refresh-a1' ? refreshA.promessa : response(200, '{"token":"novo-b","refreshToken":"refresh-b2"}')
+  }
+  try {
+    const deA = renovarSessao()
+    await ateAgora()
+    sessao.limpar()
+    sessao.salvar({ token: 'token-b', refreshToken: 'refresh-b' })
+    assert.equal(await renovarSessao(), true)
+    assert.equal(sessao.token, 'novo-b')
+    refreshA.resolver(response(200, '{"token":"novo-a","refreshToken":"refresh-a2"}'))
+    assert.equal(await deA, false)
+    assert.equal(sessao.token, 'novo-b')
+    assert.equal(sessao.refreshToken, 'refresh-b2')
+  } finally {
+    sessao.limpar()
+  }
+})
+
 test('baixar renova o token vencido antes de chamar', async () => {
   const { baixar, sessao } = await import('../src/services/api.js')
   sessao.salvar({ token: jwtCom(Math.floor(Date.now() / 1000) - 60), refreshToken: 'refresh-1' })
