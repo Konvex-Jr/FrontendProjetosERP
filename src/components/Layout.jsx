@@ -79,6 +79,7 @@ function Header() {
             tabIndex={0}
             title="Meu perfil"
             aria-label="Meu perfil"
+            data-ajuda="perfil-topo"
             onClick={() => navigate('/perfil')}
             onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), navigate('/perfil'))}
           />
@@ -133,7 +134,13 @@ function SideNav() {
   return (
     <>
       {/* --i posiciona a pílula animada no item ativo (layout.css). */}
-      <nav id="menu" aria-label="Menu principal" className={comMais ? 'cm-mais' : ''} style={{ '--i': Math.max(0, ativo) }}>
+      <nav
+        id="menu"
+        data-ajuda="menu"
+        aria-label="Menu principal"
+        className={comMais ? 'cm-mais' : ''}
+        style={{ '--i': Math.max(0, ativo) }}
+      >
         <i className="pill" />
         <img
           className="ml"

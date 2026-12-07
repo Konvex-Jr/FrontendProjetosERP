@@ -341,7 +341,7 @@ export default function Projetos() {
       ? 'Nenhum projeto cadastrado. Use “Novo projeto”.'
       : 'Nenhum projeto cadastrado ainda.'
   const filtroGrupo = (
-    <div className="fl d-flex flex-wrap gap-2 mb-3">
+    <div className="fl d-flex flex-wrap gap-2 mb-3" data-ajuda="filtros-projetos">
       <select
         className="form-select w-auto"
         style={{ maxWidth: 260 }}
@@ -387,12 +387,14 @@ export default function Projetos() {
   return (
     <>
       <PageBar title="Projetos">
-        <button className={'btn btn-g' + (pv == 'grid' ? ' on' : '')} onClick={() => setPv('grid')}>
-          Grid
-        </button>
-        <button className={'btn btn-g' + (pv == 'lista' ? ' on' : '')} onClick={() => setPv('lista')}>
-          Linhas
-        </button>
+        <span className="d-flex flex-wrap gap-2" data-ajuda="visoes-projetos">
+          <button className={'btn btn-g' + (pv == 'grid' ? ' on' : '')} onClick={() => setPv('grid')}>
+            Grid
+          </button>
+          <button className={'btn btn-g' + (pv == 'lista' ? ' on' : '')} onClick={() => setPv('lista')}>
+            Linhas
+          </button>
+        </span>
         {/* Visões da gestão (sessão 28a; desde a 31a, pela permissão gestao.visoes): Alocação e Campinho. */}
         {visoes && (
           <>
@@ -405,7 +407,7 @@ export default function Projetos() {
           </>
         )}
         {gestor && (
-          <button className="btn btn-primary" onClick={() => editar()}>
+          <button className="btn btn-primary" data-ajuda="novo-projeto" onClick={() => editar()}>
             <Ic k="plus" />
             Novo projeto
           </button>

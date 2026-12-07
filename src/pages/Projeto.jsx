@@ -419,7 +419,7 @@ export default function Projeto() {
           </span>
         </div>
         {aba == 'tarefas' && (
-          <div className="d-flex flex-wrap gap-2">
+          <div className="d-flex flex-wrap gap-2" data-ajuda="modos-projeto">
             <button className={'btn btn-g' + (!naCronograma && !naRequisitos ? ' on' : '')} onClick={() => setPt('kanban')}>
               Kanban
             </button>
@@ -434,7 +434,7 @@ export default function Projeto() {
               </button>
             )}
             {papel.participa && (
-              <button className="btn btn-primary" onClick={() => add()}>
+              <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => add()}>
                 <Ic k="plus" />
                 Nova tarefa
               </button>
@@ -442,7 +442,7 @@ export default function Projeto() {
           </div>
         )}
       </div>
-      <div className="mb-3">
+      <div className="mb-3" data-ajuda="abas-projeto">
         <Seg items={abas} value={aba} onChange={setAba} />
       </div>
       {aba == 'tarefas' && !naRequisitos && barraTarefas()}

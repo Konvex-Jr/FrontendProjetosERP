@@ -94,7 +94,7 @@ export default function Dashboard() {
       </section>
 
       {/* A Agenda saiu do menu (25/11) e mora aqui: reuniões, prazos e capacitações do mês. */}
-      <section className="dl" aria-label="Agenda">
+      <section className="dl" aria-label="Agenda" data-ajuda="dashboard-agenda">
         <Agenda />
       </section>
     </>
