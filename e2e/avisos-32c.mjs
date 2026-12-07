@@ -239,7 +239,14 @@ try {
 
   await passo('4. Bia na mesma aba: sem resto do Caio; aprova pelo painel e o item some', async () => {
     const painelCaio = await abrirPainel(page)
-    await painelCaio.locator('.av-novidade').first().waitFor({ timeout: 10000 })
+    await page.waitForTimeout(800)
+    exigir(
+      !(await painelCaio
+        .locator('.av-novidade')
+        .filter({ hasText: titulo('A') })
+        .count()),
+      'novidade lida continua no painel',
+    )
     await sair(page)
     await entrar(page, ...BIA)
     exigir(!(await painelDe(page).count()), 'painel do Caio continuou aberto depois da troca')
