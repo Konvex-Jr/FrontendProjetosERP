@@ -17,8 +17,12 @@ export const sql = comando =>
 // O servidor guarda o dia de São Paulo.
 const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date"
 
-/** Todos como quem já viu a tela hoje: ela não aparece em nenhum login. */
-export const parabensJaVisto = () => sql(`UPDATE usuarios SET parabens_visto_em = ${HOJE}`)
+/** Todos como quem já viu a tela hoje (e as boas-vindas do Dash): nada cobre a tela em nenhum login. */
+export const parabensJaVisto = () => {
+  sql(`UPDATE usuarios SET parabens_visto_em = ${HOJE}`)
+  // 29b: o Dash também cobriria os cliques (boas-vindas e passeios). Quem testa o Dash apaga as chaves depois.
+  ajudaJaVista()
+}
 
 /** As pessoas dos e-mails (ou todas, sem argumento) voltam a ver a tela na próxima entrada. */
 export const parabensNaoVisto = (...emails) =>
@@ -32,3 +36,16 @@ export const ajudaJaVista = () =>
   sql(
     "INSERT INTO ajuda_vistas (usuario_codigo, chave) SELECT codigo, c FROM usuarios, unnest(ARRAY['boas-vindas', 'passeios:desligados']) c ON CONFLICT DO NOTHING",
   )
+
+/**
+ * Os dados fictícios põem o aniversário do Caio no dia em que foram criados. Os scripts que testam os parabéns
+ * levam o aniversário da pessoa para hoje (dia de São Paulo) e chamam a função devolvida no fim para restaurar.
+ */
+export function aniversarioHoje(email) {
+  const antes = sql(`SELECT nascimento FROM usuarios WHERE email = '${email}'`)
+  const SP = "(now() AT TIME ZONE 'America/Sao_Paulo')"
+  sql(
+    `UPDATE usuarios SET nascimento = make_date(2003, extract(month FROM ${SP})::int, extract(day FROM ${SP})::int) WHERE email = '${email}'`,
+  )
+  return () => sql(`UPDATE usuarios SET nascimento = ${antes ? `'${antes}'` : 'NULL'} WHERE email = '${email}'`)
+}

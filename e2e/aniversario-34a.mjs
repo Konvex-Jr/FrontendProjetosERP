@@ -21,7 +21,7 @@
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
-import { parabensNaoVisto, sql } from './parabens.mjs'
+import { ajudaJaVista, aniversarioHoje, parabensNaoVisto, sql } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const PRINTS = new URL('./prints/', import.meta.url).pathname
@@ -54,6 +54,7 @@ function arrumarBanco() {
   sql(`DELETE FROM periodos_area WHERE ${DA_BIA} AND inicio IN ('${APROVADO.inicioIso}', '${RECUSADO.inicioIso}')`)
   sql(`DELETE FROM pedidos_periodo WHERE ${DA_BIA}`) // os avisos dos pedidos saem junto (CASCADE)
   parabensNaoVisto()
+  ajudaJaVista() // as boas-vindas do Dash (29b) cobririam os cliques
 }
 const codigoDe = email => sql(`SELECT codigo FROM usuarios WHERE email = '${email}'`)
 
@@ -177,7 +178,9 @@ const { chromium } = carregarPlaywright()
 mkdirSync(PRINTS, { recursive: true })
 const errosConsole = []
 let browser
+let restaurarCaio = () => {}
 try {
+  restaurarCaio = aniversarioHoje(CAIO)
   arrumarBanco()
   const codigoBia = codigoDe(BIA)
   browser = await chromium.launch()
@@ -355,6 +358,7 @@ try {
   await browser?.close().catch(() => {})
   try {
     arrumarBanco()
+    restaurarCaio()
   } catch (e) {
     falhou = true
     console.log('FALHA na limpeza:', e.message)
