@@ -86,3 +86,25 @@ export const NOME_DA_TELA = {
   biblioteca: 'Biblioteca',
   perfil: 'Meu perfil',
 }
+
+const dataHoraSP = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** Linha da aba Sugestões (Configurações): data e hora de São Paulo; `ordem` mantém a ordenação pela data. */
+export function linhaSugestao(s) {
+  return {
+    id: s.codigo,
+    tipo: s.tipo === 'problema' ? 'Problema' : 'Melhoria',
+    texto: s.texto,
+    tela: s.tela || 'Não informada',
+    autor: s.autorNome,
+    quando: dataHoraSP.format(new Date(s.criadaEm)).replace(',', ''),
+    ordem: s.criadaEm,
+  }
+}

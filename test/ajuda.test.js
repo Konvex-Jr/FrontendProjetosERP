@@ -142,3 +142,28 @@ test('posicaoDoBalao: embaixo do alvo quando cabe, em cima quando não; sempre d
   )
   assert.equal(celular.left, 12)
 })
+
+test('linhaSugestao: data e hora de São Paulo, tipo escrito e tela', async () => {
+  const { linhaSugestao } = await import('../src/lib/ajuda.js')
+  const l = linhaSugestao({
+    codigo: 's1',
+    tipo: 'problema',
+    texto: 'x',
+    tela: '/tarefas',
+    autorNome: 'Ana',
+    criadaEm: '2026-12-10T02:50:00.000Z',
+  })
+  assert.deepEqual(l, {
+    id: 's1',
+    tipo: 'Problema',
+    texto: 'x',
+    tela: '/tarefas',
+    autor: 'Ana',
+    quando: '09/12/2026 23:50',
+    ordem: '2026-12-10T02:50:00.000Z',
+  })
+  assert.equal(
+    linhaSugestao({ codigo: 's2', tipo: 'melhoria', texto: 'y', tela: '', autorNome: 'Bia', criadaEm: '2026-12-10T12:00:00Z' }).tela,
+    'Não informada',
+  )
+})

@@ -11,6 +11,7 @@ import { configuracoes } from '../services/pessoas'
 import { abasConfiguracoes } from '../lib/permissoes'
 import GradePermissoes from '../components/GradePermissoes'
 import PausasKonvex from '../components/PausasKonvex'
+import SugestoesConfig from '../components/SugestoesConfig'
 import { pausas as servicoPausas } from '../services/pausas'
 import { configAvisos } from '../services/configAvisos'
 import { textoLimiteSobrecarga } from '../lib/avisos'
@@ -313,6 +314,8 @@ export default function Configuracoes() {
         ) : (
           <Esqueleto />
         )
+      ) : aba === 'sugestoes' ? (
+        <SugestoesConfig />
       ) : aba === 'permissoes' ? (
         grade ? (
           <GradePermissoes

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { ajuda } from '../services/ajuda'
+import { EVENTO_AJUDA_LIMPA } from '../lib/ajudaContexto'
 import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
 import Ic from '../components/Icon'
 import Avatar from '../components/Avatar'
@@ -304,6 +306,15 @@ export default function Perfil() {
     await recarregar()
     refresh().catch(() => {})
   }
+  // Ajuda do Dash (29b): apaga o que já foi visto; as boas-vindas voltam na hora e os passeios na próxima visita.
+  const reverAjuda = async () => {
+    try {
+      await ajuda.limpar()
+      window.dispatchEvent(new Event(EVENTO_AJUDA_LIMPA))
+    } catch (error) {
+      alerts.error('Não foi possível', error.message)
+    }
+  }
   const removerFoto = async () => {
     if (
       !(await alerts.confirm({
@@ -532,6 +543,9 @@ export default function Perfil() {
                     Remover foto
                   </button>
                 )}
+                <button className="btn btn-g btn-sm" onClick={reverAjuda}>
+                  Rever as boas-vindas e os passeios
+                </button>
               </div>
             )}
           </div>
