@@ -21,6 +21,13 @@
   outline: 3px solid var(--t);
   outline-offset: 3px;
 }
+/* O botão fica por cima do fim da página e dos toasts: a página ganha folga embaixo e os toasts sobem. */
+body:has(.dj-botao) .app-main {
+  padding-bottom: 104px;
+}
+body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
+  padding-bottom: 96px;
+}
 .dj-botao img {
   width: 100%;
   height: 100%;

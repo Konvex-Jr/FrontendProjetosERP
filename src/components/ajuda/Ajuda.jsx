@@ -38,6 +38,10 @@ export default function Ajuda({ me, parabensOcupado }) {
   const botao = useRef(null)
   // Declarado antes dos outros efeitos: na desmontagem, a limpeza dele roda primeiro.
   const desmontando = useRef(false)
+  const desistiu = useRef(false)
+  // Tela em que o passeio desistiu (só o passo do Dash apareceu): não reabre sozinho até sair dela.
+  const [semPasseioEm, setSemPasseioEm] = useState(null)
+  if (semPasseioEm && semPasseioEm !== pathname) setSemPasseioEm(null)
   useEffect(
     () => () => {
       desmontando.current = true
@@ -74,7 +78,7 @@ export default function Ajuda({ me, parabensOcupado }) {
         parabensAberto: parabensOcupado,
         tela,
         temPasseio: !!PASSEIOS[tela],
-        adiada: adiadaEm === pathname,
+        adiada: adiadaEm === pathname || semPasseioEm === pathname,
       })
   const comPasseio = aberto === 'passeio' || automatico === 'passeio'
   const abrir = (tipo, extra = {}) => setModo({ tipo, rota: pathname, ...extra })
@@ -84,11 +88,20 @@ export default function Ajuda({ me, parabensOcupado }) {
   // Ao desmontar (Sair, troca de conta) não grava: o token já pode ser da outra pessoa.
   useEffect(() => {
     if (!comPasseio || !tela) return undefined
-    return () => !desmontando.current && marcar(`passeio:${tela}`)
+    return () => {
+      if (!desmontando.current && !desistiu.current) marcar(`passeio:${tela}`)
+      desistiu.current = false
+    }
   }, [comPasseio, tela, marcar])
 
   const fecharPasseio = () => {
     if (tela) marcar(`passeio:${tela}`)
+    setModo(null)
+  }
+  // Só o passo do Dash apareceu (tela lenta, projeto sem acesso): fecha sem gravar; tenta de novo na próxima visita.
+  const desistirDoPasseio = () => {
+    desistiu.current = true
+    setSemPasseioEm(pathname)
     setModo(null)
   }
 
@@ -180,7 +193,9 @@ export default function Ajuda({ me, parabensOcupado }) {
       )}
       <Suspense fallback={null}>
         {automatico === 'boas-vindas' && <BoasVindas nome={nome} aoEscolher={aoEscolherBoasVindas} />}
-        {comPasseio && <Passeio key={pathname} passos={PASSEIOS[tela]} pode={pode} aoFechar={fecharPasseio} />}
+        {comPasseio && (
+          <Passeio key={pathname} passos={PASSEIOS[tela]} pode={pode} aoFechar={fecharPasseio} aoDesistir={desistirDoPasseio} />
+        )}
         {aberto === 'tutorial' && <Tutoriais tutorial={modo.tutorial} aoFechar={fechar} />}
         {aberto === 'todos' && <TodosTutoriais tutoriais={daPessoa} aoAbrir={t => abrir('tutorial', { tutorial: t })} aoFechar={fechar} />}
         {aberto === 'sugestao' && <FormSugestao tela={rotaSemDados(pathname)} aoFechar={fechar} />}

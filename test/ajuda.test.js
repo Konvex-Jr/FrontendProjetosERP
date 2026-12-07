@@ -6,6 +6,7 @@ import {
   proximaAjuda,
   rotaAoComecar,
   rotaSemDados,
+  soPassoDoDash,
   telaDaRota,
   tutoriaisDaPessoa,
   validarSugestao,
@@ -183,4 +184,13 @@ test('rotaAoComecar: tela sem passeio leva ao Dashboard; com passeio fica', () =
   assert.equal(rotaAoComecar('tarefas', passeios), null)
   assert.equal(rotaAoComecar(null, passeios), '/')
   assert.equal(rotaAoComecar('pessoas', passeios), '/')
+})
+
+test('soPassoDoDash: tela com passos próprios em que só o do Dash apareceu (carregando, sem acesso)', () => {
+  const todos = [{ alvo: 'abas-projeto' }, { alvo: 'nova-tarefa' }, { alvo: 'dash' }]
+  assert.equal(soPassoDoDash([{ alvo: 'dash' }], todos), true)
+  assert.equal(soPassoDoDash([], todos), true)
+  assert.equal(soPassoDoDash([{ alvo: 'nova-tarefa' }, { alvo: 'dash' }], todos), false)
+  // Tela cujo passeio é só o do Dash: abre normalmente.
+  assert.equal(soPassoDoDash([{ alvo: 'dash' }], [{ alvo: 'dash' }]), false)
 })

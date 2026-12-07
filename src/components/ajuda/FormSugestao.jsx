@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TEXTO_SUGESTAO_MAXIMO, validarSugestao } from '../../lib/ajuda'
 import { sugestoes } from '../../services/ajuda'
@@ -15,12 +15,17 @@ export default function FormSugestao({ tela, aoFechar }) {
   const [enviando, setEnviando] = useState(false)
   const campo = useRef(null)
 
+  // O pai recria `aoFechar` a cada render: numa ref, o foco inicial não volta quando a tela se atualiza.
+  const fecharRef = useRef(aoFechar)
+  useLayoutEffect(() => {
+    fecharRef.current = aoFechar
+  })
   useEffect(() => {
     campo.current?.focus()
-    const esc = e => e.key === 'Escape' && aoFechar()
+    const esc = e => e.key === 'Escape' && fecharRef.current()
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
-  }, [aoFechar])
+  }, [])
 
   const enviar = async e => {
     e.preventDefault()

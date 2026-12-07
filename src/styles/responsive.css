@@ -534,6 +534,15 @@
     height: 52px
   }
 
+  /* Folga para o botão (84 + 52 px) no fim da página e nos toasts, que ficam acima dele. */
+  html body:has(.dj-botao) .app-main {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom))
+  }
+
+  html body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom))
+  }
+
   body .dj-painel {
     left: 12px;
     right: 12px;

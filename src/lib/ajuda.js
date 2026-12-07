@@ -25,6 +25,18 @@ export function passosVisiveis(passos, { pode, existe }) {
   return (passos || []).filter(p => (!p.permissao || pode(p.permissao)) && existe(p.alvo))
 }
 
+/** Alvo do passo que aponta para o próprio botão do Dash (existe em toda tela). */
+export const ALVO_DASH = 'dash'
+
+/**
+ * O passeio não vale a pena agora: a tela tinha passos próprios, mas só o do botão do Dash apareceu
+ * (tela ainda carregando, projeto sem acesso). Não abre e não conta como visto.
+ */
+export function soPassoDoDash(achados, todos) {
+  const daTela = p => p.alvo !== ALVO_DASH
+  return (todos || []).some(daTela) && !(achados || []).some(daTela)
+}
+
 /**
  * Tutoriais que valem para a pessoa: cada tutorial e cada passo pode ter `quando(ctx)`. Tutorial sem passo
  * restante some. `ctx = { pode, lideraAlgum, projeto? }`.
