@@ -301,8 +301,10 @@ try {
     await m.waitForTimeout(600)
     exigir(await cartao(m, NOMES.entrada, 'Toque').count(), 'gesto rápido tirou o cartão da coluna')
     exigir(!(await m.locator('.tk-fantasma').count()), 'gesto rápido iniciou arrasto')
-    // Toque longo (passa dos 250 ms) e arrasta até a coluna seguinte.
-    await c.scrollIntoViewIfNeeded()
+    // Toque longo (passa dos 250 ms) e arrasta até a coluna seguinte. Cartão no meio da tela: rente ao fim,
+    // ele fica embaixo da barra do menu do celular e o toque cai nela.
+    await c.evaluate(e => e.scrollIntoView({ block: 'center' }))
+    await m.waitForTimeout(300)
     r = await c.boundingBox()
     const x0 = r.x + r.width / 2,
       y0 = r.y + 15

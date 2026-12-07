@@ -113,7 +113,8 @@ export default function Avisos({ me }) {
           d && {
             ...d,
             numero: item.lido ? d.numero : Math.max(0, d.numero - 1),
-            novidades: d.novidades.map(g => (g.codigo === item.codigo ? { ...g, lido: true } : g)),
+            // Novidade lida sai do painel (usuário, 02/12).
+            novidades: d.novidades.filter(g => g.codigo !== item.codigo),
           },
       )
       ir(destinoAviso(item))
@@ -133,7 +134,7 @@ export default function Avisos({ me }) {
           d && {
             ...d,
             numero: Math.max(0, d.numero - d.novidades.filter(g => !g.lido).length),
-            novidades: d.novidades.map(g => ({ ...g, lido: true })),
+            novidades: [],
           },
       )
   }

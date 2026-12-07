@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { passosVisiveis, posicaoDoBalao } from '../../lib/ajuda'
+import { passosVisiveis, posicaoDoBalao, soPassoDoDash } from '../../lib/ajuda'
 
 const rosto = import.meta.env.BASE_URL + 'assets/dash/dash-rosto.webp'
-/** Quanto esperar a tela montar (dados chegando, esqueleto saindo) antes de decidir quais passos têm alvo. */
+/** Quanto esperar a tela montar antes de decidir quais passos têm alvo; com esqueleto na tela, até ESPERA_CARREGANDO. */
 const ESPERA_MAXIMA = 1500
+const ESPERA_CARREGANDO = 8000
+const carregando = () => !!document.querySelector('.app-main [aria-busy="true"]')
 const INTERVALO = 150
 
 const elementoDo = alvo => document.querySelector(`[data-ajuda="${alvo}"]`)
@@ -18,9 +20,10 @@ function visivel(alvo) {
 /**
  * Passeio da tela (29b): destaca elementos fixos marcados com `data-ajuda`, um passo por vez. Passo sem alvo
  * visível ou sem permissão é pulado; sem passo nenhum, fecha sozinho. Fecha (e conta como visto) com Pular,
- * Esc, clique fora ou ao terminar. `aoFechar()` grava a chave.
+ * Esc, clique fora ou ao terminar. `aoFechar()` grava a chave. Se só o passo do botão do Dash aparecer
+ * (tela lenta, projeto sem acesso), chama `aoDesistir()`, que não grava.
  */
-export default function Passeio({ passos, pode, aoFechar }) {
+export default function Passeio({ passos, pode, aoFechar, aoDesistir }) {
   const [lista, setLista] = useState(null)
   const [i, setI] = useState(0)
   const [caixa, setCaixa] = useState(null)
@@ -29,15 +32,16 @@ export default function Passeio({ passos, pode, aoFechar }) {
   // `pode` do contexto muda a cada render do app: a lista é montada uma vez, com o `pode` da abertura.
   const [podeNaAbertura] = useState(() => pode)
 
-  // Espera os alvos aparecerem (até 1,5 s) e congela a lista de passos.
+  // Espera os alvos aparecerem (1,5 s; até 8 s enquanto houver esqueleto) e congela a lista de passos.
   useEffect(() => {
     let tempo = 0
     const todos = passos.filter(p => !p.permissao || podeNaAbertura(p.permissao))
     const id = setInterval(() => {
       const achados = passosVisiveis(todos, { pode: podeNaAbertura, existe: visivel })
-      if (achados.length === todos.length || tempo >= ESPERA_MAXIMA) {
+      const esgotou = tempo >= ESPERA_CARREGANDO || (tempo >= ESPERA_MAXIMA && !carregando())
+      if (achados.length === todos.length || esgotou) {
         clearInterval(id)
-        setLista(achados)
+        setLista(soPassoDoDash(achados, todos) ? 'desistiu' : achados)
       }
       tempo += INTERVALO
     }, INTERVALO)
@@ -45,10 +49,11 @@ export default function Passeio({ passos, pode, aoFechar }) {
   }, [passos, podeNaAbertura])
 
   useEffect(() => {
-    if (lista && !lista.length) aoFechar()
-  }, [lista, aoFechar])
+    if (lista === 'desistiu') aoDesistir()
+    else if (lista && !lista.length) aoFechar()
+  }, [lista, aoFechar, aoDesistir])
 
-  const passo = lista?.[i]
+  const passo = Array.isArray(lista) ? lista[i] : undefined
   const medir = useCallback(() => {
     const el = passo && elementoDo(passo.alvo)
     setCaixa(el ? el.getBoundingClientRect() : null)
@@ -80,9 +85,12 @@ export default function Passeio({ passos, pode, aoFechar }) {
   const avancar = useCallback(() => (ultimo ? aoFechar() : setI(n => n + 1)), [ultimo, aoFechar])
   const voltar = useCallback(() => setI(n => Math.max(0, n - 1)), [])
 
+  // Foco no "Próximo" só quando o passo muda (o pai recria `aoFechar` a cada render).
+  useEffect(() => {
+    if (passo) proximo.current?.focus({ preventScroll: true })
+  }, [passo])
   useEffect(() => {
     if (!passo) return undefined
-    proximo.current?.focus({ preventScroll: true })
     const teclas = e => {
       if (e.key === 'Escape') aoFechar()
       else if (e.key === 'ArrowRight') avancar()

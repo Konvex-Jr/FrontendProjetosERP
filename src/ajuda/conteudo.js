@@ -208,10 +208,15 @@ export const TUTORIAIS = [
     passos: [
       { texto: 'Você abre os projetos de que participa ou participou.' },
       {
-        texto: 'Os outros aparecem como cartão, com nome, classe, equipe, líder e progresso. Os detalhes e as tarefas ficam com a equipe.',
+        texto: 'Os outros aparecem como cartão, com nome, classe, equipe, líder e progresso.',
         imagem: 'cartao-projeto.webp',
       },
-      { texto: 'Gerentes abrem os projetos da própria área, e diretores abrem todos.', quando: organiza },
+      // Pela grade de permissões (Configurações), não pelo nome do cargo.
+      { texto: 'Pelo seu cargo, você também abre todos os projetos da Konvex.', quando: ({ pode }) => pode('projetos.abrirTodos') },
+      {
+        texto: 'Pelo seu cargo, você também abre os projetos da sua área.',
+        quando: ({ pode }) => !pode('projetos.abrirTodos') && pode('projetos.abrirDaArea'),
+      },
     ],
   },
   {

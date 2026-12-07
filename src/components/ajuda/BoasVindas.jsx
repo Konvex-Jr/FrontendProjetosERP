@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
 const bandeira = import.meta.env.BASE_URL + 'assets/dash/dash-bandeira.webp'
@@ -9,12 +9,17 @@ const bandeira = import.meta.env.BASE_URL + 'assets/dash/dash-bandeira.webp'
  */
 export default function BoasVindas({ nome, aoEscolher }) {
   const comecar = useRef(null)
+  // O pai recria `aoEscolher` a cada render: guardado numa ref, o foco vai ao botão só ao abrir.
+  const escolher = useRef(aoEscolher)
+  useLayoutEffect(() => {
+    escolher.current = aoEscolher
+  })
   useEffect(() => {
     comecar.current?.focus()
-    const esc = e => e.key === 'Escape' && aoEscolher('fechou')
+    const esc = e => e.key === 'Escape' && escolher.current('fechou')
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
-  }, [aoEscolher])
+  }, [])
 
   return createPortal(
     <div className="dj-modal" onClick={e => e.target === e.currentTarget && aoEscolher('fechou')}>

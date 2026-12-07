@@ -66,7 +66,9 @@ const gravar = (key, value) => {
 // e some ao fechar, então uma aba aberta do zero pede login de novo, a menos que a pessoa tenha
 // marcado "manter conectado" (ver retomarSessao).
 let memoria = { token: ler(ACCESS_KEY), refreshToken: ler(REFRESH_KEY) }
-// Promessa da renovação em andamento (ver renovarSessao); null quando não há nenhuma.
+// Muda a cada login e logout, não na renovação: diz se uma resposta ainda é da sessão que fez a chamada.
+let geracao = 0
+// Renovação em andamento (ver renovarSessao): `{ de: refresh token usado, promessa }`; null quando não há nenhuma.
 let renovando = null
 
 export const sessao = {
@@ -79,13 +81,19 @@ export const sessao = {
   get ativa() {
     return Boolean(memoria.token || memoria.refreshToken)
   },
-  salvar({ token, refreshToken }) {
+  get geracao() {
+    return geracao
+  },
+  /** `{ renovacao: true }`: mesma pessoa, token novo (a sessão segue a mesma). */
+  salvar({ token, refreshToken }, { renovacao = false } = {}) {
+    if (!renovacao) geracao++
     // Se a resposta não trouxer refresh token novo, mantém o atual.
     memoria = { token: token || '', refreshToken: refreshToken || memoria.refreshToken }
     gravar(ACCESS_KEY, memoria.token)
     gravar(REFRESH_KEY, memoria.refreshToken)
   },
   limpar() {
+    geracao++
     memoria = { token: '', refreshToken: '' }
     gravar(ACCESS_KEY, '')
     gravar(REFRESH_KEY, '')
@@ -131,10 +139,12 @@ async function lerCorpo(response) {
 export function renovarSessao() {
   if (!sessao.refreshToken) return Promise.resolve(false)
   // Várias chamadas podem receber 401 juntas: todas esperam a mesma renovação, para não gastar o refresh token duas vezes.
-  if (!renovando) {
-    renovando = (async () => {
-      // Refresh token desta renovação: se a sessão mudar enquanto a API responde, a resposta é de outra sessão.
-      const usado = sessao.refreshToken
+  // Só a da mesma sessão: a renovação pendente de quem saiu não serve a quem entrou nesta aba.
+  if (!renovando || renovando.de !== sessao.refreshToken) {
+    // Refresh token desta renovação: se a sessão mudar enquanto a API responde, a resposta é de outra sessão.
+    const usado = sessao.refreshToken
+    const esta = { de: usado, promessa: null }
+    esta.promessa = (async () => {
       try {
         const response = await chamar('/auth/refresh', {
           method: 'POST',
@@ -158,16 +168,17 @@ export function renovarSessao() {
           }
           return false
         }
-        sessao.salvar({ token: data.token, refreshToken: data.refreshToken })
+        sessao.salvar({ token: data.token, refreshToken: data.refreshToken }, { renovacao: true })
         return true
       } catch {
         return false
       }
     })().finally(() => {
-      renovando = null
+      if (renovando === esta) renovando = null
     })
+    renovando = esta
   }
-  return renovando
+  return renovando.promessa
 }
 
 // Fila desta aba para quando o navegador não tem `navigator.locks`: mantém ao menos a ordem local
@@ -240,13 +251,17 @@ async function fetchAutenticado(path, { headers = {}, ...init } = {}) {
   // Se falhar, segue para a chamada normal: sem internet vira "sem conexão" e a sessão é mantida;
   // refresh recusado vira 401 da API e o fluxo abaixo encerra a sessão.
   if (sessao.refreshToken && tokenVencido(sessao.token)) await renovarSessao()
+  // Sessão de quem fez a chamada: um 401 que volta depois de sair ou de outra pessoa entrar nesta aba
+  // é da sessão antiga; não renova nem encerra nada (derrubaria quem está na aba agora).
+  const doEnvio = sessao.geracao
   let response = await enviar()
+  if (response.status === 401 && sessao.geracao !== doEnvio) return response
   if (response.status === 401 && sessao.refreshToken) {
     const usado = sessao.refreshToken
     if (await renovarSessao()) response = await enviar()
     // Só encerra se a sessão ainda for a que tentou renovar: se a pessoa saiu ou outra entrou
     // nesse meio-tempo, limpar aqui derrubaria a sessão de quem está na aba agora.
-    else if (sessao.refreshToken === usado) expirar()
+    else if (sessao.geracao === doEnvio && sessao.refreshToken === usado) expirar()
   } else if (response.status === 401) {
     expirar()
   }

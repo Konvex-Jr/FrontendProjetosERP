@@ -2396,7 +2396,13 @@ tr.linha-acima td {
 
 /* Toasts (27c): embaixo à direita, menores, sem tampar o topo da tela. No celular sobem acima da barra do menu (responsive.css). */
 .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-    padding: 16px
+    padding: 16px;
+    /* O contêiner ocupa a folga em volta do toast: deixa o toque e o clique passarem para a tela (arrastar cartão etc.). */
+    pointer-events: none
+}
+
+.konvex-toast.swal2-toast {
+    pointer-events: auto
 }
 
 .konvex-toast.swal2-toast {

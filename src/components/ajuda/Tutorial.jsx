@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NOME_DA_TELA } from '../../lib/ajuda'
 
@@ -7,12 +7,17 @@ const imagem = arquivo => import.meta.env.BASE_URL + 'assets/ajuda/' + arquivo
 /** Janela comum do Dash: fecha com Esc e clique fora; foca o primeiro botão de ação. */
 function Janela({ titulo, aoFechar, children, rotulo }) {
   const raiz = useRef(null)
+  // O pai recria `aoFechar` a cada render: numa ref, o foco inicial não volta quando a tela se atualiza.
+  const fecharRef = useRef(aoFechar)
+  useLayoutEffect(() => {
+    fecharRef.current = aoFechar
+  })
   useEffect(() => {
     raiz.current?.querySelector('.btn-primary, .dj-item')?.focus()
-    const esc = e => e.key === 'Escape' && aoFechar()
+    const esc = e => e.key === 'Escape' && fecharRef.current()
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
-  }, [aoFechar])
+  }, [])
   return createPortal(
     <div className="dj-modal" onClick={e => e.target === e.currentTarget && aoFechar()}>
       <div ref={raiz} className="dj-cartao dj-tutorial" role="dialog" aria-modal="true" aria-label={rotulo || titulo}>
