@@ -169,7 +169,7 @@ try {
     await campo(dir, 'Nome').fill(NOME_TITO)
     await campo(dir, 'E-mail').fill(EMAIL_TITO)
     await campo(dir, 'Status').selectOption({ label: 'Trainee' })
-    await campo(dir, 'Data de entrada na EJ').fill(ENTRADA)
+    await campo(dir, 'Data de entrada na EJ').fill(fdBr(ENTRADA))
     await formulario(dir).getByRole('button', { name: 'Salvar' }).click()
     await alerta(dir).filter({ hasText: 'Curso obrigatório' }).waitFor({ timeout: 5000 })
     await dir.locator('.swal2-confirm').click()
@@ -215,10 +215,11 @@ try {
     await p.fill('input[type=email]', CAIO[0])
     await p.fill('input[type=password]', CAIO[1])
     await p.press('input[type=password]', 'Enter')
-    // Curso e telefone fora da regra contam como pendência: a tela de completar aparece com o curso antigo.
+    // Curso e telefone fora da regra contam como pendência: a tela de completar aparece com o curso vazio
+    // (curso fora da lista não é oferecido; a pessoa escolhe um da lista).
     await p.getByRole('heading', { name: 'Complete seu perfil' }).waitFor({ timeout: 15000 })
     const completar = rotulo => p.locator('label').filter({ hasText: new RegExp(`^${rotulo}`) })
-    exigir((await completar('Curso').locator('select').inputValue()) === 'Sistemas de Informação', 'o curso antigo sumiu do select')
+    exigir((await completar('Curso').locator('select').inputValue()) === '', 'o curso antigo devia vir vazio para a pessoa escolher')
     await completar('Curso').locator('select').selectOption({ label: antesCaio.curso })
     await completar('Telefone').locator('input').fill(antesCaio.telefone.replace(/\D/g, ''))
     await p.getByRole('button', { name: 'Salvar e continuar' }).click()
@@ -233,6 +234,8 @@ try {
     const depois = (await api('GET', '/usuarios')).find(x => x.email === CAIO[0])
     exigir(depois.curso === antesCaio.curso && depois.telefone === antesCaio.telefone, 'curso/telefone não ficaram corrigidos')
     await ctx.close()
+    // Os próximos passos voltam à página da diretora: o print de falha é dela.
+    paginaAtual = dir
   })
 
   await passo('4. Tito vira Ativo: cartão de períodos mostra "Trainee" até hoje', async () => {
@@ -261,7 +264,11 @@ try {
     exigir(valores.length, 'a equipe do projeto não tem nenhuma função para filtrar')
     await filtro.selectOption({ label: valores[0] })
     await dir.getByRole('button', { name: 'Adicionar pessoa' }).click()
-    await campo(dir, 'Pessoa').selectOption({ label: NOME_TITO })
+    // O rótulo traz a contagem de tarefas (28a): "Nome (trainee, 1 aberta)".
+    const opcaoTito = campo(dir, 'Pessoa')
+      .locator('option')
+      .filter({ hasText: new RegExp(`^${NOME_TITO}( |$)`) })
+    await campo(dir, 'Pessoa').selectOption(await opcaoTito.getAttribute('value'))
     await formulario(dir).getByRole('button', { name: 'Salvar' }).click()
     await toast(dir, 'Pessoa adicionada').waitFor({ timeout: 15000 })
     await dir.locator('tr').filter({ hasText: NOME_TITO }).waitFor({ timeout: 5000 })
@@ -360,7 +367,7 @@ try {
       `UPDATE usuarios SET curso = '${antesCaio.curso}', telefone = '${antesCaio.telefone}', bio = ${antesCaio.bio ? `'${antesCaio.bio.replace(/'/g, "''")}'` : 'NULL'} WHERE email = '${CAIO[0]}'`,
     )
     sql(
-      "ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS usuarios_curso_valido; ALTER TABLE usuarios ADD CONSTRAINT usuarios_curso_valido CHECK (curso IS NULL OR curso IN ('Ciência da Computação', 'Engenharia Mecânica', 'Engenharia Elétrica'))",
+      "ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS usuarios_curso_valido; ALTER TABLE usuarios ADD CONSTRAINT usuarios_curso_valido CHECK (curso IS NULL OR curso IN ('Análise e Desenvolvimento de Sistemas', 'Ciência da Computação', 'Engenharia Elétrica', 'Engenharia Mecânica'))",
     )
     sql(`UPDATE usuarios SET email_pessoal = '${antesBiaEmail.replace(/'/g, "''")}' WHERE email = '${BIA[0]}'`)
   } catch (e) {

@@ -573,6 +573,11 @@ try {
     await formulario(page).getByRole('button', { name: 'Salvar' }).click()
     await toast(page, 'Área salva').waitFor({ timeout: 15000 })
     const linha = linhaArea('Projetos')
+    // O toast sai antes de a lista recarregar: espera a linha mostrar "Não".
+    await linha
+      .filter({ hasText: /\bNão\b/ })
+      .waitFor({ timeout: 10000 })
+      .catch(() => {})
     exigir((await linha.innerText()).includes('Não'), `linha da área Projetos: ${await linha.innerText()}`)
     await menu(page, 'Projetos')
     await page.getByRole('heading', { name: 'Projetos' }).first().waitFor({ timeout: 15000 })

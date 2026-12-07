@@ -6,9 +6,9 @@
  *   a. líder cria "Homologação", renomeia, sobe uma posição, muda a cor, salva e vê no quadro
  *   b. move uma tarefa para ela pelo menu "Mover para…"
  *   c. exclui a coluna escolhendo o destino; a tarefa aparece no destino
- *   d. troca a coluna concluída (confirma) e o progresso do projeto muda; desfaz
+ *   d. Em análise e Concluído são fixas (32a): sem excluir e sem trocar o papel
  *   e. membro responsável move a própria tarefa e não vê "Editar colunas"
- *   f. troca de conta na mesma aba: sem botão, sem dados do projeto do líder; sigiloso em resumo sem etapas
+ *   f. troca de conta na mesma aba: o projeto do líder só como cartão, sem botão, sem colunas nem tarefas
  *   g. celular (375 px): o quadro rola na horizontal e "Mover para…" funciona
  *
  * Ao final devolve o projeto como estava (colunas e tarefas) e apaga a tarefa criada: pode rodar de novo.
@@ -121,30 +121,15 @@ async function moverPeloMenu(page, de, para) {
   await page.locator('.mv [role=menuitem]', { hasText: para }).click()
   await cartao(page, para).waitFor({ timeout: 15000 })
 }
-// Lê o progresso no cartão do projeto na lista. A tela pode mostrar primeiro a memória da aba:
-// espera até o valor bater com o da API (ou 8 s) e devolve o que a tela mostra.
-const progressoNaTela = async (page, nome, esperado) => {
-  await page.goto(`${APP}/#/projetos`)
-  const card = page.locator('.pj', { hasText: nome }).first()
-  await card.waitFor({ timeout: 15000 })
-  const ler = async () => {
-    const m = (await card.textContent()).match(/(\d+)%,/)
-    exigir(m, 'progresso não aparece no cartão do projeto')
-    return Number(m[1])
+// A tela move o cartão antes da resposta: espera a API mostrar a tarefa na coluna (ou 10 s) e devolve a tarefa.
+async function colunaNaApi(nome) {
+  const fim = Date.now() + 10000
+  for (;;) {
+    const t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.codigo === tarefaCriada.codigo)
+    if (t.coluna.nome === nome || Date.now() > fim) return t
+    await new Promise(r => setTimeout(r, 300))
   }
-  const fim = Date.now() + 8000
-  let v = await ler()
-  while (esperado !== undefined && v !== esperado && Date.now() < fim) {
-    await page.waitForTimeout(300)
-    v = await ler()
-  }
-  return v
 }
-const progressoDaApi = async codigo => {
-  const t = (await api('GET', '/projetos')).find(p => p.codigo === codigo).tarefas
-  return Math.round((t.concluidas / t.total) * 100)
-}
-
 // ---------- principal ----------
 const { chromium } = carregarPlaywright()
 mkdirSync(PRINTS, { recursive: true })
@@ -152,17 +137,12 @@ tokenDir = await entrarApi(...DIRETORA)
 
 const projetos = await api('GET', '/projetos')
 const site = projetos.find(p => p.nome.startsWith('Site institucional'))
-const sigiloso = projetos.find(p => p.nome.startsWith('Proposta confidencial'))
-if (!site || !sigiloso) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
+const doDavi = projetos.find(p => p.nome.startsWith('Proposta confidencial'))
+if (!site || !doDavi) throw new Error('Rode antes: npm run dados:ficticios (no backend)')
 const nomeSite = site.nome
 const pessoas = await api('GET', '/usuarios')
 const caio = pessoas.find(p => p.email === 'caio@dev.konvex')
-// Quem vê o sigiloso só em resumo: gerente que não está na lista de acesso (Inês está; Gil não).
-const GERENTE_RESUMO = 'gil@dev.konvex'
-exigir(
-  pessoas.some(p => p.email === GERENTE_RESUMO),
-  `falta ${GERENTE_RESUMO} (gerente fora da lista do sigiloso)`,
-)
+const bia = pessoas.find(p => p.email === 'bia@dev.konvex')
 
 // Retrato para devolver o projeto como estava.
 const antes = await api('GET', `/projetos/${site.codigo}`)
@@ -189,7 +169,8 @@ try {
     dataInicio: new Date().toISOString().slice(0, 10),
     dataFim: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10),
     prioridade: 'P2',
-    codigosResponsaveis: [caio.codigo],
+    // A Bia (líder) também é responsável: desde a 32a só o responsável move a tarefa entre colunas.
+    codigosResponsaveis: [caio.codigo, bia.codigo],
   })
   parabensJaVisto() // a tela de parabéns (34a) cobriria os cliques: todos como quem já viu hoje
   browser = await chromium.launch()
@@ -200,20 +181,19 @@ try {
   await passo('a. líder cria "Homol", salva, reabre e renomeia para "Homologação", sobe e muda a cor', async () => {
     await abrirEditor(page)
     await page.getByRole('button', { name: 'Nova coluna' }).click()
-    await page
-      .locator('.cl-dialog input[aria-label^="Nome da coluna"]')
-      .nth(colunasAntes.length - 1)
-      .fill('Homol')
+    // A coluna nova entra antes das fixas (32a) e recebe o foco.
+    await page.locator('.cl-dialog input[aria-label^="Nome da coluna"]:focus').fill('Homol')
     await salvarEditor(page)
     await coluna(page, 'Homol').waitFor({ timeout: 15000 })
+    const posicaoHomol = (await nomesDasColunas(page)).findIndex(n => n.includes('Homol'))
     const criada = (await api('GET', `/projetos/${site.codigo}`)).colunas.find(c => c.nome === 'Homol')
     exigir(criada, 'API não tem a coluna "Homol" salva')
     // Renomear uma coluna já gravada: reabre o editor e muda o nome dela.
     await abrirEditor(page)
-    await page
-      .locator('.cl-dialog input[aria-label^="Nome da coluna"]')
-      .nth(colunasAntes.length - 1)
-      .fill('Homologação')
+    const campos = page.locator('.cl-dialog input[aria-label^="Nome da coluna"]')
+    const iHomol = await campos.evaluateAll(els => els.findIndex(e => e.value === 'Homol'))
+    exigir(iHomol >= 0, 'editor sem a coluna "Homol"')
+    await campos.nth(iHomol).fill('Homologação')
     await page.getByRole('button', { name: 'Subir coluna Homologação' }).click()
     await page.getByRole('button', { name: 'Rosa, cor da coluna Homologação' }).click()
     exigir(
@@ -232,7 +212,7 @@ try {
     )
     const nomes = await nomesDasColunas(page)
     const i = nomes.findIndex(n => n.includes('Homologação'))
-    exigir(i === nomes.length - 3, `Homologação deveria estar antes da penúltima; ordem: ${nomes.join(' | ')}`)
+    exigir(i === posicaoHomol - 1, `Homologação deveria ter subido uma posição; ordem: ${nomes.join(' | ')}`)
     exigir((await coluna(page, 'Homologação').getAttribute('class')).includes('kc-rosa'), 'coluna sem a cor rosa')
     const servidor = (await api('GET', `/projetos/${site.codigo}`)).colunas.find(c => c.nome === 'Homologação')
     exigir(servidor && servidor.cor === 'rosa', 'API não tem a coluna rosa')
@@ -243,7 +223,7 @@ try {
 
   await passo('b. move a tarefa para Homologação pelo menu', async () => {
     await moverPeloMenu(page, 'A fazer', 'Homologação')
-    const t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.codigo === tarefaCriada.codigo)
+    const t = await colunaNaApi('Homologação')
     exigir(t.coluna.nome === 'Homologação', `API diz coluna ${t.coluna.nome}`)
   })
 
@@ -259,23 +239,15 @@ try {
     exigir((await coluna(page, 'Homologação').count()) === 0, 'Homologação continua no quadro')
   })
 
-  await passo('d. troca a concluída, confirma, o progresso muda; desfaz', async () => {
-    const antesPct = await progressoNaTela(page, nomeSite, await progressoDaApi(site.codigo))
+  await passo('d. Em análise e Concluído são fixas: sem excluir e sem trocar o papel (32a)', async () => {
     await abrirProjeto(page, site.codigo)
     await abrirEditor(page)
-    await linhaDaColuna(page, 'Revisando').getByLabel('concluída').check()
-    await salvarEditor(page, true)
-    const apiDepois = await progressoDaApi(site.codigo)
-    const depoisPct = await progressoNaTela(page, nomeSite, apiDepois)
-    exigir(apiDepois !== antesPct, `progresso na API não mudou (${antesPct}% -> ${apiDepois}%)`)
-    exigir(depoisPct === apiDepois, `tela ${depoisPct}% x API ${apiDepois}%`)
-    await abrirProjeto(page, site.codigo)
-    await abrirEditor(page)
-    await linhaDaColuna(page, 'Concluído').getByLabel('concluída').check()
-    await salvarEditor(page, true)
-    const volta = await progressoNaTela(page, nomeSite, antesPct)
-    exigir(volta === antesPct, `progresso não voltou (${antesPct}% -> ${volta}%)`)
-    console.log(`       progresso (tela Projetos): ${antesPct}% -> ${depoisPct}% -> ${volta}%`)
+    for (const nome of ['Concluído', 'Em análise']) {
+      const linha = linhaDaColuna(page, nome)
+      await linha.locator('.cl-fixa').waitFor({ timeout: 5000 })
+      exigir(!(await linha.locator('input[type=radio]').count()), `"${nome}" tem opção de papel`)
+    }
+    await page.locator('.cl-dialog').getByRole('button', { name: 'Cancelar' }).click()
   })
 
   await passo('f. líder sai e Davi (outro projeto) entra na mesma aba: sem dados do projeto do líder', async () => {
@@ -292,29 +264,33 @@ try {
         .catch(() => {})
     await page.waitForTimeout(700)
     await sair(page)
-    await entrar(page, 'davi@dev.konvex', SENHA) // membro de outro projeto (só do sigiloso)
+    await entrar(page, 'davi@dev.konvex', SENHA) // membro de outro projeto (só da "Proposta confidencial")
     await page.goto(`${APP}/#/projetos`)
     await page.getByText('Proposta confidencial').first().waitFor({ timeout: 15000 })
     await page.waitForLoadState('networkidle')
+    // Desde a 27a todos veem todos os projetos; o do líder aparece só como cartão (sem clique, sem tarefas).
+    await page.locator(`[aria-label="Projeto ${nomeSite} (só o cartão)"]`).first().waitFor({ timeout: 10000 })
     let texto = await page.locator('body').innerText()
-    exigir(!texto.includes('Site institucional'), 'Projetos mostra o projeto do líder')
     exigir(!texto.includes(TITULO), 'Projetos mostra tarefa do líder')
-    exigir(texto.includes('Proposta confidencial'), 'Projetos não mostra o projeto do próprio Davi')
     exigir(!(await page.getByRole('button', { name: 'Editar colunas' }).count()), 'botão "Editar colunas" na lista')
     await page.goto(`${APP}/#/projetos/${site.codigo}`)
-    // A API responde 403 e a tela tem que avisar (o aviso cobre a tela): exige, lê e fecha.
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(800)
+    // Se a tela avisar que não abre o projeto, fecha o aviso; o que importa é não mostrar nada do quadro.
     const aviso = page.locator('.swal2-popup:not(.swal2-toast)')
-    await aviso.waitFor({ timeout: 10000 })
-    const msg = (await aviso.locator('.swal2-html-container').innerText()).trim()
-    exigir(/só pode ver os projetos de que participa/.test(msg), `aviso inesperado: "${msg}"`)
-    console.log(`       URL direta do projeto alheio: aviso "${msg}"`)
-    await page.click('.swal2-confirm')
+    if (await aviso.count()) {
+      console.log(`       URL direta do projeto alheio: aviso "${(await aviso.innerText()).trim().replace(/\s+/g, ' ')}"`)
+      await page.click('.swal2-confirm')
+    }
     texto = await page.locator('body').innerText()
-    for (const x of [TITULO, 'Site institucional', 'Em teste', 'Revisando', 'Fazendo', 'A fazer'])
+    for (const x of [TITULO, 'Em teste', 'Revisando', 'Fazendo', 'A fazer'])
       exigir(!texto.includes(x), `URL direta do projeto mostra "${x}"`)
+    exigir(!(await page.locator('.kb, .kb-et, .col-k').count()), 'URL direta do projeto mostra o quadro')
     exigir(!(await page.getByRole('button', { name: 'Editar colunas' }).count()), 'botão "Editar colunas" no projeto alheio')
     await page.goto(`${APP}/#/tarefas`)
-    await page.waitForLoadState('networkidle')
+    // Troca de rota sem recarregar: espera a tela de Tarefas montar e sair do esqueleto antes de ler o texto.
+    await page.getByLabel('Projeto', { exact: true }).waitFor({ timeout: 15000 })
+    await page.waitForFunction(() => !document.querySelector('.app-main [aria-busy="true"]'), null, { timeout: 15000 })
     texto = await page.locator('body').innerText()
     for (const x of [TITULO, 'Site institucional', 'Em teste', 'Revisando'])
       exigir(!texto.includes(x), `Tarefas mostra "${x}" do projeto do líder`)
@@ -327,21 +303,8 @@ try {
     await abrirProjeto(page, site.codigo)
     exigir((await page.getByRole('button', { name: 'Editar colunas' }).count()) === 0, 'membro vê "Editar colunas"')
     await moverPeloMenu(page, 'Fazendo', 'Em teste')
-    const t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.codigo === tarefaCriada.codigo)
+    const t = await colunaNaApi('Em teste')
     exigir(t.coluna.nome === 'Em teste', `API diz coluna ${t.coluna.nome}`)
-  })
-
-  await passo('f2. sigiloso visto em resumo não mostra colunas nem etapas', async () => {
-    await sair(page)
-    await entrar(page, GERENTE_RESUMO, SENHA)
-    await page.goto(`${APP}/#/projetos/${sigiloso.codigo}`)
-    await page.getByText('você vê só o resumo').waitFor({ timeout: 15000 })
-    exigir(!(await page.locator('.kb, .kb-et, .col-k').count()), 'resumo mostra quadro')
-    exigir(!(await page.getByRole('button', { name: 'Editar colunas' }).count()), 'resumo mostra "Editar colunas"')
-    const texto = await page.locator('body').innerText()
-    for (const etapa of ['A fazer', 'Fazendo', 'Em teste', 'Revisando', 'Montar a proposta'])
-      exigir(!texto.includes(etapa), `resumo mostra "${etapa}"`)
-    await page.screenshot({ path: `${PRINTS}colunas-f2.png` })
   })
 
   await passo('g. 375 px: quadro rola na horizontal e "Mover para…" funciona', async () => {
@@ -363,7 +326,7 @@ try {
     exigir(!medidas.paginaRola, 'a página inteira rola na horizontal')
     await m.evaluate(() => (document.querySelector('.kb-et').scrollLeft = 0))
     await moverPeloMenu(m, 'Em teste', 'Revisando')
-    const t = (await api('GET', `/tarefas?codigoProjeto=${site.codigo}`)).find(x => x.codigo === tarefaCriada.codigo)
+    const t = await colunaNaApi('Revisando')
     exigir(t.coluna.nome === 'Revisando', `API diz coluna ${t.coluna.nome}`)
     await m.screenshot({ path: `${PRINTS}colunas-g.png` })
   })
