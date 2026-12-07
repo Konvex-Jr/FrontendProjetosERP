@@ -15,9 +15,16 @@ export default function ActionMenu({ items }) {
     close = (voltarFoco = true) => {
       setPos(null)
       if (voltarFoco) b.current?.focus({ preventScroll: true })
-    }
+    },
+    // Posição fixa calculada a partir do botão; perto do fim da tela, abre para cima.
+    calcular = () => {
+      const r = b.current.getBoundingClientRect(),
+        up = r.bottom + 46 * items.length + 20 > innerHeight
+      return { r: innerWidth - r.right, y: up ? innerHeight - r.top + 6 : r.bottom + 6, up, fora: r.bottom < 0 || r.top > innerHeight }
+    },
+    aberto = !!pos
   useEffect(() => {
-    if (!pos) return
+    if (!aberto) return
     // Teclado: o foco vai para a primeira ação ao abrir.
     painel.current?.querySelector('button')?.focus({ preventScroll: true })
     // Esc fecha; setas e Home/End andam entre as ações; Tab sai e fecha.
@@ -33,22 +40,28 @@ export default function ActionMenu({ items }) {
       }
     }
     addEventListener('keydown', k)
+    // Rolar (a página ou a tabela) leva o menu junto com o botão; fecha só quando o botão sai da tela.
+    // Antes fechava a qualquer rolagem: no celular, a rolagem que o navegador faz logo depois do toque fechava o menu.
+    const acompanhar = () => {
+      if (!b.current) return
+      const novo = calcular()
+      if (novo.fora) close(false)
+      else setPos(novo)
+    }
     const fecharSemFoco = () => close(false)
-    addEventListener('scroll', fecharSemFoco, true)
+    addEventListener('scroll', acompanhar, true)
     addEventListener('resize', fecharSemFoco)
     return () => {
       removeEventListener('keydown', k)
-      removeEventListener('scroll', fecharSemFoco, true)
+      removeEventListener('scroll', acompanhar, true)
       removeEventListener('resize', fecharSemFoco)
     }
-  }, [pos])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberto])
   const open = e => {
     e.stopPropagation()
     if (pos) return close()
-    const r = b.current.getBoundingClientRect(),
-      // Perto do fim da tela, abre para cima.
-      up = r.bottom + 46 * items.length + 20 > innerHeight
-    setPos({ r: innerWidth - r.right, y: up ? innerHeight - r.top + 6 : r.bottom + 6, up })
+    setPos(calcular())
   }
   return (
     <>
@@ -56,7 +69,7 @@ export default function ActionMenu({ items }) {
         <Ic k="menu" />
       </button>
       {/* Portal no body: dentro da tabela o menu seria cortado pelo overflow. */}
-      {/* A posição é fixa (calculada a partir do botão), por isso o menu fecha ao rolar ou redimensionar. */}
+      {/* A posição é fixa (calculada a partir do botão): acompanha a rolagem e fecha ao redimensionar. */}
       {pos &&
         createPortal(
           <>
