@@ -23,3 +23,12 @@ export const parabensJaVisto = () => sql(`UPDATE usuarios SET parabens_visto_em 
 /** As pessoas dos e-mails (ou todas, sem argumento) voltam a ver a tela na próxima entrada. */
 export const parabensNaoVisto = (...emails) =>
   sql(`UPDATE usuarios SET parabens_visto_em = NULL${emails.length ? ` WHERE email IN (${emails.map(e => `'${e}'`).join(', ')})` : ''}`)
+
+/**
+ * Ajuda do Dash (29b): todos como quem já viu as boas-vindas e desligou os passeios, para o Dash não cobrir os
+ * cliques dos scripts. O `ajuda-29b.mjs` apaga as chaves das contas que testa.
+ */
+export const ajudaJaVista = () =>
+  sql(
+    "INSERT INTO ajuda_vistas (usuario_codigo, chave) SELECT codigo, c FROM usuarios, unnest(ARRAY['boas-vindas', 'passeios:desligados']) c ON CONFLICT DO NOTHING",
+  )

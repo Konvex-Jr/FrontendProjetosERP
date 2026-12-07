@@ -185,7 +185,6 @@ export const TUTORIAIS = [
       { texto: 'Tarefas esperando você ficam na coluna "Em análise" e em "Precisa de você", no sininho.' },
       {
         texto: 'Abra a tarefa e confira o que foi feito. Use "Aprovar" para concluir ou "Devolver" para pedir ajustes.',
-        imagem: 'aprovacao.webp',
       },
       { texto: 'Ao devolver, explique o que falta: a pessoa recebe um aviso com o seu comentário.' },
     ],
@@ -276,13 +275,13 @@ export const TUTORIAIS = [
     titulo: 'Inscrição, presença e avaliação',
     duracao: '1 min',
     passos: [
-      { texto: 'Abra a capacitação e clique em "Inscrever" para garantir a vaga.', imagem: 'capacitacao.webp' },
+      { texto: 'Abra a capacitação e clique em "Inscrever" para garantir a vaga.' },
       { texto: 'No dia, o instrutor ou a gestão marca quem compareceu.' },
       {
         texto: 'Para fazer a chamada, abra a capacitação e marque a presença de cada inscrito.',
         quando: c => c.pode('capacitacoes.presenca'),
       },
-      { texto: 'Só quem compareceu avalia. Sua avaliação ajuda a melhorar as próximas.' },
+      { texto: 'Só quem compareceu avalia. Sua avaliação ajuda a melhorar as próximas.', imagem: 'capacitacao.webp' },
     ],
   },
   {
