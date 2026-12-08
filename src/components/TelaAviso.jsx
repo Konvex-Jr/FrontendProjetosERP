@@ -5,12 +5,12 @@ const TEXTOS = {
   inexistente: {
     icone: 'link',
     titulo: 'Essa página não existe',
-    texto: 'O endereço pode estar errado ou a página mudou de lugar. Volte ao início e siga pelo menu.',
+    texto: 'Confira o endereço ou volte ao início.',
   },
   'sem-acesso': {
     icone: 'lock',
     titulo: 'Esta tela não está liberada para você',
-    texto: 'Ela depende do seu papel na Konvex. Se precisar dela no dia a dia, fale com a gestão.',
+    texto: 'Se precisar dela, fale com a gestão.',
   },
 }
 

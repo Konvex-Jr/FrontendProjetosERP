@@ -765,11 +765,7 @@ export default function TaskModal({
                         />
                       </fieldset>
                     )}
-                    {!podeCronograma && !criando && (
-                      <small className="d-block mb-3">
-                        Fase, pronto quando, horas, dependências e requisitos são do líder do projeto e da gestão.
-                      </small>
-                    )}
+                    {!podeCronograma && !criando && <small className="d-block mb-3">Só o líder e a gestão alteram estes campos.</small>}
                   </fieldset>
                   {deps.length > 0 && (
                     <div>

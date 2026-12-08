@@ -200,6 +200,11 @@ try {
     exigir(await janela(page).isVisible(), 'a janela fechou com data no futuro')
     exigir(await inicio.evaluate(el => el.validity.customError), 'o campo não acusou a data no futuro')
     await janela(page).getByRole('button', { name: 'Cancelar' }).click()
+    // Formulário alterado pergunta "Descartar alterações?" ao cancelar.
+    await page
+      .locator('.swal2-confirm')
+      .click({ timeout: 2000 })
+      .catch(() => {})
     const api2 = await api('GET', `/usuarios/${bia.codigo}/periodos`)
     exigir(!api2.some(p => p.area.nome === 'Projetos'), 'gravou o período com data no futuro')
   })

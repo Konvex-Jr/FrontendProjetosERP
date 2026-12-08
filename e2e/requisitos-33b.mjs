@@ -389,9 +389,7 @@ try {
     exigir(await req.locator('.mc > input').isDisabled(), 'Requisitos habilitado para a Bia')
     const chips = await req.locator('.mc').innerText()
     exigir(chips.includes('RF01') && chips.includes('RF02'), `ficha da Bia sem os requisitos: ${chips}`)
-    await m
-      .getByText('Fase, pronto quando, horas, dependências e requisitos são do líder do projeto e da gestão.')
-      .waitFor({ timeout: 5000 })
+    await m.getByText('Só o líder e a gestão alteram estes campos.').waitFor({ timeout: 5000 })
     const fim = m.getByLabel('Fim', { exact: true })
     const fimHabilitado = !(await fim.isDisabled())
     exigir(fimHabilitado === podeEditar, `Fim habilitado = ${fimHabilitado}, API pode.editar = ${podeEditar}`)

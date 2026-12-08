@@ -333,7 +333,7 @@ try {
   await passo('3. Caio (criador, membro) edita a descrição; horas estimadas só do líder e da gestão (33b)', async () => {
     let dlg = await abrirNoTarefas(page, TITULO)
     exigir(await campo(dlg, 'Horas estimadas').isDisabled(), 'Horas estimadas liberadas para o membro (33b: só líder e gestão)')
-    exigir(await dlg.getByText('são do líder do projeto e da gestão').count(), 'sem o aviso de que o cronograma é do líder')
+    exigir(await dlg.getByText('Só o líder e a gestão alteram estes campos.').count(), 'sem o aviso de que o cronograma é do líder')
     await dlg.getByLabel('Descrição').fill('Formulário com nome, e-mail, telefone e mensagem.')
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()
     await toast(page, 'Tarefa salva').waitFor({ timeout: 15000 })
@@ -565,6 +565,11 @@ try {
     await page.screenshot({ path: `${PRINTS}tarefas-24b-8a.png` })
     await fecharAlerta(page)
     if (await formulario(page).count()) await formulario(page).getByRole('button', { name: 'Cancelar' }).click()
+    // Formulário alterado pergunta "Descartar alterações?" ao cancelar.
+    await page
+      .locator('.swal2-confirm')
+      .click({ timeout: 2000 })
+      .catch(() => {})
     await formulario(page).waitFor({ state: 'detached', timeout: 10000 })
     exigir((await api('GET', '/areas')).find(x => x.nome === 'Inovação').temGeral, 'API: Inovação ficou sem geral')
     // Projetos: geral vazio. Desliga, some da lista de projetos; religa, volta.

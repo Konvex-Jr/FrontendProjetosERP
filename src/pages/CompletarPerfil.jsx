@@ -156,7 +156,7 @@ export default function CompletarPerfil() {
                 value={v.ingresso}
                 onChange={e => set('ingresso', mascararIngresso(e.target.value))}
               />
-              <small>Ex.: 2025/1 para o primeiro semestre de 2025.</small>
+              <small>Ex.: 2025/1</small>
             </label>
             <label>
               Data de nascimento

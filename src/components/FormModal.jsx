@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import alerts from '../lib/alerts'
 import Multi from './Multi'
 import ZonaEnvio from './ZonaEnvio'
 import { valoresIniciais } from '../lib/formulario'
@@ -23,6 +24,18 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
   const [v, setV] = useState(init),
     set = (k, x) => setV(o => ({ ...o, [k]: x }))
   const [salvando, setSalvando] = useState(false)
+  // Clique fora ou "Cancelar" com algo digitado: pergunta antes de perder (mesma regra da ficha de tarefa).
+  const fechando = useRef(false)
+  const fecharComAviso = async () => {
+    if (fechando.current) return
+    if (JSON.stringify(v) === JSON.stringify(init)) return close()
+    fechando.current = true
+    try {
+      if (await alerts.confirm({ title: 'Descartar alterações?', confirmText: 'Descartar', danger: true })) close()
+    } finally {
+      fechando.current = false
+    }
+  }
   const enviar = async e => {
     e.preventDefault()
     setSalvando(true)
@@ -80,7 +93,7 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
   return (
     <>
       <div className="modal-backdrop show" />
-      <div className="modal d-block" tabIndex="-1" onClick={close}>
+      <div className="modal d-block" tabIndex="-1" onClick={fecharComAviso}>
         <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: largo ? 680 : 440 }} onClick={e => e.stopPropagation()}>
           <form className="modal-content" onSubmit={enviar}>
             <div className="modal-body">
@@ -132,7 +145,7 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
                   ),
                 )}
               <div className="d-flex justify-content-end gap-2">
-                <button type="button" className="btn btn-g" onClick={close}>
+                <button type="button" className="btn btn-g" onClick={fecharComAviso}>
                   Cancelar
                 </button>
                 <button className="btn btn-primary" disabled={salvando}>

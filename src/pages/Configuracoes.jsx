@@ -94,8 +94,8 @@ export default function Configuracoes() {
           o: [['', 'Nenhuma'], ...areas.filter(x => x.codigo !== a?.codigo).map(x => [x.codigo, x.nome])],
           opt: true,
         },
-        { k: 'ativa', l: 'Situação', o: SIM_NAO, h: 'Áreas inativas somem das opções, mas o histórico das pessoas continua.' },
-        { k: 'temGeral', l: 'Projeto geral', o: LIDERA, h: 'Escolher Não exclui o projeto geral da área (só se ele não tiver tarefas).' },
+        { k: 'ativa', l: 'Situação', o: SIM_NAO },
+        { k: 'temGeral', l: 'Projeto geral', o: LIDERA, h: 'Não exclui o geral da área (só sem tarefas).' },
       ],
       {
         nome: a?.nome || '',
@@ -127,14 +127,14 @@ export default function Configuracoes() {
           t: 'number',
           min: 1,
           step: 1,
-          h: '1 = presidente (um só). Menor = mais alto: diretores 2, gerentes 3, os demais 4. Você só usa posições abaixo da sua.',
+          h: '1 = presidente. Menor = mais alto.',
         },
         { k: 'ativo', l: 'Situação', o: SIM_NAO },
         {
           k: 'lideraArea',
           l: 'Lidera a área',
           o: LIDERA,
-          h: 'Para gerentes e diretores de área: quem tem este cargo numa área lidera a área e as que estão abaixo dela.',
+          h: 'Lidera a área e as que estão abaixo dela.',
         },
       ],
       {
@@ -168,7 +168,7 @@ export default function Configuracoes() {
       s ? 'Editar senioridade' : 'Nova senioridade',
       [
         { k: 'nome', l: 'Nome' },
-        { k: 'ordem', l: 'Ordem na escada', t: 'number', h: '1 para o nível inicial; números maiores para níveis acima.' },
+        { k: 'ordem', l: 'Ordem na escada', t: 'number', h: '1 = nível inicial.' },
       ],
       { nome: s?.nome || '', ordem: s?.ordem ?? senioridades.length + 1 },
       v => salvar(() => configuracoes.salvarSenioridade(s?.codigo, { nome: v.nome, ordem: Number(v.ordem) }), 'Senioridade salva'),
@@ -178,7 +178,7 @@ export default function Configuracoes() {
     form(
       c ? 'Editar classe de projeto' : 'Nova classe de projeto',
       [
-        { k: 'nome', l: 'Nome', maxLength: 80, h: 'Ex.: Landing page, CRM, SaaS. Todo projeto novo escolhe uma.' },
+        { k: 'nome', l: 'Nome', maxLength: 80, h: 'Ex.: Landing page, CRM, SaaS.' },
         { k: 'ordem', l: 'Ordem na lista', t: 'number', min: 0, max: 100, step: 1 },
       ],
       { nome: c?.nome || '', ordem: c?.ordem ?? classes.length + 1 },
@@ -301,7 +301,7 @@ export default function Configuracoes() {
           <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">
             <div className="me-auto">
               <b>{textoLimiteSobrecarga(avisos.limiteSobrecarga)}</b>
-              <small className="d-block">Quem passar deste número aparece em “Equipe” no sininho de gerentes e diretores.</small>
+              <small className="d-block">Acima disso, a pessoa aparece em “Equipe” no sininho da gestão.</small>
             </div>
             {editarBotao(editarLimite)}
           </div>
@@ -328,12 +328,7 @@ export default function Configuracoes() {
           <Esqueleto />
         )
       ) : (
-        <Table
-          key={aba}
-          cols={atual.colunas}
-          rows={atual.linhas.map(x => ({ ...x, id: x.codigo }))}
-          vazio="Nenhum item nesta lista. Use “Novo item”."
-        />
+        <Table key={aba} cols={atual.colunas} rows={atual.linhas.map(x => ({ ...x, id: x.codigo }))} vazio="Nenhum item." />
       )}
     </>
   )

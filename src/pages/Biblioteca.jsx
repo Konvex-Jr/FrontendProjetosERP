@@ -54,7 +54,7 @@ export function abrirFormBiblioteca({ form, projetos, gestor, diretoria = false,
   form(
     item ? 'Editar item' : 'Novo item na Biblioteca',
     [
-      { k: 'titulo', l: 'Título', h: 'Até 160 caracteres.' },
+      { k: 'titulo', l: 'Título' },
       {
         k: 'codigoProjeto',
         l: 'Projeto',
@@ -64,7 +64,7 @@ export function abrirFormBiblioteca({ form, projetos, gestor, diretoria = false,
         k: 'sigilo',
         l: 'Quem vê',
         o: sigilos.filter(Boolean).map(s => [s.valor, s.rotulo]),
-        h: '“Equipe do projeto” precisa de um projeto: vê quem participa ou participou dele, e a gestão. “Só diretoria” é para contratos e dados de cliente.',
+        h: '“Equipe do projeto” exige um projeto. “Só diretoria” é para contratos.',
       },
       { k: 'conteudo', l: 'Texto', t: 'textarea', rows: 8, opt: 1, h: MARKDOWN },
       { k: 'links', l: 'Links', t: 'textarea', rows: 2, opt: 1, h: 'Um por linha.' },
@@ -301,11 +301,7 @@ function Lista() {
           rows={comId(lista)}
           itens={['item', 'itens']}
           porPagina={20}
-          vazio={
-            ativos
-              ? 'Nada encontrado. Ajuste a busca ou os filtros.'
-              : 'Nada registrado ainda. Use “Novo item” para guardar um documento, uma pesquisa ou um aprendizado.'
-          }
+          vazio={ativos ? 'Nada encontrado.' : 'Nada registrado ainda.'}
         />
       )}
     </>
@@ -457,15 +453,7 @@ export function ItensDoProjeto({ projeto }) {
           Novo item
         </button>
       </div>
-      {carregando && !L.length ? (
-        <Esqueleto />
-      ) : (
-        <Table
-          cols={cols}
-          rows={comId(L)}
-          vazio="Nenhum item ligado a este projeto. Use “Novo item” para guardar um documento, uma decisão ou um aprendizado."
-        />
-      )}
+      {carregando && !L.length ? <Esqueleto /> : <Table cols={cols} rows={comId(L)} vazio="Nenhum item ligado a este projeto." />}
     </>
   )
 }

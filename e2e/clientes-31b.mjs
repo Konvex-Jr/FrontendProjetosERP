@@ -221,6 +221,11 @@ try {
     const opcoes = await campo(janela(page), 'Quem vê').locator('option').allInnerTexts()
     exigir(!opcoes.includes('Só diretoria'), `Gabi tem a opção Só diretoria: ${opcoes}`)
     await janela(page).getByRole('button', { name: 'Cancelar' }).click()
+    // Formulário alterado pergunta "Descartar alterações?" ao cancelar.
+    await page
+      .locator('.swal2-confirm')
+      .click({ timeout: 2000 })
+      .catch(() => {})
   })
 
   await passo('5. presidente: Configurações → Classes de projeto cria ou renomeia "ERP (e2e)"', async () => {

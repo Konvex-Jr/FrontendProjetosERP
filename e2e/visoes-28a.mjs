@@ -82,6 +82,11 @@ try {
     `"Adicionar à equipe" com ocupação: ${opcoes.slice(0, 3).join(' | ')}`,
   )
   await page.locator('.modal.d-block').getByRole('button', { name: 'Cancelar' }).click()
+  // Formulário alterado pergunta "Descartar alterações?" ao cancelar.
+  await page
+    .locator('.swal2-confirm')
+    .click({ timeout: 2000 })
+    .catch(() => {})
 
   // 4. Celular, tema escuro
   await page.setViewportSize({ width: 375, height: 800 })
