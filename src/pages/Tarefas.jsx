@@ -250,7 +250,7 @@ export default function Tarefas() {
     <>
       <PageBar title="Tarefas" sub={carregando && !dados ? '' : `${T.length} ${T.length == 1 ? 'tarefa' : 'tarefas'}`}>
         <div data-ajuda="visoes-tarefas">
-          <Seg items={VISOES} value={visao} onChange={setVisao} />
+          <Seg junto rotulo="Visão" items={VISOES} value={visao} onChange={setVisao} />
         </div>
         {podeCriar && (
           <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => nova()}>
@@ -264,6 +264,8 @@ export default function Tarefas() {
           sel('Pessoa', 'pessoa', pessoas)
         ) : (
           <Seg
+            junto
+            rotulo="De quem"
             items={[
               [me, 'Minhas tarefas'],
               ['', 'Tudo o que vejo'],

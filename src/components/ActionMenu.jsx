@@ -66,7 +66,7 @@ export default function ActionMenu({ items }) {
   return (
     <>
       <button ref={b} className="dots" aria-label="Ações" aria-haspopup="menu" aria-expanded={!!pos} onClick={open}>
-        <Ic k="menu" />
+        <Ic k="acoes" />
       </button>
       {/* Portal no body: dentro da tabela o menu seria cortado pelo overflow. */}
       {/* A posição é fixa (calculada a partir do botão): acompanha a rolagem e fecha ao redimensionar. */}

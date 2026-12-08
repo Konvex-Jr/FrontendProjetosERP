@@ -68,7 +68,7 @@ try {
   exigir(comAtrasadas <= linhas, `filtro de atrasadas: ${comAtrasadas} linha(s)`)
 
   // 3. Adicionar à equipe com a ocupação
-  await page.getByRole('button', { name: 'Grid', exact: true }).click()
+  await page.getByRole('button', { name: 'Cartões', exact: true }).click()
   await page.locator('.pj').first().click()
   await page
     .getByRole('tab', { name: /Equipe/ })
