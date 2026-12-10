@@ -42,7 +42,7 @@ export default function Alocacao() {
             </option>
           ))}
         </select>
-        <Seg items={MEDIDAS} value={medida} onChange={setMedida} />
+        <Seg junto items={MEDIDAS} value={medida} onChange={setMedida} />
       </div>
       {carregando && !dados ? (
         <Esqueleto />

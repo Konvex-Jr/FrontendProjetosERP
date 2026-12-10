@@ -4130,3 +4130,140 @@ button.campo-data-btn:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Pente fino visual (07/12) ---------- */
+
+/* Controle segmentado (Seg junto): troca a forma de ver a mesma lista, separado dos botões de ação. */
+.seg {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    background: var(--c)
+}
+
+.seg .btn {
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--mu);
+    font-weight: 600
+}
+
+.seg .btn:hover {
+    color: var(--tx);
+    background: var(--col)
+}
+
+.seg .btn.on,
+:root[data-theme=dark] .seg .btn.on {
+    background: var(--t);
+    color: #fff
+}
+
+/* Cartão de projeto: % ao lado da barra, datas e clientes em linhas próprias. */
+.pj-prog {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px
+}
+
+.pj-prog > :first-child {
+    flex: 1;
+    margin: 0
+}
+
+.pj-prog b {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums
+}
+
+.pj-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--mu)
+}
+
+.pj-meta .i {
+    width: 14px;
+    height: 14px;
+    flex: none
+}
+
+/* Pilha de avatares: no máximo 4 e um "+N". */
+.av-pilha {
+    display: inline-flex;
+    align-items: center;
+    flex: none
+}
+
+.av-pilha .av {
+    margin-right: -3px;
+    font-size: 10px
+}
+
+.av.av-mais {
+    background: var(--col);
+    color: var(--tx);
+    font-variant-numeric: tabular-nums
+}
+
+/* Cartão de tarefa: título primeiro, projeto discreto, selos numa linha. */
+.tk .tk-proj {
+    display: block;
+    max-width: 100%;
+    margin-top: -4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mu);
+    font-size: 12px
+}
+
+.tk .tk-selos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px
+}
+
+.col-k .tk .selo-etapa {
+    padding: 0;
+    font-size: 12px;
+    color: var(--mu)
+}
+
+/* Agenda: cada tipo com seu fundo, sem a barra de um lado só (Prazo e Google tinham a mesma cor). */
+.cal-e.ag-reuniao {
+    background: var(--kc-azul-b);
+    box-shadow: none
+}
+
+.ag-ponto.ag-reuniao {
+    background: var(--kc-azul)
+}
+
+.cal-e.ag-capacitacao {
+    background: var(--kc-verde-b);
+    box-shadow: none
+}
+
+.cal-e.ag-google {
+    background: var(--kc-roxo-b);
+    box-shadow: none
+}
+
+.ag-ponto.ag-google {
+    background: var(--kc-roxo)
+}
+
+.ag-legenda .cal-e {
+    padding: 2px 8px;
+    font-size: 12px
+}

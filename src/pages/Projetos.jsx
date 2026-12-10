@@ -5,7 +5,7 @@ import { fm, prog } from '../lib/utils'
 import Ic from '../components/Icon'
 import ActionMenu from '../components/ActionMenu'
 import Table from '../components/Table'
-import { Av, PageBar, Prog } from '../components/Ui'
+import { Av, PageBar, Prog, Seg } from '../components/Ui'
 import { Alocacao, Campinho } from '../components/VisoesGestao'
 import Avatar from '../components/Avatar'
 import alerts from '../lib/alerts'
@@ -378,25 +378,25 @@ export default function Projetos() {
   return (
     <>
       <PageBar title="Projetos">
-        <span className="d-flex flex-wrap gap-2" data-ajuda="visoes-projetos">
-          <button className={'btn btn-g' + (pv == 'grid' ? ' on' : '')} onClick={() => setPv('grid')}>
-            Grid
-          </button>
-          <button className={'btn btn-g' + (pv == 'lista' ? ' on' : '')} onClick={() => setPv('lista')}>
-            Linhas
-          </button>
+        {/* Visões da gestão (sessão 28a; desde a 31a, pela permissão gestao.visoes): Campinho e Alocação. */}
+        <span data-ajuda="visoes-projetos">
+          <Seg
+            junto
+            rotulo="Visão"
+            items={[
+              ['grid', 'Cartões'],
+              ['lista', 'Lista'],
+              ...(visoes
+                ? [
+                    ['campinho', 'Campinho'],
+                    ['alocacao', 'Alocação'],
+                  ]
+                : []),
+            ]}
+            value={pv}
+            onChange={setPv}
+          />
         </span>
-        {/* Visões da gestão (sessão 28a; desde a 31a, pela permissão gestao.visoes): Alocação e Campinho. */}
-        {visoes && (
-          <>
-            <button className={'btn btn-g' + (pv == 'campinho' ? ' on' : '')} onClick={() => setPv('campinho')}>
-              Campinho
-            </button>
-            <button className={'btn btn-g' + (pv == 'alocacao' ? ' on' : '')} onClick={() => setPv('alocacao')}>
-              Alocação
-            </button>
-          </>
-        )}
         {gestor && (
           <button className="btn btn-primary" data-ajuda="novo-projeto" onClick={() => editar()}>
             <Ic k="plus" />
@@ -431,11 +431,15 @@ export default function Projetos() {
                   </div>
                   <h2 className="mt-3">{p.nome}</h2>
                   <p className="text-mu m-0">{p.descricao}</p>
-                  <Prog v={pg(p)} />
-                  <small>
-                    {pg(p)}%, {periodo(p)}
-                    {p.clientes?.length ? ', ' + textoClientes(p.clientes) : ''}
+                  <div className="pj-prog">
+                    <Prog v={pg(p)} />
+                    <b>{pg(p)}%</b>
+                  </div>
+                  <small className="pj-meta">
+                    <Ic k="capacitacoes" />
+                    {periodo(p)}
                   </small>
+                  {p.clientes?.length > 0 && <small className="pj-meta">{textoClientes(p.clientes)}</small>}
                   <span className="cm" onClick={e => e.stopPropagation()}>
                     <Ac p={p} />
                   </span>

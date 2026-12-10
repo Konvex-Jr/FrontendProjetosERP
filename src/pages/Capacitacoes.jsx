@@ -346,6 +346,8 @@ function Lista() {
       </PageBar>
       <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3" data-ajuda="visoes-capacitacoes">
         <Seg
+          junto
+          rotulo="Visão"
           items={[
             ['lista', 'Lista'],
             ['calendario', 'Calendário'],

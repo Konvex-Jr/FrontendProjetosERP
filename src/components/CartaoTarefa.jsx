@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chip, fm } from '../lib/utils'
+import { fm } from '../lib/utils'
 import { atrasada, permitido } from '../lib/quadro'
 import { origemTarefa } from '../services/tarefas'
 import Clipe from './Clipe'
@@ -92,20 +92,23 @@ export default function CartaoTarefa({
         if (e.key == 'Enter' && e.target === e.currentTarget && !arrastando) abrir(t.id)
       }}
     >
-      <span className="d-flex flex-wrap gap-1 align-items-center">
-        {lt && (
-          <span className="selo-atraso" title={'Prazo: ' + fm(t.fim)}>
-            Venceu em {fm(t.fim)}
-          </span>
-        )}
-        {origem && (
-          <span className={chip('kb-or')} title={'Projeto: ' + origemTarefa(t)}>
-            {origemTarefa(t)}
-          </span>
-        )}
-        {etapa && <SeloEtapa coluna={t.coluna} />}
-      </span>
+      {/* Título primeiro; o projeto vem em texto discreto e os selos numa linha só. */}
       <b>{t.titulo}</b>
+      {origem && (
+        <small className="tk-proj" title={'Projeto: ' + origemTarefa(t)}>
+          {origemTarefa(t)}
+        </small>
+      )}
+      {(lt || etapa) && (
+        <span className="tk-selos">
+          {lt && (
+            <span className="selo-atraso" title={'Prazo: ' + fm(t.fim)}>
+              Venceu em {fm(t.fim)}
+            </span>
+          )}
+          {etapa && <SeloEtapa coluna={t.coluna} />}
+        </span>
+      )}
       <div className="tkf">
         <span className="bds">
           <span className={'bd ' + (dn ? 'ok' : '')} title={dn ? 'Concluída' : 'Prazo'}>

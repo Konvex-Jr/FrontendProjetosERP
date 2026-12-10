@@ -4,14 +4,24 @@ import Avatar from './Avatar'
 /** Peças pequenas de interface usadas em várias telas. */
 
 /** Avatares (iniciais) das pessoas de `ids`, com o nome no title. */
-export const Av = ({ D, ids }) => (
-  <span>
-    {ids.map(i => {
-      const u = D.u.find(x => x.id == i)
-      return <Avatar key={i} pessoa={u} title={u?.nome} />
-    })}
-  </span>
-)
+export const Av = ({ D, ids, max = 4 }) => {
+  const extras = ids.length > max ? ids.length - (max - 1) : 0
+  const vistos = extras ? ids.slice(0, max - 1) : ids
+  const nomes = ids.map(i => D.u.find(x => x.id == i)?.nome).filter(Boolean)
+  return (
+    <span className="av-pilha">
+      {vistos.map(i => {
+        const u = D.u.find(x => x.id == i)
+        return <Avatar key={i} pessoa={u} title={u?.nome} />
+      })}
+      {extras > 0 && (
+        <span className="av av-mais" title={nomes.slice(max - 1).join(', ')}>
+          +{extras}
+        </span>
+      )}
+    </span>
+  )
+}
 
 /** Nota de 1 a 5. Com `set` vira seletor (radiogroup); sem ele, só mostra. */
 export const Stars = ({ n, set }) => (
@@ -62,11 +72,20 @@ export const PageBar = ({ title, sub, children }) => (
   </div>
 )
 
-/** Botões de alternância (abas, visões): `items` = [[chave, rótulo]]; o ativo ganha a classe `on`. */
-export const Seg = ({ items, value, onChange }) => (
-  <div className="d-flex flex-wrap gap-2">
+/**
+ * Botões de alternância (abas, visões): `items` = [[chave, rótulo]]; o ativo ganha a classe `on`.
+ * `junto`: controle segmentado (botões colados), para trocar a forma de ver a mesma lista (2 a 4 opções).
+ */
+export const Seg = ({ items, value, onChange, junto = false, rotulo }) => (
+  <div className={junto ? 'seg' : 'd-flex flex-wrap gap-2'} role={junto ? 'group' : undefined} aria-label={rotulo}>
     {items.map(([k, l]) => (
-      <button key={k} className={'btn btn-g' + (value == k ? ' on' : '')} onClick={() => onChange(k)}>
+      <button
+        key={k}
+        type="button"
+        className={'btn btn-g' + (value == k ? ' on' : '')}
+        aria-pressed={junto ? value == k : undefined}
+        onClick={() => onChange(k)}
+      >
         {l}
       </button>
     ))}

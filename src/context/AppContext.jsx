@@ -160,7 +160,6 @@ export function AppProvider({ children }) {
       setMe(result.usuario.codigo)
       navigate(destinoAposEntrar(de))
       window.scrollTo(0, 0)
-      alerts.toastSuccess(`Boas-vindas, ${result.usuario.nome.split(' ')[0]}!`)
     } catch (error) {
       sessao.limpar()
       limparEstado()

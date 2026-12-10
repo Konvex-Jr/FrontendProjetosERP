@@ -246,7 +246,7 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 .dl-cab p::first-letter, .cc-quando::first-letter { text-transform: uppercase }
 .dl + .dl { margin-top: 28px }
 .dl h2 { display: flex; align-items: center; gap: 8px; font-size: 16px }
-.dl-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--ac); color: var(--on); font-size: 12px; font-weight: 800 }
+.dl-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--col); color: var(--tx); font-size: 12px; font-weight: 700 }
 .dl-caixa { background: var(--c); border: 1px solid var(--ln); border-radius: 6px }
 .dl-linha {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) 90px 120px; gap: 14px; align-items: center;

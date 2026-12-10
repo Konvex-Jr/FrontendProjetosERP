@@ -52,7 +52,7 @@ export default function Resumo() {
       <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
         <SeletorPeriodo valor={periodo} onChange={setPeriodo} id="periodo-resumo" opcoes={PERIODOS_RELATORIO} />
         <FiltroClasse valor={classe} onChange={setClasse} id="classe-resumo" />
-        <Seg items={AGRUPAR} value={agrupar} onChange={setAgrupar} />
+        <Seg junto items={AGRUPAR} value={agrupar} onChange={setAgrupar} />
       </div>
       {antesDoHistorico(intervalo.de) && (
         <p className="text-mu small">Antes de 29/11/2026, análise, aprovação e devolução não foram registradas.</p>
