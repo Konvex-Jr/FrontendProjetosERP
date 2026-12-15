@@ -56,10 +56,6 @@ async function sessao(opcoes, tema, conta, fotos) {
 }
 
 if (MANUAL) {
-  await sessao(DESKTOP, 'light', null, [
-    ['/login', 'entrar'],
-    ['/esqueci-senha', 'esqueci-senha'],
-  ])
   await sessao(DESKTOP, 'light', BIA, [
     ['/', 'dashboard'],
     ['/', 'avisos', p => p.click('button[aria-label^="Avisos"]')],
@@ -97,7 +93,6 @@ if (MANUAL) {
           .click(),
     ],
   ])
-  await sessao(CELULAR, 'light', BIA, [['/tarefas', 'celular']])
 } else {
   await sessao(DESKTOP, 'light', null, [['/login', 'login']])
   await sessao(DESKTOP, 'light', BIA, [
