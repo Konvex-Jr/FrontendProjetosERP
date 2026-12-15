@@ -19,7 +19,7 @@ import { chromium } from './playwright.mjs'
 import { parabensJaVisto, sql } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
-const SAIDA = process.env.SAIDA || '/home/csk/Downloads/telas-google-34b'
+const SAIDA = process.env.SAIDA || '/tmp/telas-google-34b'
 mkdirSync(SAIDA, { recursive: true })
 const SENHA = 'Konvex@123'
 // O Google simulado guarda as chaves revogadas na memória da API, e a chave de cada pessoa é sempre a mesma:

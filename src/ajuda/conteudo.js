@@ -306,7 +306,7 @@ export const TUTORIAIS = [
     titulo: 'Seu perfil',
     duracao: '1 min',
     passos: [
-      { texto: 'Em "Trocar foto", envie uma foto JPEG, PNG ou WebP de até 300 KB.' },
+      { texto: 'Em "Trocar foto", envie uma foto JPEG, PNG ou WebP de até 5 MB.' },
       { texto: 'Falta um período antigo nas suas áreas? Use "Pedir inclusão de período": a gestão aprova pelo sininho.' },
       { texto: 'Conecte o Google Agenda para ver seus compromissos no sistema e levar as reuniões para o Google.' },
       { texto: 'O interruptor de avisos por e-mail decide se os avisos do sininho também chegam no seu e-mail.' },
