@@ -30,6 +30,10 @@
   --marca: #0e2340;  /* caixa marcada, interruptor ligado */
   --aba: #e2551f;    /* traço da aba selecionada */
   --ac-hover: #f06028; /* primário com o mouse em cima: 4,8:1 com texto marinho */
+  --nav: #0e2340;    /* fundo do menu e do topo no celular: marinho nos dois temas */
+  /* Sombra só em janela, menu aberto e cartão sendo arrastado. */
+  --sombra-cor: #0e234040;
+  --sombra: 0 12px 32px -8px var(--sombra-cor);
   --ez: cubic-bezier(.2, .7, .2, 1);
 
   /* Espaços, raios e camadas. */
@@ -107,6 +111,7 @@
   --marca: #5b9bea;
   --aba: #ff6a33;
   --ac-hover: #ff7d4d;
+  --sombra-cor: #000000b3;
   --kc-cinza: #8d9bb0;
   --kc-cinza-b: #1a2638;
   --kc-azul: #5b9bea;
@@ -128,7 +133,7 @@
 :root,
 :root[data-theme] {
   --bs-body-font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --bs-body-font-size: 14px;
+  --bs-body-font-size: var(--fs-2);
   --bs-body-color: var(--tx);
   --bs-body-bg: var(--bg);
   --bs-border-color: var(--ln);
@@ -141,7 +146,7 @@
   --bs-link-color-rgb: 14, 35, 64;
   --bs-link-hover-color-rgb: 14, 35, 64;
   --bs-focus-ring-color: transparent;
-  --bs-border-radius: 6px;
+  --bs-border-radius: var(--rd);
   --bs-card-bg: var(--c);
   --bs-modal-bg: var(--c);
   --bs-table-bg: transparent;
