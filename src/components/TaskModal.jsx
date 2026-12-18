@@ -705,24 +705,6 @@ export default function TaskModal({
                           </select>
                         </L>
                       )}
-                      <L l="Pronto quando">
-                        <input
-                          className="form-control mt-1"
-                          maxLength={300}
-                          value={draft.prontoQuando || ''}
-                          onChange={e => patch({ prontoQuando: e.target.value })}
-                        />
-                      </L>
-                      <L l="Horas estimadas">
-                        <input
-                          className="form-control mt-1"
-                          type="number"
-                          min="0"
-                          step="0.5"
-                          value={draft.horas ?? ''}
-                          onChange={e => patch({ horas: e.target.value })}
-                        />
-                      </L>
                     </fieldset>
                     <L l="Início">
                       <CampoData

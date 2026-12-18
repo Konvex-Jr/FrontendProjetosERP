@@ -107,7 +107,7 @@ try {
       nomes.some(n => n.includes('Caio')),
       `sem o Caio: ${nomes}`,
     )
-    for (const t of ['Concluídas', 'No prazo', 'Horas estimadas', 'Liderou', 'Deu capacitação', 'Assistiu'])
+    for (const t of ['Concluídas', 'No prazo', 'Liderou', 'Deu capacitação', 'Assistiu'])
       await page
         .locator('.tbx thead th', { hasText: new RegExp(`^${t}`) })
         .first()

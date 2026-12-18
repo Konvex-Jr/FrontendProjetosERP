@@ -61,7 +61,6 @@ export default function Contribuicao() {
     { ...num('concluidas'), l: 'Concluídas' },
     { ...num('comAtraso'), l: 'Com atraso' },
     { ...num('noPrazo'), l: 'No prazo', render: p => (p.noPrazo === null ? '–' : `${p.noPrazo}%`) },
-    { ...num('horasEstimadas'), l: 'Horas estimadas' },
     { ...num('projetos'), l: 'Projetos' },
     { ...num('liderou'), l: 'Liderou' },
     { ...num('deuCapacitacao'), l: 'Deu capacitação' },

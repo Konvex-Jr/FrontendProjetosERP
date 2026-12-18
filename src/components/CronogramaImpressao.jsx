@@ -18,7 +18,6 @@ import {
 
 const STATUS = { pendente: 'A fazer', andamento: 'Em andamento', analise: 'Em análise', concluida: 'Concluído' }
 const dia = s => (s ? String(s).slice(0, 10) : null)
-const horas = n => (Number(n) > 0 ? Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—')
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 /** Largura aproximada do calendário em cada versão (A4 paisagem), em px: decide de quantas em quantas semanas sai o rótulo. */
@@ -249,19 +248,17 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
   return (
     <>
       <p className="ci-legenda">
-        Cada linha: o que fazer, quando fica pronto, prazo limite e barra no calendário. Vermelho = prazo limite. Cinza = semana sem
-        trabalho. Linha vermelha = hoje.
+        Cada linha: o que fazer, prazo limite e barra no calendário. Vermelho = prazo limite. Cinza = semana sem trabalho. Linha vermelha =
+        hoje.
       </p>
       <table className="ci-tab ci-det">
         <colgroup>
           <col style={{ width: 22 }} />
-          <col style={{ width: 150 }} />
-          <col style={{ width: 112 }} />
+          <col style={{ width: 200 }} />
           <col style={{ width: 58 }} />
           <col style={{ width: 62 }} />
           <col style={{ width: 60 }} />
           <col />
-          <col style={{ width: 34 }} />
           <col style={{ width: 34 }} />
           <col style={{ width: 46 }} />
           <col style={{ width: 88 }} />
@@ -272,7 +269,6 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
           <tr>
             <th className="ci-num">Nº</th>
             <th>Tarefa</th>
-            <th>Pronto quando</th>
             <th>Início</th>
             <th className="ci-prazo-th">Prazo limite</th>
             <th>Status</th>
@@ -280,7 +276,6 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
               <TopoCalendario semanas={semanas} versao="detalhado" />
             </th>
             <th className="ci-num">Dias úteis</th>
-            <th className="ci-num">Horas</th>
             <th className="ci-num">Pessoas</th>
             <th>Perfil</th>
             <th>Depende de</th>
@@ -293,7 +288,7 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
             const cor = g.fase?.cor || 'cinza'
             return [
               <tr key={'f' + (g.fase?.codigo || 'sem')} className={'ci-fase kc-' + cor}>
-                <td colSpan={6} className="ci-fase-td">
+                <td colSpan={5} className="ci-fase-td">
                   <b>{l.rotulo}</b>
                   {l.nome && <b>{l.nome}</b>}
                   {l.periodo && <span>{l.periodo}</span>}
@@ -312,7 +307,7 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
                   />
                 </td>
                 <td className="ci-num">{g.diasUteis ?? '—'}</td>
-                <td colSpan={5} />
+                <td colSpan={4} />
               </tr>,
               ...g.tarefas.map(t => (
                 <tr
@@ -325,7 +320,6 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
                 >
                   <td className="ci-num ci-n">{t.n}</td>
                   <td className="ci-tit">{t.titulo}</td>
-                  <td className="ci-pronto">{t.prontoQuando || '—'}</td>
                   <td>
                     {longa(dia(t.inicio))}
                     <small>{diaDaSemana(t.inicio)}</small>
@@ -339,7 +333,6 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
                     <Calendario semanas={semanas} pausas={pausas} versao="detalhado" inicio={t.inicio} fim={t.fim} hoje={hoje} />
                   </td>
                   <td className="ci-num">{t.diasUteis}</td>
-                  <td className="ci-num">{horas(t.horas)}</td>
                   <td className="ci-num">{t.pessoas}</td>
                   <td>{t.perfil}</td>
                   <td>{t.dependeDeN.join(', ') || '—'}</td>
@@ -350,20 +343,19 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
           })}
           {marcos.length > 0 && (
             <tr className="ci-fase kc-cinza">
-              <td colSpan={6} className="ci-fase-td">
+              <td colSpan={5} className="ci-fase-td">
                 <b>PRAZO E CONCLUSÃO</b>
               </td>
               <td className="ci-cal-td">
                 <Calendario semanas={semanas} pausas={pausas} versao="detalhado" hoje={hoje} />
               </td>
-              <td colSpan={6} />
+              <td colSpan={5} />
             </tr>
           )}
           {marcos.map(m => (
             <tr key={m.tipo} className={'ci-linha-marco ci-' + m.tipo}>
               <td />
               <td className="ci-tit">{m.texto}</td>
-              <td className="ci-pronto">{m.tipo === 'prazo' ? 'Data final de entrega ao cliente' : 'Maior prazo entre as tarefas'}</td>
               <td>
                 {longa(m.data)}
                 <small>{diaDaSemana(m.data)}</small>
@@ -376,7 +368,7 @@ function Detalhado({ c, pausas, ordem, hoje, requisitos }) {
               <td className="ci-cal-td">
                 <Calendario semanas={semanas} pausas={pausas} versao="detalhado" inicio={m.data} fim={m.data} marco={m.tipo} hoje={hoje} />
               </td>
-              <td colSpan={6} />
+              <td colSpan={5} />
             </tr>
           ))}
         </tbody>

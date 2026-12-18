@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { definirProjetoDaAjuda } from '../lib/ajudaContexto'
 import { fm, hj } from '../lib/utils'
@@ -137,7 +137,9 @@ export default function Projeto() {
     [criando, setCriando] = useState(null),
     [prazo, setPrazo] = useState(''),
     [editandoColunas, setEditandoColunas] = useState(false)
-  const [aba, setAba] = useState('tarefas')
+  // Voltando de um item da Biblioteca aberto pela aba do projeto: abre de novo na aba Biblioteca.
+  const abaInicial = useLocation().state?.aba
+  const [aba, setAba] = useState(abaInicial === 'biblioteca' ? 'biblioteca' : 'tarefas')
   // Quem não tem Biblioteca no menu (trainee) levaria 403 da API: a aba nem aparece (mesma regra do Perfil).
   const temBiblioteca = nav.some(([chave]) => chave === 'biblioteca')
   const abas = temBiblioteca ? ABAS : ABAS.filter(([k]) => k !== 'biblioteca')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dividirTexto, faixas, ordenar, rotulo, TIPOS } from '../src/lib/requisitos.js'
+import { dividirTexto, faixas, gruposPorTipo, ordenar, rotulo, TIPOS } from '../src/lib/requisitos.js'
 import { corpoNovaTarefa, corpoTarefa, papelNasTarefas } from '../src/services/tarefas.js'
 
 const r = (tipo, numero, codigo = `${tipo}${numero}`) => ({ codigo, tipo, numero, texto: 't' })
@@ -49,4 +49,21 @@ test('podeCronograma: pela API quando há `pode`; sem ela, quem organiza ou o ge
   assert.equal(papelNasTarefas({ me: 'm', gestao: false, projeto: { ...projeto, geralDaArea: true } }).podeCronograma({}), true)
   assert.equal(papelNasTarefas({ me: 'm', gestao: false, projeto }).podeCronograma({ pode: { cronograma: true } }), true)
   assert.equal(papelNasTarefas({ me: 'g', gestao: true, projeto }).podeCronograma({ pode: { cronograma: false } }), false)
+})
+
+test('gruposPorTipo: só os tipos com requisito, na ordem RF, RNF, RN, AC, itens ordenados', () => {
+  const lista = [
+    { codigo: 'a', tipo: 'AC', numero: 1, texto: 'x' },
+    { codigo: 'b', tipo: 'RF', numero: 2, texto: 'y' },
+    { codigo: 'c', tipo: 'RF', numero: 1, texto: 'z' },
+  ]
+  const grupos = gruposPorTipo(lista)
+  assert.deepEqual(
+    grupos.map(g => [g.id, g.nome, g.itens.map(rotulo)]),
+    [
+      ['RF', 'Funcional', ['RF01', 'RF02']],
+      ['AC', 'Critério de aceite', ['AC01']],
+    ],
+  )
+  assert.deepEqual(gruposPorTipo(null), [])
 })

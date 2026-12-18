@@ -80,20 +80,18 @@ const c = {
   equipe: 1,
 }
 
-test('cartões do resumo: atraso, esforço e equipe no singular', () => {
+test('cartões do resumo: atraso e equipe no singular; sem esforço (horas saíram da tela)', () => {
   const k = cartoesResumo(c)
   assert.deepEqual(
     k.map(x => x.rotulo),
-    ['Início', 'Prazo final', 'Conclusão prevista', 'Folga até o prazo', 'Esforço', 'Equipe'],
+    ['Início', 'Prazo final', 'Conclusão prevista', 'Folga até o prazo', 'Equipe'],
   )
   assert.equal(k[0].valor, '02/11/2026')
   assert.equal(k[0].nota, 'seg')
   assert.equal(k[1].tipo, 'prazo')
   assert.equal(k[3].valor, '2 dias úteis de atraso')
   assert.equal(k[3].tipo, 'atraso')
-  assert.equal(k[4].valor, '12,5 h')
-  assert.equal(k[4].nota, 'de 1 tarefa com horas')
-  assert.equal(k[5].valor, '1 pessoa')
+  assert.equal(k[4].valor, '1 pessoa')
 })
 
 test('cartões sem tarefas: traço e nota de sem tarefas', () => {
