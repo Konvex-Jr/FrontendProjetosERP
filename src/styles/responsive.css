@@ -332,6 +332,20 @@
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom))
   }
 
+  /* Janelas com cabeçalho e botões fixos: o respiro de baixo vai para o rodapé. */
+  .janela-topo {
+    padding: 20px 16px 8px
+  }
+
+  .janela .modal-body {
+    padding: 12px 16px
+  }
+
+  .janela-rodape {
+    margin: 0 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom))
+  }
+
   /* Kanban: cada coluna ocupa 85% da tela e encaixa ao rolar; a próxima aparece na borda. */
   .kb {
     grid-template-columns: repeat(5, 85%);
@@ -578,5 +592,13 @@
 
   .aba.on::after {
     bottom: 0;
+  }
+}
+
+/* Ficha da tarefa: abaixo de 768 px a coluna da direita desce; sai o divisor do lado. */
+@media (max-width: 767.98px) {
+  .tf-lado {
+    border-left: 0;
+    padding-left: calc(var(--bs-gutter-x) * .5)
   }
 }

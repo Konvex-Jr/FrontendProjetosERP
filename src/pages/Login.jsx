@@ -16,15 +16,18 @@ export default function Login() {
   const [em, setEm] = useState(''),
     [sn, setSn] = useState(''),
     [manter, setManter] = useState(false),
-    [verSenha, setVerSenha] = useState(false)
+    [verSenha, setVerSenha] = useState(false),
+    [erro, setErro] = useState('')
   if (me) return <Navigate to={destinoAposEntrar(de)} replace />
 
   const send = async event => {
     event.preventDefault()
+    setErro('')
     try {
-      await entrar(em, sn, manter, de)
-    } catch {
-      /* O contexto apresenta o alerta de erro. */
+      await entrar(em, sn, manter, de, { semAlerta: true })
+    } catch (error) {
+      // Erro junto do campo de senha, sem janela por cima (B2). Senha errada = 401; o resto diz o que houve.
+      setErro(error?.status === 401 ? 'E-mail ou senha incorretos.' : error?.message || 'Não foi possível entrar.')
     }
   }
 
@@ -32,7 +35,7 @@ export default function Login() {
     <CascaConta>
       <form onSubmit={send}>
         <div>
-          <h2>Que bom te ver!</h2>
+          <h2>Entrar</h2>
         </div>
         <label>
           E-mail
@@ -42,7 +45,11 @@ export default function Login() {
             required
             autoComplete="username"
             value={em}
-            onChange={event => setEm(event.target.value)}
+            aria-describedby={erro ? 'login-erro' : undefined}
+            onChange={event => {
+              setEm(event.target.value)
+              setErro('')
+            }}
             placeholder="nome@konvexjr.com.br"
           />
         </label>
@@ -55,7 +62,12 @@ export default function Login() {
               required
               autoComplete="current-password"
               value={sn}
-              onChange={event => setSn(event.target.value)}
+              aria-invalid={erro ? true : undefined}
+              aria-describedby={erro ? 'login-erro' : undefined}
+              onChange={event => {
+                setSn(event.target.value)
+                setErro('')
+              }}
             />
             <button
               type="button"
@@ -68,6 +80,12 @@ export default function Login() {
             </button>
           </span>
         </label>
+        {/* Fora do <label>: senão o erro entraria no nome do campo. */}
+        {erro && (
+          <span className="campo-erro" id="login-erro" role="alert">
+            {erro}
+          </span>
+        )}
         <div className="lgv-opcoes">
           <label className="lgv-manter">
             <input type="checkbox" checked={manter} onChange={event => setManter(event.target.checked)} />

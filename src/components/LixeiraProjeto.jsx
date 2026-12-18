@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import alerts from '../lib/alerts'
 import { textoEsvaziada, textoPrazoLixeira } from '../lib/lixeira'
 import { fd } from '../lib/utils'
 import { tarefas } from '../services/tarefas'
 import Ic from './Icon'
+import useJanela from './useJanela'
 
 /**
  * Lixeira de tarefas do projeto (sessão 32b): botão "Lixeira (N)" só com itens e janela com Restaurar.
@@ -14,7 +15,6 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
   const [itens, setItens] = useState([])
   const [aberta, setAberta] = useState(false)
   const [restaurando, setRestaurando] = useState(null)
-  const fecharRef = useRef(() => setAberta(false))
 
   useEffect(() => {
     let vivo = true
@@ -26,13 +26,6 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
       vivo = false
     }
   }, [codigoProjeto, versao])
-
-  useEffect(() => {
-    if (!aberta) return
-    const k = e => e.key == 'Escape' && !document.querySelector('.swal2-popup:not(.swal2-toast)') && fecharRef.current()
-    addEventListener('keydown', k)
-    return () => removeEventListener('keydown', k)
-  }, [aberta])
 
   const restaurar = async item => {
     setRestaurando(item.codigo)
@@ -78,56 +71,68 @@ export default function LixeiraProjeto({ codigoProjeto, versao, aoRestaurar }) {
         Lixeira ({itens.length})
       </button>
       {aberta && (
-        <>
-          <div className="modal-backdrop show" />
-          <div className="modal d-block" tabIndex="-1" onClick={() => setAberta(false)}>
-            <div
-              className="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Lixeira do projeto"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="modal-content">
-                <div className="modal-body">
-                  <h3 className="h5 fw-bold mb-1">Lixeira</h3>
-                  <p className="text-muted small mb-3">Tarefas excluídas ficam aqui por 7 dias.</p>
-                  <ul className="lixeira-lista">
-                    {itens.map(i => (
-                      <li key={i.codigo}>
-                        <div style={{ minWidth: 0 }}>
-                          <b className="d-block text-truncate">{i.titulo}</b>
-                          <small className="text-mu">
-                            Excluída por {i.excluidaPor?.nome || 'alguém'} em {fd(String(i.excluidaEm).slice(0, 10))}.{' '}
-                            {textoPrazoLixeira(i.ate)}
-                          </small>
-                        </div>
-                        {i.podeRestaurar && (
-                          <button className="btn btn-g btn-sm" disabled={restaurando === i.codigo} onClick={() => restaurar(i)}>
-                            <Ic k="undo" />
-                            {restaurando === i.codigo ? 'Restaurando…' : 'Restaurar'}
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="modal-footer">
-                  {itens.some(i => i.podeRestaurar) && (
-                    <button type="button" className="btn btn-danger me-auto" disabled={restaurando !== null} onClick={esvaziar}>
-                      <Ic k="trash" />
-                      {restaurando === 'todas' ? 'Esvaziando…' : 'Esvaziar lixeira'}
-                    </button>
-                  )}
-                  <button type="button" className="btn btn-g" onClick={() => setAberta(false)}>
-                    Fechar
-                  </button>
-                </div>
-              </div>
+        <JanelaLixeira aoFechar={() => setAberta(false)}>
+          <div className="modal-content">
+            <div className="modal-body">
+              <h3 className="h5 fw-bold mb-1">Lixeira</h3>
+              <p className="text-muted small mb-3">Tarefas excluídas ficam aqui por 7 dias.</p>
+              <ul className="lixeira-lista">
+                {itens.map(i => (
+                  <li key={i.codigo}>
+                    <div style={{ minWidth: 0 }}>
+                      <b className="d-block text-truncate">{i.titulo}</b>
+                      <small className="text-mu">
+                        Excluída por {i.excluidaPor?.nome || 'alguém'} em {fd(String(i.excluidaEm).slice(0, 10))}.{' '}
+                        {textoPrazoLixeira(i.ate)}
+                      </small>
+                    </div>
+                    {i.podeRestaurar && (
+                      <button className="btn btn-g btn-sm" disabled={restaurando === i.codigo} onClick={() => restaurar(i)}>
+                        <Ic k="undo" />
+                        {restaurando === i.codigo ? 'Restaurando…' : 'Restaurar'}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="modal-footer">
+              {itens.some(i => i.podeRestaurar) && (
+                <button type="button" className="btn btn-danger me-auto" disabled={restaurando !== null} onClick={esvaziar}>
+                  <Ic k="trash" />
+                  {restaurando === 'todas' ? 'Esvaziando…' : 'Esvaziar lixeira'}
+                </button>
+              )}
+              <button type="button" className="btn btn-g" onClick={() => setAberta(false)}>
+                Fechar
+              </button>
             </div>
           </div>
-        </>
+        </JanelaLixeira>
       )}
+    </>
+  )
+}
+
+/** Moldura da janela da lixeira: foco, Tab preso, Esc e foco de volta ao botão "Lixeira" (pacote 3). */
+function JanelaLixeira({ aoFechar, children }) {
+  const janela = useJanela(aoFechar, { foco: 'janela' })
+  return (
+    <>
+      <div className="modal-backdrop show" />
+      <div className="modal d-block" tabIndex="-1" onClick={aoFechar}>
+        <div
+          ref={janela}
+          className="modal-dialog modal-dialog-centered modal-dialog-scrollable"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lixeira do projeto"
+          tabIndex={-1}
+          onClick={e => e.stopPropagation()}
+        >
+          {children}
+        </div>
+      </div>
     </>
   )
 }

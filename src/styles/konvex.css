@@ -346,3 +346,8 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
 
 /* Área e Cargo na lista de Pessoas (25/11): texto simples, uma área por linha nas duas colunas. */
 .areas-l { display: grid; gap: 2px; line-height: 1.4 }
+
+/* ---------- Erro junto do campo (pacote 3: login sem janela por cima) ---------- */
+.campo-erro { display: block; color: var(--er); font-size: var(--fs-1); line-height: var(--lh-1); font-weight: 500 }
+.lgv-mold .campo-erro { margin-top: -8px }
+.form-control[aria-invalid=true] { border-color: var(--er) }

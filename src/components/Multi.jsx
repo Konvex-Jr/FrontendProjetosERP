@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { chip } from '../lib/utils'
 
-/** Múltipla escolha com busca (responsáveis, equipe). `opts` = [{ id, nome, detalhe? }]; `detalhe` só aparece na lista; `value` = lista de ids. */
-export default function Multi({ opts, value, onChange }) {
+/**
+ * Múltipla escolha com busca (responsáveis, equipe). `opts` = [{ id, nome, detalhe? }]; `detalhe` só aparece na lista; `value` = lista de ids.
+ * Rótulo acessível do campo de busca: `rotuloId` (id do texto visível) ou `rotulo` (texto). Esc com a lista aberta só fecha a lista.
+ */
+export default function Multi({ opts, value, onChange, rotulo, rotuloId }) {
   const [o, setO] = useState(false),
     [q, setQ] = useState(''),
     ref = useRef(null)
@@ -25,6 +28,7 @@ export default function Multi({ opts, value, onChange }) {
                 {u.nome}{' '}
                 <button
                   type="button"
+                  className="mc-remover"
                   aria-label={'Remover ' + u.nome}
                   onClick={e => {
                     e.stopPropagation()
@@ -37,7 +41,21 @@ export default function Multi({ opts, value, onChange }) {
             )
           )
         })}
-        <input placeholder={value.length ? '' : 'Selecionar…'} value={q} onFocus={() => setO(true)} onChange={e => setQ(e.target.value)} />
+        <input
+          placeholder={value.length ? '' : 'Selecionar…'}
+          aria-label={rotuloId ? undefined : rotulo}
+          aria-labelledby={rotuloId}
+          value={q}
+          onFocus={() => setO(true)}
+          onChange={e => setQ(e.target.value)}
+          onKeyDown={e => {
+            // A janela escuta o Esc no documento e respeita o preventDefault: fecha a lista, não a janela.
+            if (e.key === 'Escape' && o) {
+              e.preventDefault()
+              setO(false)
+            }
+          }}
+        />
       </div>
       {o && (
         <div className="mp">

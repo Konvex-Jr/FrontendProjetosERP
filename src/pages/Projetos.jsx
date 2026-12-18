@@ -35,7 +35,9 @@ const membrosAtivos = p => (p.participacoes || []).filter(x => !x.dataSaida).map
 /** Campos do formulário do projeto, usados aqui e na Visão geral do projeto. */
 export function camposProjeto({ lista, areas, novo, classes = [], podeClientes = false, geral = false }) {
   const opcoes = (itens, ok) => [['', '—'], ...itens.filter(ok).map(i => [i.codigo, i.nome])]
+  // Em grupos (pacote 3 da revisão visual): Projeto, Prazo, Equipe e Clientes.
   return [
+    { grupo: 'Projeto' },
     { k: 'nome', l: 'Nome' },
     { k: 'tipo', l: 'Tipo', o: TIPOS_PROJETO },
     { k: 'referencia', l: 'Referência', opt: true, h: 'Ex.: PRJ-2026-01.' },
@@ -47,20 +49,20 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
       opt: !novo,
       s: () => !geral,
     },
-    // Clientes (31b): só quem tem clientes.ver edita (telefone e e-mail são da diretoria).
     {
-      k: 'clientes',
-      l: 'Clientes',
-      opt: true,
-      s: v => podeClientes && v.tipo !== 'interno',
-      campo: (v, set) => <CamposClientes valor={v.clientes} aoMudar={x => set('clientes', x)} />,
+      k: 'codigoArea',
+      l: 'Área',
+      o: opcoes(areas, a => a.ativa),
+      opt: !novo,
     },
+    { k: 'prioridade', l: 'Prioridade', o: PRIORIDADE_PROJETO },
+    { k: 'status', l: 'Status', o: STATUS_PROJETO, s: () => !novo },
     { k: 'descricao', l: 'Descrição', t: 'textarea' },
     { k: 'objetivo', l: 'Objetivo', t: 'textarea', opt: true },
+    { grupo: 'Prazo' },
     { k: 'dataInicio', l: 'Início', t: 'date' },
     { k: 'dataFim', l: 'Fim', t: 'date' },
-    { k: 'status', l: 'Status', o: STATUS_PROJETO, s: () => !novo },
-    { k: 'prioridade', l: 'Prioridade', o: PRIORIDADE_PROJETO },
+    { grupo: 'Equipe', s: () => novo },
     // Líder na criação (sessão 27b): pessoa da EJ, menos trainee; entra na equipe junto. Depois, troca pela Equipe.
     {
       k: 'codigoLider',
@@ -70,18 +72,21 @@ export function camposProjeto({ lista, areas, novo, classes = [], podeClientes =
       h: 'Entra na equipe junto.',
     },
     {
-      k: 'codigoArea',
-      l: 'Área',
-      o: opcoes(areas, a => a.ativa),
-      opt: !novo,
-    },
-    {
       k: 'codigosMembros',
       l: 'Equipe inicial',
       c: (lista || []).filter(u => u.naEj).map(u => ({ id: u.codigo, nome: u.nome })),
       s: () => novo,
       opt: true,
       h: 'Se a área não for a do seu cargo, coloque-se na equipe.',
+    },
+    // Clientes (31b): só quem tem clientes.ver edita (telefone e e-mail são da diretoria).
+    { grupo: 'Clientes', s: v => podeClientes && v.tipo !== 'interno' },
+    {
+      k: 'clientes',
+      l: 'Clientes',
+      opt: true,
+      s: v => podeClientes && v.tipo !== 'interno',
+      campo: (v, set) => <CamposClientes titulo={false} valor={v.clientes} aoMudar={x => set('clientes', x)} />,
     },
   ]
 }

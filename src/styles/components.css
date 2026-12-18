@@ -331,7 +331,7 @@ svg.i {
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
-    border: 1px solid var(--ln);
+    border: 1px solid var(--bc);
     border-radius: 6px;
     padding: 5px 8px;
     background: var(--c);
@@ -348,11 +348,25 @@ svg.i {
     color: var(--tx)
 }
 
-.mc .badge button {
+/* Remover pessoa escolhida: alvo de 24 x 24 px (B4). */
+.mc .mc-remover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: -4px -6px -4px 0;
+    padding: 0;
     background: none;
     border: 0;
+    border-radius: var(--rd-p);
     color: inherit;
-    padding: 0 3px
+    font-size: 16px;
+    line-height: 1
+}
+
+.mc .mc-remover:hover {
+    background: var(--col)
 }
 
 .mp {
@@ -421,6 +435,58 @@ svg.i {
 
 .modal-body {
     padding: 28px
+}
+
+/* Janelas (pacote 3 da revisão visual): cabeçalho e botões fixos, só o meio rola. */
+/* A janela recebe o foco ao abrir só para o leitor de tela; o contorno fica nos campos e botões. */
+[role=dialog][tabindex="-1"]:focus {
+    outline: none
+}
+
+.janela-topo {
+    padding: 24px 28px 8px
+}
+
+.janela-titulo {
+    font-size: var(--fs-4);
+    line-height: var(--lh-4);
+    font-weight: 600;
+    margin: 0
+}
+
+.janela .modal-body {
+    padding: 16px 28px
+}
+
+.janela-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 28px;
+    padding: 12px 0 16px;
+    border-top: 1px solid var(--ln)
+}
+
+/* Grupo de campos com título pequeno (Projeto, Prazo, Equipe...); a partir do segundo, um divisor em cima. */
+.janela-grupo,
+.tf-grupo-titulo {
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 600;
+    color: var(--mu);
+    margin: 0 0 12px
+}
+
+.janela-grupo:not(:first-child),
+.tf-grupo + .tf-grupo {
+    border-top: 1px solid var(--ln);
+    padding-top: 16px;
+    margin-top: 8px
+}
+
+.janela-grupo:not(:first-child) {
+    margin-bottom: 12px
 }
 
 .dots {
@@ -758,21 +824,55 @@ svg.i {
     font-size: 13px
 }
 
-.tt0 {
-    font-size: 21px;
-    font-weight: 800;
+.tt0,
+.tt0:disabled {
+    font-size: var(--fs-4);
+    line-height: var(--lh-4);
+    font-weight: 600;
+    min-height: 0;
     border: 1px solid transparent;
     background: transparent;
-    padding: 6px 8px;
+    color: var(--tx);
+    padding: 4px 8px;
     margin-left: -8px;
     width: calc(100% + 8px);
     resize: none;
-    overflow: hidden;
-    line-height: 1.25
+    overflow: hidden
 }
 
-.tt0:hover {
-    border-color: var(--ln)
+/* No escuro, a borda dos campos tem regra própria mais forte. */
+:root[data-theme=dark] .tt0.form-control {
+    border-color: transparent
+}
+
+/* Ficha da tarefa: o título só mostra a caixa ao passar o mouse ou focar (quem pode editar). */
+.tt0:not(:disabled):hover,
+.tt0:focus,
+:root[data-theme=dark] .tt0.form-control:not(:disabled):hover,
+:root[data-theme=dark] .tt0.form-control:focus {
+    border-color: var(--bc)
+}
+
+.tf-origem {
+    display: block;
+    margin-top: 4px;
+    color: var(--mu)
+}
+
+.tf-projeto {
+    color: var(--act);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px
+}
+
+.tf-lado {
+    border-left: 1px solid var(--ln);
+    padding-left: 24px
+}
+
+.janela-rodape .tf-excluir {
+    margin-right: auto
 }
 
 .tcols h4 {
