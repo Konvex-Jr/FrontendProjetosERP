@@ -3146,31 +3146,162 @@ tr.linha-acima td {
         white-space: nowrap
     }
 
-    /* PDF dos requisitos (33c): A4 retrato; lista longa pode quebrar dentro do tipo, nunca no meio de um item. */
-    .imp-req .ci-cabeca h1 {
+    /* PDF dos requisitos (33c): A4 retrato, página numerada; tabela pode quebrar entre linhas, nunca no meio de uma. */
+    @page requisitos {
+        size: A4;
+        margin: 16mm 16mm 18mm;
+
+        @bottom-right {
+            content: "Página " counter(page) " de " counter(pages);
+            font: 8pt Inter, system-ui, sans-serif;
+            color: #6b7686
+        }
+
+        @bottom-left {
+            content: "Konvex Jr";
+            font: 600 8pt Inter, system-ui, sans-serif;
+            color: #0e2340
+        }
+    }
+
+    .impressao-raiz.imp-req {
+        page: requisitos;
+        font-size: 10pt
+    }
+
+    .ir-capa {
+        margin: 18px 0 14px;
+        padding: 16px 18px;
+        border-radius: 8px;
+        background: #0e2340;
+        color: #fff
+    }
+
+    .ir-capa small {
+        display: block;
+        font-size: 8.5pt;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #ff8a5c
+    }
+
+    .impressao-raiz.imp-req .ir-capa h1 {
+        margin: 4px 0 12px;
+        font-size: 20pt;
+        line-height: 1.2;
+        color: #fff
+    }
+
+    .ir-capa dl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 28px;
         margin: 0
     }
 
-    .imp-req .ci-requisitos {
-        margin-top: 10px
+    .ir-capa dt {
+        font-size: 8pt;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #a9b8cc
     }
 
-    .imp-req .ci-req-grupo {
-        break-inside: auto;
-        margin-bottom: 14px
+    .ir-capa dd {
+        margin: 0;
+        font-weight: 600
     }
 
-    .imp-req .ci-req-grupo h3 {
-        font-size: 11pt;
-        margin: 10px 0 4px;
-        padding-bottom: 3px;
-        border-bottom: 1px solid #dee3e9;
-        break-after: avoid
+    .ir-resumo {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 6px;
+        padding: 0;
+        list-style: none
     }
 
-    .imp-req .ci-req-grupo dl div {
-        grid-template-columns: 56px 1fr;
-        padding: 3px 0
+    .ir-resumo li {
+        flex: 0 1 25%;
+        padding: 8px 10px;
+        border: 1px solid #dee3e9;
+        border-top: 3px solid #ff6a33;
+        border-radius: 6px
+    }
+
+    .ir-resumo b {
+        display: block;
+        font-size: 15pt;
+        line-height: 1.1;
+        color: #0e2340
+    }
+
+    .ir-resumo span {
+        font-size: 8.5pt;
+        color: #48515e
+    }
+
+    .ir-grupo {
+        margin-top: 16px
+    }
+
+    .impressao-raiz.imp-req .ir-grupo h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 6px;
+        font-size: 12pt
+    }
+
+    .ir-grupo h2 span {
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #6b7686
+    }
+
+    .impressao-raiz.imp-req .ir-grupo th {
+        padding: 5px 8px;
+        font-size: 8pt;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase
+    }
+
+    .impressao-raiz.imp-req .ir-grupo td {
+        padding: 6px 8px;
+        vertical-align: top
+    }
+
+    .impressao-raiz.imp-req .ir-grupo tbody tr:nth-child(even) td {
+        background: #f6f8fa
+    }
+
+    .impressao-raiz.imp-req .ir-grupo table {
+        table-layout: fixed
+    }
+
+    .ir-grupo thead {
+        display: table-header-group
+    }
+
+    .ir-grupo th:first-child {
+        width: 64px
+    }
+
+    .ir-cod {
+        font-weight: 700;
+        color: #0e2340;
+        white-space: nowrap
+    }
+
+    .ir-txt {
+        white-space: pre-wrap
+    }
+
+    .impressao-raiz.imp-req .imp-rodape {
+        margin-top: 22px;
+        padding-top: 8px;
+        border-top: 1px solid #dee3e9
     }
 
     .ci-datas .ci-data-prazo dt,

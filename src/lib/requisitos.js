@@ -40,3 +40,9 @@ export function faixas(lista) {
 
 /** Requisitos da tarefa (códigos) resolvidos pela lista do projeto; código desconhecido fica de fora. */
 export const daTarefa = (codigos, lista) => (lista || []).filter(r => (codigos || []).includes(r.codigo))
+
+/** Tipos que têm requisito, na ordem RF, RNF, RN, AC, cada um com os itens já ordenados (PDF dos requisitos). */
+export const gruposPorTipo = lista => {
+  const ordenada = ordenar(lista)
+  return TIPOS.map(t => ({ ...t, itens: ordenada.filter(r => r.tipo === t.id) })).filter(g => g.itens.length)
+}

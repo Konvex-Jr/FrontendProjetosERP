@@ -418,7 +418,7 @@ try {
     exigir(texto.includes('Ana Tutora (Pet Feliz Ltda)'), 'PDF sem cliente e empresa')
     exigir(!texto.includes('98765') && !texto.includes('petfeliz.example'), 'PDF com contato do cliente')
     exigir(texto.includes('Gerado em'), 'PDF sem a data de geração')
-    exigir(texto.includes('Funcional (RF)') && texto.includes('RF01') && texto.includes('Login com e-mail'), 'PDF sem RF01')
+    exigir(texto.includes('Funcional') && texto.includes('RF01') && texto.includes('Login com e-mail'), 'PDF sem RF01')
     exigir(texto.includes('RF02') && texto.includes('Cadastro de pets'), 'PDF sem RF02')
     exigir(!texto.includes('RN01'), 'PDF com o RN01 excluído')
     exigir(!texto.includes(TAREFA) && !texto.includes('Tela de login'), 'PDF com a tarefa')
