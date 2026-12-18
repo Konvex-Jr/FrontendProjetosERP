@@ -24,6 +24,35 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
   box-shadow: none;
 }
 
+/* Cartões e linhas que abrem algo (A4, A5): o título é o botão (Tab chega nele, o leitor de tela lê só o nome) e o clique
+   no resto continua no cartão. O foco desenha o contorno em volta do cartão inteiro; os botões de dentro ficam ao lado. */
+:is(.pj, .cc, .ag, .cr, .tk):has(.abre) { position: relative }
+button.abre {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+.ag button.abre { width: 100% }
+/* No quadro o título era item do flex (bloco): continua bloco dentro do botão, com a mesma altura de linha. */
+.tk button.abre > b { display: block }
+button.abre:focus-visible { outline: 0 }
+button.abre:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rd);
+  outline: 2px solid var(--foco);
+  outline-offset: -2px; /* por dentro: listas com rolagem não cortam o contorno */
+  pointer-events: none;
+}
+
 /* ---------- Superfícies: borda fina, sem sombra ---------- */
 .card, .tw, .cc, .fc, .modal-content, .dropdown-menu {
   border-radius: 6px;

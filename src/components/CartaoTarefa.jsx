@@ -76,24 +76,26 @@ export default function CartaoTarefa({
         ]
       : []),
   ]
-  const { ref, style, attributes, listeners, arrastando } = arrastar || {}
+  const { ref, alca, style, attributes, listeners, arrastando } = arrastar || {}
+  // O teclado do dnd-kit fica no título (o botão do cartão); ponteiro e toque seguem no cartão inteiro.
+  const { onKeyDown: teclaArrasto, ...ponteiro } = listeners || {}
   return (
     <div
       ref={ref}
       style={style}
-      {...attributes}
-      {...listeners}
+      {...ponteiro}
       className={'tk' + (arrastando ? ' tk-arrastando' : '') + (fantasma ? ' tk-fantasma' : '') + (arrastar?.desligado ? ' tk-parado' : '')}
-      aria-label={t.titulo}
       onClick={() => abrir(t.id)}
-      // Enter abre a ficha (Espaço começa o arrasto pelo teclado).
-      onKeyDown={e => {
-        listeners?.onKeyDown?.(e)
-        if (e.key == 'Enter' && e.target === e.currentTarget && !arrastando) abrir(t.id)
-      }}
     >
-      {/* Título primeiro; o projeto vem em texto discreto e os selos numa linha só. */}
-      <b>{t.titulo}</b>
+      {/* Título primeiro, como botão (A4): Tab chega nele, Enter abre a ficha (o clique sobe ao cartão) e Espaço começa
+          o arrasto. O ⋯ e o "Mover para…" ficam ao lado, não dentro dele. */}
+      {fantasma ? (
+        <b>{t.titulo}</b>
+      ) : (
+        <button type="button" ref={alca} className="abre" {...attributes} onKeyDown={teclaArrasto}>
+          <b>{t.titulo}</b>
+        </button>
+      )}
       {origem && (
         <small className="tk-proj" title={'Projeto: ' + origemTarefa(t)}>
           {origemTarefa(t)}

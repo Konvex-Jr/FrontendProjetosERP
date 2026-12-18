@@ -123,7 +123,11 @@ function Cartao({ c, abrir, acoes }) {
   return (
     <div className={'cc' + (c.inscrito ? ' me' : '') + (c.situacao === 'realizada' ? ' past' : '')} onClick={() => abrir(c.id)}>
       <div className="ct">
-        <h3>{c.titulo}</h3>
+        <h3>
+          <button type="button" className="abre">
+            {c.titulo}
+          </button>
+        </h3>
         {c.inscrito && <span className={chip('ok')}>Inscrito</span>}
       </div>
       <div className="cmeta">
@@ -183,7 +187,11 @@ function Destaque({ c, abrir, acoes }) {
         {dia}, {falta(c.data)}
       </span>
       <div className="ct">
-        <h3>{c.titulo}</h3>
+        <h3>
+          <button type="button" className="abre">
+            {c.titulo}
+          </button>
+        </h3>
         {c.inscrito && <span className={chip('ok')}>Inscrito</span>}
       </div>
       <div className="cmeta">
@@ -271,7 +279,9 @@ function Calendario({ lista, mes, setMes, abrir }) {
             <div className="ag" key={c.id} onClick={() => abrir(c.id)}>
               <span className={chip()}>{fd(c.data).slice(0, 5)}</span>
               <div>
-                <b>{c.titulo}</b>
+                <button type="button" className="abre">
+                  <b>{c.titulo}</b>
+                </button>
                 <small>
                   {c.hora}, {c.sala}
                 </small>

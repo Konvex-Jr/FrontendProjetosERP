@@ -98,7 +98,7 @@ const ordemNaColuna = async (page, nomeColuna) =>
   (
     await coluna(page, nomeColuna)
       .locator('.tk')
-      .evaluateAll(l => l.map(e => e.getAttribute('aria-label') || ''))
+      .evaluateAll(l => l.map(e => e.querySelector('.abre')?.textContent || ''))
   )
     .filter(s => s.startsWith(MARCA + ' '))
     .map(s => s.slice(MARCA.length + 1))

@@ -395,7 +395,13 @@ export default function Perfil() {
       onClick={p.restrito ? undefined : () => go('projeto', p.codigo)}
     >
       <div>
-        <b>{p.nome}</b>
+        {p.restrito ? (
+          <b>{p.nome}</b>
+        ) : (
+          <button type="button" className="abre">
+            <b>{p.nome}</b>
+          </button>
+        )}
         <small>
           {/* Projeto que quem olha não abre (restrito): sem função e sem link. */}
           {p.restrito ? 'Detalhes restritos' : p.funcao || 'Sem função definida'}, desde {fd(p.dataEntrada)}
@@ -412,7 +418,9 @@ export default function Perfil() {
         {c.papel === 'instrutor' ? 'Ministrou' : c.presente === true ? 'Presente' : c.presente === false ? 'Faltou' : 'Inscrito'}
       </span>
       <div>
-        <b>{c.titulo}</b>
+        <button type="button" className="abre">
+          <b>{c.titulo}</b>
+        </button>
         <small>
           {c.hora}, {horas(c.duracaoHoras)}
         </small>

@@ -434,7 +434,11 @@ export default function Projetos() {
                     </span>
                     <Av D={D} ids={membrosAtivos(p)} />
                   </div>
-                  <h2 className="mt-3">{p.nome}</h2>
+                  <h2 className="mt-3">
+                    <button type="button" className="abre">
+                      {p.nome}
+                    </button>
+                  </h2>
                   <p className="text-mu m-0">{p.descricao}</p>
                   <div className="pj-prog">
                     <Prog v={pg(p)} />

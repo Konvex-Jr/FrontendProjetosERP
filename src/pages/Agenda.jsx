@@ -343,7 +343,9 @@ export default function Agenda() {
                   <div className="ag" key={chaveItem(i, n)} onClick={() => abrirItem(i)}>
                     <span className={chip()}>{fd(i.data).slice(0, 5)}</span>
                     <div>
-                      <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.tipo === 'google' ? i.titulo || 'Ocupado' : i.titulo}</b>
+                      <button type="button" className="abre">
+                        <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.tipo === 'google' ? i.titulo || 'Ocupado' : i.titulo}</b>
+                      </button>
                       <small>
                         {i.tipo === 'google'
                           ? i.diaInteiro || !i.hora

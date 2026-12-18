@@ -149,7 +149,9 @@ function Geral() {
                 G[tab].map(t => (
                   <div className="ag" key={t.id} onClick={() => go('projeto', t.projetoId)}>
                     <div>
-                      <b>{t.titulo}</b>
+                      <button type="button" className="abre">
+                        <b>{t.titulo}</b>
+                      </button>
                       <small>
                         {pn(t.projetoId)}, {nm(D, t.responsaveis)}
                       </small>
@@ -211,7 +213,9 @@ function Geral() {
             {crit.length ? (
               crit.map(x => (
                 <div className="cr" key={x.p.id} onClick={() => go('projeto', x.p.id)}>
-                  <b>{x.p.nome}</b>
+                  <button type="button" className="abre">
+                    <b>{x.p.nome}</b>
+                  </button>
                   {x.r.map(m => (
                     <small key={m}>{m}</small>
                   ))}
