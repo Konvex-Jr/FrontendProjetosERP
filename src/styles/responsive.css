@@ -86,11 +86,37 @@
   #menu a.on,
   #menu .mais.on {
     background: var(--ac);
-    box-shadow: 0 6px 16px -4px #e8590c99
+    box-shadow: none
   }
 
+  /* Barra de baixo encostada nas bordas, sem sombra (pacote 5): o conteúdo termina acima dela. */
   #menu {
-    bottom: calc(12px + env(safe-area-inset-bottom))
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    justify-content: space-around;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border-top: 1px solid #ffffff1f;
+    box-shadow: none
+  }
+
+  :root[data-theme=dark] #menu {
+    box-shadow: none
+  }
+
+  #menu a,
+  #menu .mais {
+    width: 44px;
+    height: 44px
+  }
+
+  /* Dash: último item da barra, só o rosto. */
+  .dj-vaga {
+    display: flex;
+    flex: none;
+    min-width: 44px
   }
 
   /* Com um modal aberto a barra some (ela ficava por cima do modal). */
@@ -176,7 +202,7 @@
   }
 
   .app-main {
-    padding: 14px 12px calc(96px + env(safe-area-inset-bottom))
+    padding: 14px 12px calc(80px + env(safe-area-inset-bottom))
   }
 
   /* Cabeçalho de página com "Voltar": botão e situação na 1ª linha, título inteiro na 2ª. */
@@ -401,7 +427,10 @@
   .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: 16px }
   /* O painel mora no topo (z-index 8); aberto, o topo passa da barra de menu de baixo (9) para cobri-la. */
   .hd:has(.av-painel) { z-index: 10 }
-  .av-fechar { display: inline-flex }
+  /* Botões do painel na cor do texto, não no branco do topo (T6); o X de fechar com 44 x 44. */
+  .hd .av-painel .btn-g { color: var(--tx); border-color: var(--bc) }
+  .hd .av-painel .btn-g:hover { background: var(--bg) }
+  .av-fechar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0 }
   /* Botões de "Para aprovar" descem para baixo do texto, alinhados ao título. */
   .av-acao { flex-wrap: wrap }
   .av-acao .av-botoes { width: 100%; justify-content: flex-end; padding: 0 8px 6px }
@@ -420,7 +449,7 @@
   .swal2-container.swal2-bottom-end:has(.konvex-toast) {
     left: 0;
     right: 0;
-    padding: 0 12px calc(92px + env(safe-area-inset-bottom));
+    padding: 0 12px calc(68px + env(safe-area-inset-bottom));
     justify-items: center
   }
 
@@ -542,31 +571,34 @@
   }
 }
 
-/* Ajuda do Dash (29b): no celular, o botão fica acima da barra do menu e o painel ocupa a largura.
-   `body` na frente: o ajuda.css chega depois (sob demanda) e ganharia com a mesma especificidade. */
+/* Ajuda do Dash (29b): no celular o botão é o último item da barra (44 x 44, só o rosto) e o painel ocupa a
+   largura, acima da barra. `body` na frente: o ajuda.css chega depois (sob demanda) e ganharia com a mesma
+   especificidade. */
 @media (max-width: 991.98px) {
   body .dj-botao {
-    right: 12px;
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    width: 52px;
-    height: 52px
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%
   }
 
-  /* Folga para o botão (84 + 52 px) no fim da página e nos toasts, que ficam acima dele. */
-  html body:has(.dj-botao) .app-main {
-    padding-bottom: calc(148px + env(safe-area-inset-bottom))
+  body .dj-botao span {
+    display: none
   }
 
-  html body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-    padding-bottom: calc(144px + env(safe-area-inset-bottom))
+  body .dj-botao img {
+    width: 34px;
+    height: 34px
   }
 
   body .dj-painel {
     left: 12px;
     right: 12px;
     width: auto;
-    bottom: calc(146px + env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 220px)
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 140px)
   }
 }
 

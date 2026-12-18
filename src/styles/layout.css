@@ -400,7 +400,7 @@ html.tt *::after {
 
 @media (max-width: 991.98px) {
   .app-main {
-    padding: 18px 14px 104px
+    padding: 18px 14px calc(80px + env(safe-area-inset-bottom))
   }
 
   .hdi {

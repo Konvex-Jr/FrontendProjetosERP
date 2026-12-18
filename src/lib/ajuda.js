@@ -87,11 +87,17 @@ export function validarSugestao({ tipo, texto }) {
 const MARGEM = 12
 
 /**
- * Onde o balão do passeio fica: embaixo do alvo se cabe, senão em cima; sempre dentro da tela, com 12 px de margem.
- * `alvo` = getBoundingClientRect; `balao` e `tela` = { largura, altura }.
+ * Onde o balão do passeio fica: embaixo do alvo se cabe; senão, à direita se o alvo está na beira esquerda (menu
+ * lateral e o Dash no rodapé dele), alinhado embaixo com ele; senão em cima. Sempre dentro da tela, com 12 px de
+ * margem. `alvo` = getBoundingClientRect; `balao` e `tela` = { largura, altura }.
  */
 export function posicaoDoBalao(alvo, balao, tela) {
   const cabeEmbaixo = alvo.bottom + MARGEM + balao.altura <= tela.altura - MARGEM
+  const naEsquerda = alvo.left < tela.largura / 4 && alvo.right + MARGEM + balao.largura <= tela.largura - MARGEM
+  if (!cabeEmbaixo && naEsquerda) {
+    const top = Math.max(MARGEM, Math.min(alvo.bottom - balao.altura, tela.altura - MARGEM - balao.altura))
+    return { top, left: alvo.right + MARGEM, lado: 'direita' }
+  }
   const top = cabeEmbaixo ? alvo.bottom + MARGEM : Math.max(MARGEM, alvo.top - MARGEM - balao.altura)
   const left = Math.min(Math.max(alvo.left, MARGEM), Math.max(MARGEM, tela.largura - balao.largura - MARGEM))
   return { top, left, lado: cabeEmbaixo ? 'baixo' : 'cima' }

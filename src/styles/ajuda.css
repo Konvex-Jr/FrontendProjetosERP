@@ -1,32 +1,34 @@
 /* Ajuda do Dash (sessão 29b). Carregado só com a ajuda (components/ajuda). Celular: responsive.css. */
+/* Botão no rodapé do menu lateral (pacote 5 da revisão visual): rosto de 32 px e o nome, linha de 48 px com
+   divisor em cima. A vaga (.dj-vaga) fica no layout.css; o celular põe o botão na barra (responsive.css). */
 .dj-botao {
-  position: fixed;
-  z-index: 1040;
-  right: 24px;
-  bottom: 24px;
-  width: 60px;
-  height: 60px;
-  padding: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--kc-laranja-b);
-  border: 2px solid var(--ac);
-  box-shadow: 0 10px 26px #07142b40;
-  transition: transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid #ffffff1f;
+  border-radius: 0;
+  background: none;
+  color: #c9d4e3;
+  font-size: var(--fs-2);
+  font-weight: 500;
+  text-align: left;
 }
-.dj-botao:hover {
-  transform: translateY(-2px);
-}
-/* O botão fica por cima do fim da página e dos toasts: a página ganha folga embaixo e os toasts sobem. */
-body:has(.dj-botao) .app-main {
-  padding-bottom: 104px;
-}
-body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-  padding-bottom: 96px;
+.dj-botao:hover,
+.dj-botao[aria-expanded='true'] {
+  background: #173458;
+  color: #fff;
 }
 .dj-botao img {
-  width: 100%;
-  height: 100%;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ac);
+  background: var(--kc-laranja-b);
   object-fit: cover;
 }
 .dj-rosto {
@@ -37,13 +39,14 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   object-fit: cover;
 }
 
+/* Painel: abre à direita do menu, alinhado embaixo com o botão. */
 .dj-painel {
   position: fixed;
   z-index: 1041;
-  right: 24px;
-  bottom: 96px;
+  left: 252px;
+  bottom: 20px;
   width: 340px;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 40px);
   overflow: auto;
   background: var(--c);
   color: var(--tx);
@@ -293,8 +296,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   color: var(--kc-erro, #b42318);
 }
 @media (prefers-reduced-motion: reduce) {
-  .dj-foco,
-  .dj-botao {
+  .dj-foco {
     transition: none;
   }
 }

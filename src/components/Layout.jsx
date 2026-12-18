@@ -188,6 +188,9 @@ function SideNav() {
             <Ic k="menu" />
           </button>
         )}
+        {/* Vaga do botão do Dash (components/ajuda/Ajuda.jsx entra aqui por portal): rodapé fixo do menu no
+            computador, último item da barra no celular. */}
+        <div className="dj-vaga" />
       </nav>
       {gaveta && (
         <>

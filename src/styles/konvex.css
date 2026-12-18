@@ -122,7 +122,7 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
     top: 0; bottom: 0; left: 0;
     transform: none;
     width: 240px;
-    padding: 20px 12px;
+    padding: 20px 12px 0;
     border-radius: 0;
     gap: 2px;
     align-items: stretch;
@@ -149,6 +149,9 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
   #menu a:not(.on):hover { background: #173458; color: #fff }
   #menu a.on { background: #173458; color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--ac) }
   #menu a.on .i { opacity: 1; color: var(--ac) }
+  /* Dash no rodapé do menu (pacote 5): os itens rolam, o Dash fica fixo embaixo, sobre o fundo do menu. */
+  #menu > * { flex-shrink: 0 }
+  .dj-vaga { position: sticky; z-index: 2; bottom: 0; margin-top: auto; padding: 8px 0 20px; background: inherit }
 
   .hd {
     margin-left: 240px;
@@ -176,7 +179,7 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
 }
 
 @media (max-width: 991.98px) {
-  #menu { background: #0e2340; border-radius: 12px }
+  #menu { background: #0e2340 }
   #menu a.on, #menu .mais.on { color: var(--on); box-shadow: none }
   .hd { background: #0e2340; box-shadow: none }
 }
