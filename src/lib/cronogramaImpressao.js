@@ -13,7 +13,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 /** Largura mínima de um rótulo "dd/mm" no PDF, em px. */
 const ROTULO = 34
 
-/** Cartões do topo (como a planilha da Konvex): marcos, folga, esforço e equipe. */
+/** Cartões do topo (como a planilha da Konvex): marcos, folga e equipe. */
 export function cartoesResumo(c) {
   const folga =
     c.folga == null
@@ -34,11 +34,6 @@ export function cartoesResumo(c) {
       valor: folga,
       nota: c.folga == null ? '' : c.folga < 0 ? 'conclusão depois do prazo final' : 'em dias úteis',
       tipo: c.folga < 0 ? 'atraso' : '',
-    },
-    {
-      rotulo: 'Esforço',
-      valor: `${c.esforco.horas.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`,
-      nota: `de ${plural(c.esforco.comHoras, 'tarefa', 'tarefas')} com horas`,
     },
     { rotulo: 'Equipe', valor: plural(c.equipe, 'pessoa', 'pessoas'), nota: 'equipe atual do projeto' },
   ]

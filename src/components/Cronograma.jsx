@@ -19,15 +19,15 @@ import CampoData from './CampoData'
 const SEMANA = 44
 const STATUS = { pendente: 'A fazer', andamento: 'Em andamento', analise: 'Em análise', concluida: 'Concluído' }
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
-// Colunas antes do calendário (nº, Tarefa, Pronto quando, Início, Prazo limite, Status) e depois dele (como na planilha).
-const COLUNAS_ESQUERDA = 6
-const COLUNAS_DIREITA = 7
+// Colunas antes do calendário (nº, Tarefa, Início, Prazo limite, Status) e depois dele (como na planilha).
+// "Pronto quando" e "Horas" saíram da tela (usuário, 18/12); o banco e a API seguem com os campos.
+const COLUNAS_ESQUERDA = 5
+const COLUNAS_DIREITA = 6
 
 const dia = s => (s ? String(s).slice(0, 10) : null)
 const semana = s => DIAS[new Date(`${s}T00:00:00Z`).getUTCDay()]
-const horas = n => (Number(n) > 0 ? Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '—')
 
-/** Cartões do topo (como a planilha da Konvex): marcos, folga, esforço e equipe. */
+/** Cartões do topo (como a planilha da Konvex): marcos, folga e equipe. */
 function Resumo({ c }) {
   return (
     <div className="cr-resumo">
@@ -167,8 +167,7 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
           </button>
         )}
       </td>
-      {/* Span de 3 + uma célula .cr-opc no fim: no celular .cr-opc some e a linha segue com as colunas do cabeçalho. */}
-      <td colSpan={COLUNAS_ESQUERDA - 3} className="cr-rapida-td">
+      <td colSpan={COLUNAS_ESQUERDA - 2} className="cr-rapida-td">
         {aberta && (
           <div className="cr-rapida-form">
             <CampoData
@@ -195,7 +194,6 @@ function LinhaRapida({ faseId, nomeFase, criar, semanas }) {
           </div>
         )}
       </td>
-      <td className="cr-opc" />
       {semanas.map(s => (
         <td key={s.segunda} className={'cr-sem' + (s.pausa ? ' cr-pau' : '')} />
       ))}
@@ -316,9 +314,6 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                 <th rowSpan={2} className="cr-tarefa cr-fixa">
                   Tarefa
                 </th>
-                <th rowSpan={2} className="cr-opc cr-pronto">
-                  Pronto quando
-                </th>
                 <th rowSpan={2}>Início</th>
                 <th rowSpan={2} className="cr-prazo-th">
                   Prazo limite
@@ -331,9 +326,6 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                 ))}
                 <th rowSpan={2} className="cr-num">
                   Dias úteis
-                </th>
-                <th rowSpan={2} className="cr-num">
-                  Horas
                 </th>
                 <th rowSpan={2} className="cr-num">
                   Pessoas
@@ -398,14 +390,13 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                         )}
                       </div>
                     </td>
-                    <td colSpan={COLUNAS_ESQUERDA - 3} className="cr-fase-td">
+                    <td colSpan={COLUNAS_ESQUERDA - 2} className="cr-fase-td">
                       <div className="cr-fase-txt">
                         <span>{g.inicio ? `de ${curta(g.inicio)} a ${curta(g.fim)}` : '—'}</span>
                         {fase?.entrega && <span className="cr-entrega">{fase.entrega}</span>}
                         {g.progresso != null && <span className="cr-pct">{g.progresso}%</span>}
                       </div>
                     </td>
-                    <td className="cr-opc" />
                     <Calendario semanas={semanas} hoje={hoje}>
                       {primeira && <Barra fase primeira={primeira} inicio={g.inicio} fim={g.fim} pausas={pausas} />}
                     </Calendario>
@@ -427,7 +418,6 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                           {t.titulo}
                         </button>
                       </td>
-                      <td className="cr-opc cr-pronto">{t.prontoQuando || '—'}</td>
                       <td className="cr-data">
                         {longa(dia(t.inicio))}
                         <small>{semana(dia(t.inicio))}</small>
@@ -441,7 +431,6 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                         {primeira && <Barra primeira={primeira} inicio={dia(t.inicio)} fim={dia(t.fim)} pausas={pausas} />}
                       </Calendario>
                       <td className="cr-num">{t.diasUteis}</td>
-                      <td className="cr-num">{horas(t.horas)}</td>
                       <td className="cr-num">{t.pessoas}</td>
                       <td className="cr-opc">{t.perfil}</td>
                       <td className="cr-opc">{t.dependeDeN.join(', ') || '—'}</td>
@@ -468,9 +457,9 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
           </table>
         </div>
         <small className="cr-legenda">
-          Cada linha mostra o que fazer, quando fica pronto, o prazo limite e a barra no calendário, com as datas de início e fim. Cinza =
-          semana sem trabalho; amarelo no topo = semana com feriado; trecho claro na barra = pausa da Konvex. Linha vermelha = hoje. Prazo
-          em vermelho = vencido e aberto.
+          Cada linha mostra o que fazer, o prazo limite e a barra no calendário, com as datas de início e fim. Cinza = semana sem trabalho;
+          amarelo no topo = semana com feriado; trecho claro na barra = pausa da Konvex. Linha vermelha = hoje. Prazo em vermelho = vencido
+          e aberto.
         </small>
       </div>
     </div>

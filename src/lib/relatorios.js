@@ -19,7 +19,6 @@ const COLUNAS_CSV = [
   ['Concluídas', 'concluidas'],
   ['Com atraso', 'comAtraso'],
   ['No prazo (%)', 'noPrazo'],
-  ['Horas estimadas', 'horasEstimadas'],
   ['Projetos', 'projetos'],
   ['Liderou', 'liderou'],
   ['Deu capacitação', 'deuCapacitacao'],

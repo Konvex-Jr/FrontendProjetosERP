@@ -7,7 +7,7 @@
  *   2. Caio (membro), com filtro que esconderia a tarefa, cria tarefa completa: descrição, item já marcado,
  *      item com responsável e 2 anexos (um com nome longo demais, que a API recusa): aviso
  *      "Alguns anexos não foram enviados" e a tarefa criada abre; sem alteração, fecha direto
- *   3. Caio (criador, membro) edita a descrição da própria tarefa; as horas estimadas ficam travadas (33b: cronograma
+ *   3. Caio (criador, membro) edita a descrição da própria tarefa; o aviso diz que os campos do cronograma são do líder (33b: cronograma
  *      é do líder e da gestão)
  *   4. aviso ao fechar: com alteração pede "Descartar alterações?" (X e Esc); marcar item e fechar não pergunta;
  *      ao reabrir o item segue marcado
@@ -330,9 +330,8 @@ try {
     await fechadaSemPergunta(page, aberta)
   })
 
-  await passo('3. Caio (criador, membro) edita a descrição; horas estimadas só do líder e da gestão (33b)', async () => {
+  await passo('3. Caio (criador, membro) edita a descrição; aviso de campos só do líder e da gestão (33b)', async () => {
     let dlg = await abrirNoTarefas(page, TITULO)
-    exigir(await campo(dlg, 'Horas estimadas').isDisabled(), 'Horas estimadas liberadas para o membro (33b: só líder e gestão)')
     exigir(await dlg.getByText('Só o líder e a gestão alteram estes campos.').count(), 'sem o aviso de que o cronograma é do líder')
     await dlg.getByLabel('Descrição').fill('Formulário com nome, e-mail, telefone e mensagem.')
     await dlg.getByRole('button', { name: 'Salvar alterações' }).click()

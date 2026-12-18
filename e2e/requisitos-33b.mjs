@@ -379,11 +379,6 @@ try {
     const m = modal(page)
     const fase = m.locator('label').filter({ hasText: /^Fase/ }).locator('select')
     exigir(await fase.isDisabled(), 'Fase habilitada para a Bia')
-    const horas = m
-      .locator('label')
-      .filter({ hasText: /^Horas estimadas/ })
-      .locator('input')
-    exigir(await horas.isDisabled(), 'Horas estimadas habilitadas para a Bia')
     const req = multiDe(page, 'Requisitos').first()
     exigir(await req.count(), 'ficha da Bia sem o campo Requisitos')
     exigir(await req.locator('.mc > input').isDisabled(), 'Requisitos habilitado para a Bia')

@@ -2906,8 +2906,8 @@ tr.linha-acima td {
 
     .imp-crono .ci-geral td:nth-child(3),
     .imp-crono .ci-geral td:nth-child(4),
-    .imp-crono .ci-det td:nth-child(4),
-    .imp-crono .ci-det td:nth-child(5) {
+    .imp-crono .ci-det td:nth-child(3),
+    .imp-crono .ci-det td:nth-child(4) {
         white-space: nowrap;
         overflow-wrap: normal
     }
@@ -3382,11 +3382,6 @@ tr.linha-acima td {
         font-weight: 600
     }
 
-    .ci-det td.ci-pronto {
-        color: #48515e;
-        font-size: 6.5pt
-    }
-
     .imp-crono .imp-rodape {
         margin-top: 10px
     }
@@ -3744,16 +3739,6 @@ tr.linha-acima td {
 .cr-tit:focus-visible {
     color: var(--act);
     text-decoration: underline
-}
-
-.cr-tab .cr-pronto {
-    min-width: 160px;
-    max-width: 200px
-}
-
-.cr-tab td.cr-pronto {
-    color: var(--mu);
-    font-size: 11.5px
 }
 
 .cr-tab .cr-data {

@@ -6,7 +6,7 @@
  *      e cai direto no Cronograma (?visao=cronograma)
  *   2. cria as fases "Preparação" e "Entrega" (Nova fase)
  *   3. lança 3 tarefas pela linha rápida; o foco volta ao título depois de cada uma
- *   4. abre a 3ª tarefa, liga duas dependências e põe horas estimadas; salva, reabre e confere;
+ *   4. abre a 3ª tarefa, liga duas dependências; salva, reabre e confere (sem horas nem pronto quando na tela, 18/12);
  *      põe a Bia como responsável da 1ª
  *   5. Bia (assessora, responsável) conclui a 1ª: vai para Em análise; Gabi (ou a presidente) aprova pela ficha
  *   6. presidente gera o PDF Visão geral e o Detalhado (window.print trocado): nome do projeto e fases, sem "·",
@@ -308,16 +308,17 @@ try {
     await page.screenshot({ path: `${PRINTS}cronograma-33a-3.png` })
   })
 
-  await passo('4. liga duas dependências e horas estimadas na 3ª; reabre e confere; Bia responsável da 1ª', async () => {
+  await passo('4. liga duas dependências na 3ª; reabre e confere; sem campo de horas; Bia responsável da 1ª', async () => {
     await abrirFicha(page, 'T3')
     await escolherNoMulti(page, 'Depende de', titulo('T1'))
     await escolherNoMulti(page, 'Depende de', titulo('T2'))
-    const horas = modal(page)
-      .locator('label')
-      .filter({ hasText: /^Horas estimadas/ })
-      .locator('input')
-    await horas.click()
-    await horas.fill('6')
+    exigir(
+      !(await modal(page)
+        .locator('label')
+        .filter({ hasText: /^(Horas estimadas|Pronto quando)/ })
+        .count()),
+      'ficha ainda com horas ou pronto quando',
+    )
     await modal(page).getByRole('button', { name: 'Salvar alterações' }).click()
     await modal(page)
       .waitFor({ state: 'detached', timeout: 10000 })
@@ -325,18 +326,16 @@ try {
     await fecharFicha(page)
     const [t1, t2] = [await tarefaApi('T1'), await tarefaApi('T2')]
     const t3 = await tarefaApi('T3')
-    exigir(Number(t3.horasEstimadas) === 6, `horas na API: ${t3.horasEstimadas}`)
     const deps = (t3.dependeDe || []).map(String).sort()
     exigir(deps.join() === [t1.codigo, t2.codigo].map(String).sort().join(), `dependências na API: ${JSON.stringify(t3.dependeDe)}`)
     // Reabre (recarregando) e confere na ficha e na grade.
     await abrirCronograma(page)
     const linha = page.locator('tr').filter({ has: linhaTarefa(page, 'T3') })
     const textoLinha = await linha.innerText()
-    exigir(/\b1, 2\b/.test(textoLinha) && /\b6\b/.test(textoLinha), `grade sem dependências/horas: ${textoLinha}`)
+    exigir(/\b1, 2\b/.test(textoLinha), `grade sem dependências: ${textoLinha}`)
     await abrirFicha(page, 'T3')
     const chips = await multiDe(page, 'Depende de').first().locator('.mc').innerText()
     exigir(chips.includes(titulo('T1')) && chips.includes(titulo('T2')), `ficha sem as dependências: ${chips}`)
-    exigir((await horas.inputValue()) === '6', `ficha com horas ${await horas.inputValue()}`)
     await fecharFicha(page)
     // Bia responsável da 1ª (para o passo 5).
     await abrirFicha(page, 'T1')
