@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  areaECargo,
   areasSemOCargo,
+  textoAreasECargos,
   cargosQuePodeDar,
   lerPosicao,
   erroDatas,
@@ -79,6 +81,9 @@ test('rotuloCargo: "Gerente de Pessoas"; sem cargo, vazio', () => {
   assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente de Pessoas')
   assert.equal(rotuloCargo({ nome: 'Assessor', area: null }), 'Assessor')
   assert.equal(rotuloCargo(null), '')
+  // Nome que já diz a área não repete (pacote 8).
+  assert.equal(rotuloCargo({ nome: 'Presidente', area: 'Presidência' }), 'Presidente')
+  assert.equal(rotuloCargo({ nome: 'Diretor', area: 'Diretoria' }), 'Diretor')
 })
 
 test('erroTroca: cargo diferente e data entre o dia seguinte ao início e hoje', () => {
@@ -149,4 +154,14 @@ test('ordenarPedidos põe pendentes antes dos recusados e esconde os aprovados',
     ['p2', 'p1', 'r'],
   )
   assert.deepEqual(ordenarPedidos(null), [])
+})
+
+test('areaECargo e textoAreasECargos: área e cargo numa coluna (pacote 7)', () => {
+  const exec = { area: { nome: 'Execução' }, cargo: { nome: 'Assessor' } }
+  const inov = { area: { nome: 'Inovação' }, cargo: null }
+  assert.equal(areaECargo(exec), 'Execução, Assessor')
+  assert.equal(areaECargo(inov), 'Inovação')
+  assert.equal(textoAreasECargos([exec, inov]), 'Execução, Assessor; Inovação')
+  assert.equal(textoAreasECargos([]), '—')
+  assert.equal(textoAreasECargos(undefined), '—')
 })

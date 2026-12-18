@@ -1,74 +1,73 @@
 /* Ajuda do Dash (sessão 29b). Carregado só com a ajuda (components/ajuda). Celular: responsive.css. */
+/* Botão no rodapé do menu lateral (pacote 5 da revisão visual): rosto de 32 px e o nome, linha de 48 px com
+   divisor em cima. A vaga (.dj-vaga) fica no layout.css; o celular põe o botão na barra (responsive.css). */
 .dj-botao {
-  position: fixed;
-  z-index: 1040;
-  right: 24px;
-  bottom: 24px;
-  width: 60px;
-  height: 60px;
-  padding: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--kc-laranja-b);
-  border: 2px solid var(--ac);
-  box-shadow: 0 10px 26px #07142b40;
-  transition: transform 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--e3);
+  border: 0;
+  border-top: 1px solid #ffffff1f;
+  border-radius: 0;
+  background: none;
+  color: #c9d4e3;
+  font-size: var(--fs-2);
+  font-weight: 500;
+  text-align: left;
 }
-.dj-botao:hover {
-  transform: translateY(-2px);
-}
-.dj-botao:focus-visible {
-  outline: 3px solid var(--t);
-  outline-offset: 3px;
-}
-/* O botão fica por cima do fim da página e dos toasts: a página ganha folga embaixo e os toasts sobem. */
-body:has(.dj-botao) .app-main {
-  padding-bottom: 104px;
-}
-body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-  padding-bottom: 96px;
+.dj-botao:hover,
+.dj-botao[aria-expanded='true'] {
+  background: var(--td);
+  color: #fff;
 }
 .dj-botao img {
-  width: 100%;
-  height: 100%;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rd-c);
+  border: 1.5px solid var(--ac);
+  background: var(--kc-laranja-b);
   object-fit: cover;
 }
 .dj-rosto {
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--rd-c);
   background: var(--kc-laranja-b);
   border: 2px solid var(--ac);
   object-fit: cover;
 }
 
+/* Painel: abre à direita do menu, alinhado embaixo com o botão. */
 .dj-painel {
   position: fixed;
-  z-index: 1041;
-  right: 24px;
-  bottom: 96px;
+  z-index: calc(var(--z-ajuda) + 1);
+  left: 252px;
+  bottom: 20px;
   width: 340px;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 40px);
   overflow: auto;
   background: var(--c);
   color: var(--tx);
   border: 1px solid var(--ln);
-  border-radius: 12px;
-  box-shadow: 0 18px 44px #07142b40;
+  border-radius: var(--rd);
+  box-shadow: var(--sombra);
 }
 .dj-painel header {
   display: flex;
-  gap: 12px;
+  gap: var(--e3);
   align-items: center;
-  padding: 14px 16px;
+  padding: var(--e3) var(--e4);
   background: var(--t);
   color: #fff;
 }
 .dj-painel header strong {
   display: block;
-  font-size: 15px;
+  font-size: var(--fs-3);
 }
 .dj-painel header span {
-  font-size: 13px;
+  font-size: var(--fs-2);
   opacity: 0.85;
 }
 .dj-painel header .dj-rosto {
@@ -76,15 +75,15 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 }
 .dj-painel footer {
   display: grid;
-  gap: 8px;
-  padding: 12px 16px 16px;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4) var(--e4);
   border-top: 1px solid var(--ln);
   background: var(--bg);
 }
 .dj-lista {
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: var(--e1) 0;
 }
 .dj-lista li + li {
   border-top: 1px solid var(--ln);
@@ -93,12 +92,12 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: var(--e3);
+  padding: var(--e2) var(--e4);
   background: none;
   border: 0;
   color: var(--tx);
-  font-size: 14px;
+  font-size: var(--fs-2);
   text-align: left;
 }
 .dj-item:hover,
@@ -115,49 +114,49 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 .dj-fundo {
   position: fixed;
   inset: 0;
-  z-index: 1060;
+  z-index: var(--z-passeio);
 }
 .dj-foco {
   position: fixed;
-  z-index: 1061;
-  border-radius: 8px;
+  z-index: calc(var(--z-passeio) + 1);
+  border-radius: var(--rd);
   box-shadow: 0 0 0 4px var(--ac), 0 0 0 9999px #07142b8c;
   pointer-events: none;
   transition: all 0.2s ease;
 }
 .dj-balao {
   position: fixed;
-  z-index: 1062;
+  z-index: calc(var(--z-passeio) + 2);
   width: min(380px, calc(100vw - 24px));
   background: var(--c);
   color: var(--tx);
   border: 1px solid var(--ln);
-  border-radius: 10px;
-  box-shadow: 0 18px 44px #07142b59;
-  padding: 16px 16px 14px;
+  border-radius: var(--rd);
+  box-shadow: var(--sombra);
+  padding: var(--e4) var(--e4) var(--e3);
   display: grid;
-  gap: 12px;
+  gap: var(--e3);
 }
 .dj-linha {
   display: flex;
-  gap: 12px;
+  gap: var(--e3);
   align-items: flex-start;
 }
 .dj-linha strong {
   display: block;
-  font-size: 15px;
+  font-size: var(--fs-3);
   margin-bottom: 2px;
 }
 .dj-linha span {
   color: var(--mu);
-  font-size: 14px;
+  font-size: var(--fs-2);
   line-height: 1.45;
 }
 .dj-pe {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--e2);
   flex-wrap: wrap;
 }
 .dj-pe small {
@@ -165,7 +164,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 }
 .dj-acoes {
   display: flex;
-  gap: 6px;
+  gap: var(--e2);
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -181,11 +180,11 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 .dj-modal {
   position: fixed;
   inset: 0;
-  z-index: 1065;
+  z-index: calc(var(--z-passeio) + 5);
   background: #07142b8c;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: var(--e5);
   overflow: auto;
 }
 .dj-cartao {
@@ -195,10 +194,10 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   border: 1px solid var(--ln);
   border-top: 4px solid var(--ac);
   border-radius: var(--rd);
-  box-shadow: 0 24px 60px #07142b59;
-  padding: 24px;
+  box-shadow: var(--sombra);
+  padding: var(--e5);
   display: grid;
-  gap: 12px;
+  gap: var(--e3);
 }
 .dj-boas {
   text-align: center;
@@ -207,7 +206,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 }
 .dj-boas h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--fs-5);
   line-height: 1.25;
 }
 .dj-boas p {
@@ -224,9 +223,9 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   margin: 0;
   padding-left: 18px;
   color: var(--mu);
-  font-size: 14px;
+  font-size: var(--fs-2);
   display: grid;
-  gap: 4px;
+  gap: var(--e1);
 }
 .dj-resumo strong {
   color: var(--tx);
@@ -235,15 +234,15 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--e3);
 }
 .dj-topo h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--fs-4);
 }
 .dj-passos {
   display: flex;
-  gap: 6px;
+  gap: var(--e2);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -251,7 +250,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 .dj-passos li {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--rd-p);
   background: var(--ln);
 }
 .dj-passos li.feito,
@@ -260,7 +259,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 }
 .dj-texto {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-3);
   line-height: 1.5;
 }
 .dj-captura {
@@ -270,11 +269,11 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
   border-radius: var(--rd);
 }
 .dj-grupo h3 {
-  font-size: 13px;
+  font-size: var(--fs-1);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mu);
-  margin: 8px 0 0;
+  margin: var(--e2) 0 0;
 }
 .dj-grupo .dj-item {
   padding-left: 0;
@@ -282,7 +281,7 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 }
 .dj-tipos {
   display: flex;
-  gap: 8px;
+  gap: var(--e2);
   align-items: center;
   border: 0;
   margin: 0;
@@ -291,14 +290,13 @@ body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
 .dj-tipos legend {
   float: left;
   width: auto;
-  margin: 0 8px 0 0;
+  margin: 0 var(--e2) 0 0;
 }
 .dj-erro {
   color: var(--kc-erro, #b42318);
 }
 @media (prefers-reduced-motion: reduce) {
-  .dj-foco,
-  .dj-botao {
+  .dj-foco {
     transition: none;
   }
 }

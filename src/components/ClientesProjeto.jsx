@@ -6,13 +6,14 @@ import { mascararTelefone } from '../lib/pessoaContato'
  * Clientes no formulário do projeto (sessão 31b), só para quem tem `clientes.ver`: uma linha por cliente
  * com nome, empresa, telefone e e-mail. Linhas em branco são descartadas ao gravar (clientesParaApi).
  */
-export function CamposClientes({ valor, aoMudar }) {
+export function CamposClientes({ valor, aoMudar, titulo = true }) {
   const lista = valor?.length ? valor : []
   const mudar = (i, campo, texto) => aoMudar(lista.map((c, j) => (j === i ? { ...c, [campo]: texto } : c)))
   const remover = i => aoMudar(lista.filter((_, j) => j !== i))
   return (
     <div className="clientes-form">
-      <div className="form-label mb-0">Clientes</div>
+      {/* Sem título quando a janela já tem o grupo "Clientes". */}
+      {titulo && <div className="form-label mb-0">Clientes</div>}
       <small className="d-block">Telefone e e-mail: só a diretoria vê.</small>
       {lista.map((c, i) => (
         <fieldset className="clientes-linha" key={i}>

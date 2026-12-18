@@ -145,7 +145,8 @@ export function AppProvider({ children }) {
 
   // Fluxo único de entrada (login e Criar senha): `obter` devolve a resposta no formato do login.
   // `de`: endereço que a pessoa pediu antes de cair no login (guardado pelo Layout); conferido por `destinoAposEntrar`.
-  const executarEntrada = async (obter, de) => {
+  // `semAlerta`: a tela mostra o erro junto do campo (login); as demais seguem com o alerta.
+  const executarEntrada = async (obter, de, semAlerta = false) => {
     setLoading(true)
     try {
       const result = await obter()
@@ -163,14 +164,14 @@ export function AppProvider({ children }) {
     } catch (error) {
       sessao.limpar()
       limparEstado()
-      alerts.error('Não foi possível entrar', error.message)
+      if (!semAlerta) alerts.error('Não foi possível entrar', error.message)
       throw error
     } finally {
       setLoading(false)
     }
   }
 
-  const entrar = (email, senha, manterConectado = false, de = null) =>
+  const entrar = (email, senha, manterConectado = false, de = null, { semAlerta = false } = {}) =>
     executarEntrada(
       () =>
         // Na mesma trava do retomar e do logout: o cookie de lembrete é um só para todas as abas.
@@ -181,6 +182,7 @@ export function AppProvider({ children }) {
           }),
         ),
       de,
+      semAlerta,
     )
 
   // Sessão que já veio pronta da API (Criar senha): mesma resposta do login.

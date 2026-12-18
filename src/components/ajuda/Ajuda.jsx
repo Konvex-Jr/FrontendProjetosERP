@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
 import { PASSEIOS, TUTORIAIS } from '../../ajuda/conteudo'
@@ -16,7 +17,7 @@ const FormSugestao = lazy(() => import('./FormSugestao'))
 const rosto = import.meta.env.BASE_URL + 'assets/dash/dash-rosto.webp'
 
 /**
- * Ajuda do Dash (sessão 29b): botão no canto, boas-vindas na primeira entrada, passeio na primeira visita a cada
+ * Ajuda do Dash (sessão 29b): botão no rodapé do menu (no celular, último item da barra), boas-vindas na primeira entrada, passeio na primeira visita a cada
  * tela, painel com os tutoriais da tela e a caixa de sugestões. Montada com `key={me}` no Layout: trocar de conta
  * na mesma aba começa do zero. O que já foi visto vem do servidor (vale em qualquer aparelho); a gravação não
  * espera resposta: se falhar, a chave fica só nesta aba e a ajuda volta no próximo login.
@@ -139,20 +140,30 @@ export default function Ajuda({ me, parabensOcupado }) {
 
   const nome = (D?.u?.find(u => u.id == me)?.nome || '').split(' ')[0]
 
+  // O botão mora na vaga do menu (Layout). Procurada depois do commit: no login, menu e ajuda montam juntos.
+  const [vaga, setVaga] = useState(null)
+  useEffect(() => {
+    const quadro = requestAnimationFrame(() => setVaga(document.querySelector('#menu .dj-vaga')))
+    return () => cancelAnimationFrame(quadro)
+  }, [])
+  const botaoDoDash = (
+    <button
+      ref={botao}
+      type="button"
+      className="dj-botao"
+      data-ajuda="dash"
+      aria-label="Ajuda do Dash"
+      aria-expanded={aberto === 'painel'}
+      onClick={() => (aberto === 'painel' ? fechar() : abrir('painel'))}
+    >
+      <img src={rosto} alt="" width={32} height={32} />
+      <span>Ajuda do Dash</span>
+    </button>
+  )
+
   return (
     <>
-      <button
-        ref={botao}
-        type="button"
-        className="dj-botao"
-        data-ajuda="dash"
-        aria-label="Ajuda do Dash"
-        title="Ajuda do Dash"
-        aria-expanded={aberto === 'painel'}
-        onClick={() => (aberto === 'painel' ? fechar() : abrir('painel'))}
-      >
-        <img src={rosto} alt="" width={56} height={56} />
-      </button>
+      {vaga && createPortal(botaoDoDash, vaga)}
       {aberto === 'painel' && (
         <div ref={painel} className="dj-painel" role="dialog" aria-label="Ajuda do Dash">
           <header>
@@ -185,7 +196,7 @@ export default function Ajuda({ me, parabensOcupado }) {
                 Ver todos os tutoriais
               </button>
             )}
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => abrir('sugestao')}>
+            <button type="button" className="btn btn-g btn-sm" onClick={() => abrir('sugestao')}>
               Enviar sugestão ou problema
             </button>
           </footer>

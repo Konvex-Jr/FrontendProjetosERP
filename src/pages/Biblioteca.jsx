@@ -396,6 +396,13 @@ function Ficha({ id }) {
             ))}
           </div>
         )}
+        {/* Pacote 8: o texto vem antes dos links e dos anexos. */}
+        {item.conteudo.trim() && (
+          <div className="kc-s">
+            <h3 className="h6 fw-bold">Texto</h3>
+            <Markdown texto={item.conteudo} />
+          </div>
+        )}
         {!!item.links.length && (
           <div className="kc-s">
             <h3 className="h6 fw-bold">Links</h3>
@@ -415,12 +422,6 @@ function Ficha({ id }) {
           <div className="kc-s">
             <h3 className="h6 fw-bold">Anexos</h3>
             <Anexos dono="biblioteca" codigo={item.codigo} lista={item.anexos} podeAlterar={item.podeAlterar} aoMudar={recarregar} />
-          </div>
-        )}
-        {item.conteudo.trim() && (
-          <div className="kc-s">
-            <h3 className="h6 fw-bold">Texto</h3>
-            <Markdown texto={item.conteudo} />
           </div>
         )}
       </div>

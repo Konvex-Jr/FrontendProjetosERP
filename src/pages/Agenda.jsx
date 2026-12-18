@@ -318,15 +318,21 @@ export default function Agenda() {
         ) : (
           <>
             <div className="cal" role="grid" aria-label={nomeDoMes(mes)}>
-              {DIAS_SEMANA.map(d => (
-                <div key={d} className="cal-h">
-                  {d}
-                </div>
-              ))}
-              {semanas.flat().map(d => (
-                <div key={d.data} className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
-                  <span className="cal-n">{d.dia}</span>
-                  {d.eventos.map(botao)}
+              <div className="cal-r" role="row">
+                {DIAS_SEMANA.map(d => (
+                  <div key={d} className="cal-h" role="columnheader">
+                    {d}
+                  </div>
+                ))}
+              </div>
+              {semanas.map(s => (
+                <div className="cal-r" role="row" key={s[0].data}>
+                  {s.map(d => (
+                    <div key={d.data} role="gridcell" className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
+                      <span className="cal-n">{d.dia}</span>
+                      {d.eventos.map(botao)}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
@@ -337,7 +343,9 @@ export default function Agenda() {
                   <div className="ag" key={chaveItem(i, n)} onClick={() => abrirItem(i)}>
                     <span className={chip()}>{fd(i.data).slice(0, 5)}</span>
                     <div>
-                      <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.tipo === 'google' ? i.titulo || 'Ocupado' : i.titulo}</b>
+                      <button type="button" className="abre">
+                        <b>{i.tipo === 'prazo' ? rotuloItem(i) : i.tipo === 'google' ? i.titulo || 'Ocupado' : i.titulo}</b>
+                      </button>
                       <small>
                         {i.tipo === 'google'
                           ? i.diaInteiro || !i.hora

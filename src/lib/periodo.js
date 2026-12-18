@@ -72,7 +72,7 @@ export function rotuloIntervalo({ de, ate }) {
 }
 
 const TITULOS = {
-  semana: 'Tarefas da semana',
+  semana: 'Esta semana',
   duasSemanas: 'Tarefas das próximas 2 semanas',
   mes: 'Tarefas do mês',
   ano: 'Tarefas do ano',

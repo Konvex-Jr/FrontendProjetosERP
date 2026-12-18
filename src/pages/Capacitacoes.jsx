@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { TIPO, chip, fd, iso } from '../lib/utils'
+import Situacao from '../components/Situacao'
+import { textoVagasLivres } from '../lib/situacao'
 import Ic from '../components/Icon'
 import ActionMenu from '../components/ActionMenu'
 import Markdown from '../components/Markdown'
@@ -25,7 +27,7 @@ let ultimos = { visao: 'lista', mes: '' }
 
 const MARKDOWN = 'Aceita Markdown simples: ## título, - lista, **negrito** e [texto](https://...).'
 const quando = c => `${fd(c.data)} às ${c.hora}, ${horas(c.duracao)}`
-const Situacao = ({ c }) => <span className={chip(SITUACAO[c.situacao]?.[1])}>{SITUACAO[c.situacao]?.[0]}</span>
+const SituacaoCapacitacao = ({ c }) => <Situacao s={c.situacao}>{SITUACAO[c.situacao]?.[0]}</Situacao>
 
 function abrirForm({ D, form, item, aoSalvar }) {
   const pessoas = (D.u || [])
@@ -121,7 +123,11 @@ function Cartao({ c, abrir, acoes }) {
   return (
     <div className={'cc' + (c.inscrito ? ' me' : '') + (c.situacao === 'realizada' ? ' past' : '')} onClick={() => abrir(c.id)}>
       <div className="ct">
-        <h3>{c.titulo}</h3>
+        <h3>
+          <button type="button" className="abre">
+            {c.titulo}
+          </button>
+        </h3>
         {c.inscrito && <span className={chip('ok')}>Inscrito</span>}
       </div>
       <div className="cmeta">
@@ -151,7 +157,7 @@ function Cartao({ c, abrir, acoes }) {
             )
           ) : (
             <>
-              {c.totalInscritos} de {c.vagas} {c.vagas === 1 ? 'vaga' : 'vagas'}
+              {textoVagasLivres(c.vagas, c.totalInscritos)}
               {c.situacao === 'lotada' ? ', esgotada' : ''}
             </>
           )}
@@ -181,7 +187,11 @@ function Destaque({ c, abrir, acoes }) {
         {dia}, {falta(c.data)}
       </span>
       <div className="ct">
-        <h3>{c.titulo}</h3>
+        <h3>
+          <button type="button" className="abre">
+            {c.titulo}
+          </button>
+        </h3>
         {c.inscrito && <span className={chip('ok')}>Inscrito</span>}
       </div>
       <div className="cmeta">
@@ -197,12 +207,12 @@ function Destaque({ c, abrir, acoes }) {
       <small>Com {c.instrutor}</small>
       <div className="cf2">
         <small>
-          {c.totalInscritos} de {c.vagas} {c.vagas === 1 ? 'vaga' : 'vagas'}
+          {textoVagasLivres(c.vagas, c.totalInscritos)}
           {c.situacao === 'lotada' ? ', esgotada' : ''}
         </small>
         <span onClick={e => e.stopPropagation()}>
           {c.podeInscrever && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => acoes.inscrever(c)}>
+            <button type="button" className="btn btn-g btn-sm" onClick={() => acoes.inscrever(c)}>
               Inscrever-se
             </button>
           )}
@@ -232,25 +242,32 @@ function Calendario({ lista, mes, setMes, abrir }) {
           <Ic k="back" />
         </button>
       </div>
+      {/* Grade com linhas (role="row", display: contents): o leitor de tela anda por semana e por dia. */}
       <div className="cal" role="grid" aria-label={nomeDoMes(mes)}>
-        {DIAS_SEMANA.map(d => (
-          <div key={d} className="cal-h">
-            {d}
-          </div>
-        ))}
-        {semanas.flat().map(d => (
-          <div key={d.data} className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
-            <span className="cal-n">{d.dia}</span>
-            {d.eventos.map(c => (
-              <button
-                key={c.id}
-                type="button"
-                className={'cal-e tp-' + c.tipo + (c.inscrito ? ' me' : '')}
-                title={`${c.hora} ${c.titulo}`}
-                onClick={() => abrir(c.id)}
-              >
-                <b>{c.hora}</b> {c.titulo}
-              </button>
+        <div className="cal-r" role="row">
+          {DIAS_SEMANA.map(d => (
+            <div key={d} className="cal-h" role="columnheader">
+              {d}
+            </div>
+          ))}
+        </div>
+        {semanas.map(s => (
+          <div className="cal-r" role="row" key={s[0].data}>
+            {s.map(d => (
+              <div key={d.data} role="gridcell" className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
+                <span className="cal-n">{d.dia}</span>
+                {d.eventos.map(c => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={'cal-e ag-capacitacao' + (c.inscrito ? ' me' : '')}
+                    title={`${c.hora} ${c.titulo}`}
+                    onClick={() => abrir(c.id)}
+                  >
+                    <b>{c.hora}</b> {c.titulo}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         ))}
@@ -262,7 +279,9 @@ function Calendario({ lista, mes, setMes, abrir }) {
             <div className="ag" key={c.id} onClick={() => abrir(c.id)}>
               <span className={chip()}>{fd(c.data).slice(0, 5)}</span>
               <div>
-                <b>{c.titulo}</b>
+                <button type="button" className="abre">
+                  <b>{c.titulo}</b>
+                </button>
                 <small>
                   {c.hora}, {c.sala}
                 </small>
@@ -510,7 +529,7 @@ function Avaliar({ c, aoMudar }) {
     e.preventDefault()
     try {
       await capacitacoes.avaliar(c.id, v)
-      alerts.toastSuccess('Avaliação salva', 'Obrigado!')
+      alerts.toastSuccess('Avaliação enviada.')
       await aoMudar()
     } catch (error) {
       await alerts.error('Não foi possível salvar a avaliação', error.message)
@@ -591,7 +610,7 @@ function Ficha({ id }) {
         <div className="cab d-flex align-items-center gap-2">
           {voltar}
           <h1>{c.titulo}</h1>
-          <Situacao c={c} />
+          <SituacaoCapacitacao c={c} />
         </div>
         <div className="d-flex flex-wrap gap-2">
           {c.podeInscrever && (
@@ -643,9 +662,7 @@ function Ficha({ id }) {
         </div>
         <div style={{ maxWidth: 420 }}>
           <Prog v={c.vagas ? (c.totalInscritos / c.vagas) * 100 : 0} />
-          <small>
-            {c.totalInscritos} de {c.vagas} vagas ocupadas
-          </small>
+          <small>{textoVagasLivres(c.vagas, c.totalInscritos)}</small>
         </div>
         <Secao titulo="Descrição">{c.descricao.trim() ? <Markdown texto={c.descricao} /> : <small>Sem descrição.</small>}</Secao>
         {(c.anexos.length > 0 || c.podeGerir) && (

@@ -13,7 +13,7 @@ import ColunasModal from '../components/ColunasModal'
 import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
 import EquipeProjeto from '../components/EquipeProjeto'
-import { Av, PageBar, Prog, Seg } from '../components/Ui'
+import { Abas, Av, PageBar, Prog, Seg } from '../components/Ui'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
@@ -373,47 +373,66 @@ export default function Projeto() {
       { largo: podeClientes },
     )
 
-  const info = [
-    ['Status', <StatusProjeto key="status" s={projeto.status} />],
-    ['Referência', projeto.referencia || '—'],
-    ...(projeto.tipo === 'interno' ? [] : [['Clientes', <ListaClientes key="clientes" clientes={projeto.clientes} />]]),
-    ...(ehGeral ? [] : [['Classe', projeto.classe?.nome || '—']]),
-    ['Tipo', <SeloTipo key="tipo" p={projeto} />],
-    ...(ehGeral ? [] : [['Período', fm(dia(projeto.dataInicio)) + ' a ' + fm(dia(projeto.dataFim))]]),
-    ['Prioridade', rotuloPrioridade(projeto.prioridade)],
-    ...(ehGeral ? [] : [['Líder', projeto.lider?.nome || '—']]),
-    ['Área', projeto.area?.nome || '—'],
-    ['Equipe', <Av key="equipe" D={D} ids={p.membros} />],
+  // Pacote 8 (T12): campos em grupos, separados por linha fina, e "Editar projeto" no topo.
+  const grupos = [
+    [
+      'Situação',
+      [
+        ['Status', <StatusProjeto key="status" s={projeto.status} />],
+        ['Tipo', <SeloTipo key="tipo" p={projeto} />],
+        ...(ehGeral ? [] : [['Classe', projeto.classe?.nome || '—']]),
+        ['Prioridade', rotuloPrioridade(projeto.prioridade)],
+        ['Referência', projeto.referencia || '—'],
+      ],
+    ],
+    [
+      'Prazo e pessoas',
+      [
+        ...(ehGeral ? [] : [['Período', fm(dia(projeto.dataInicio)) + ' a ' + fm(dia(projeto.dataFim))]]),
+        ['Área', projeto.area?.nome || '—'],
+        ...(ehGeral ? [] : [['Líder', projeto.lider?.nome || '—']]),
+        ['Equipe', <Av key="equipe" D={D} ids={p.membros} />],
+      ],
+    ],
+    ...(projeto.tipo === 'interno' ? [] : [['Clientes', [['Clientes', <ListaClientes key="clientes" clientes={projeto.clientes} />]]]]),
   ]
   const geral = () => (
-    <div className="card card-body">
-      <div className="row g-3">
-        {info.map(([l, v]) => (
-          <div className="col-sm-6 col-lg-3" key={l}>
-            <small className="d-block">{l}</small>
-            <div className="fw-semibold">{v}</div>
-          </div>
-        ))}
-      </div>
-      <h3 className="h6 fw-bold mt-4">Descrição</h3>
-      <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
-        {projeto.descricao}
-      </p>
-      {projeto.objetivo && (
-        <>
-          <h3 className="h6 fw-bold mt-3">Objetivo</h3>
-          <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
-            {projeto.objetivo}
-          </p>
-        </>
-      )}
-      {gestor && !ehGeral && (
-        <div className="mt-3">
+    <div className="card card-body visao-geral">
+      <div className="d-flex align-items-center justify-content-between gap-2">
+        <h2 className="m-0">Visão geral</h2>
+        {gestor && !ehGeral && (
           <button className="btn btn-g" onClick={editarProjeto}>
             <Ic k="edit" />
             Editar projeto
           </button>
-        </div>
+        )}
+      </div>
+      {grupos.map(([titulo, campos]) => (
+        <section className="vg-grupo" key={titulo}>
+          <h3>{titulo}</h3>
+          <div className={'row g-3' + (campos.length > 1 ? ' row-cols-1 row-cols-sm-2 row-cols-lg-5' : '')}>
+            {campos.map(([l, v]) => (
+              <div className="col" key={l}>
+                <small className="d-block">{l}</small>
+                <div className="fw-semibold">{v}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <section className="vg-grupo">
+        <h3>Descrição</h3>
+        <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
+          {projeto.descricao}
+        </p>
+      </section>
+      {projeto.objetivo && (
+        <section className="vg-grupo">
+          <h3>Objetivo</h3>
+          <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
+            {projeto.objetivo}
+          </p>
+        </section>
       )}
     </div>
   )
@@ -425,38 +444,36 @@ export default function Projeto() {
           {voltar}
           <h1>{projeto.nome}</h1>
           {/* Um filho só depois do título: o CSS do celular (.cab) conta com isso. */}
-          <span className="d-flex flex-wrap gap-1">
+          <span className="d-flex flex-wrap align-items-center gap-2">
             <StatusProjeto s={projeto.status} />
             <SeloTipo p={projeto} />
           </span>
         </div>
-        {aba == 'tarefas' && (
-          <div className="d-flex flex-wrap gap-2" data-ajuda="modos-projeto">
-            <button className={'btn btn-g' + (!naCronograma && !naRequisitos ? ' on' : '')} onClick={() => setPt('kanban')}>
-              Kanban
-            </button>
-            {!ehGeral && (
-              <button className={'btn btn-g' + (naCronograma ? ' on' : '')} onClick={() => setPt('cronograma')}>
-                Cronograma
-              </button>
-            )}
-            {!ehGeral && (
-              <button className={'btn btn-g' + (naRequisitos ? ' on' : '')} onClick={() => setPt('requisitos')}>
-                Requisitos
-              </button>
-            )}
-            {papel.participa && (
-              <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => add()}>
-                <Ic k="plus" />
-                Nova tarefa
-              </button>
-            )}
-          </div>
+        {aba == 'tarefas' && papel.participa && (
+          // Um laranja por tela (T1): na aba Requisitos a ação principal é "Novo requisito".
+          <button className={'btn ' + (naRequisitos ? 'btn-g' : 'btn-primary')} data-ajuda="nova-tarefa" onClick={() => add()}>
+            <Ic k="plus" />
+            Nova tarefa
+          </button>
         )}
       </div>
-      <div className="mb-3" data-ajuda="abas-projeto">
-        <Seg items={abas} value={aba} onChange={setAba} />
-      </div>
+      <Abas items={abas} value={aba} onChange={setAba} rotulo="Seções do projeto" data-ajuda="abas-projeto" />
+      {/* Kanban, Cronograma e Requisitos são visões da aba Tarefas; o projeto geral só tem o quadro. */}
+      {aba == 'tarefas' && !ehGeral && (
+        <div className="mb-3" data-ajuda="modos-projeto">
+          <Seg
+            junto
+            rotulo="Visão das tarefas"
+            items={[
+              ['kanban', 'Kanban'],
+              ['cronograma', 'Cronograma'],
+              ['requisitos', 'Requisitos'],
+            ]}
+            value={naCronograma ? 'cronograma' : naRequisitos ? 'requisitos' : 'kanban'}
+            onChange={setPt}
+          />
+        </div>
+      )}
       {aba == 'tarefas' && !naRequisitos && barraTarefas()}
       {aba == 'tarefas' && naRequisitos && (
         <RequisitosProjeto

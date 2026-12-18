@@ -14,6 +14,7 @@ import {
 } from '../lib/colunas'
 import alerts from '../lib/alerts'
 import Ic from './Icon'
+import useJanela from './useJanela'
 
 const rotuloCor = cor => cor.charAt(0).toUpperCase() + cor.slice(1)
 const assinatura = (colunas, tarefas) => JSON.stringify([colunas, (tarefas || []).map(t => [t.id, t.coluna?.id])])
@@ -75,15 +76,8 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
       return
     aoFechar()
   }
-  const fecharRef = useRef(fechar)
-  useEffect(() => {
-    fecharRef.current = fechar
-  })
-  useEffect(() => {
-    const k = e => e.key == 'Escape' && !document.querySelector('.swal2-popup:not(.swal2-toast)') && fecharRef.current()
-    addEventListener('keydown', k)
-    return () => removeEventListener('keydown', k)
-  }, [])
+  // Foco, Tab preso e Esc (pacote 3); com a confirmação do SweetAlert aberta, o Esc é dela.
+  const janela = useJanela(fechar)
 
   const mudar = (id, campos) => setRascunho(r => r.map(c => (c.id === id ? { ...c, ...campos } : c)))
 
@@ -140,10 +134,12 @@ export default function ColunasModal({ colunas: colunasAtuais, tarefas: tarefasA
       <div className="modal-backdrop show" />
       <div className="modal d-block" tabIndex="-1" onClick={fechar}>
         <div
+          ref={janela}
           className="modal-dialog modal-dialog-centered modal-dialog-scrollable cl-dialog"
           role="dialog"
           aria-modal="true"
           aria-label="Editar colunas do quadro"
+          tabIndex={-1}
           onClick={e => e.stopPropagation()}
         >
           <form

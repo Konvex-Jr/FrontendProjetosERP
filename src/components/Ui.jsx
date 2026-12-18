@@ -73,21 +73,41 @@ export const PageBar = ({ title, sub, children }) => (
 )
 
 /**
- * Botões de alternância (abas, visões): `items` = [[chave, rótulo]]; o ativo ganha a classe `on`.
- * `junto`: controle segmentado (botões colados), para trocar a forma de ver a mesma lista (2 a 4 opções).
+ * Opções (troca a forma de ver os mesmos dados): `items` = [[chave, rótulo]]; o ativo ganha a classe `on` e
+ * `aria-pressed`. `junto`: controle segmentado (botões colados, 2 a 4 opções). Para trocar de seção, use `Abas`.
  */
 export const Seg = ({ items, value, onChange, junto = false, rotulo }) => (
-  <div className={junto ? 'seg' : 'd-flex flex-wrap gap-2'} role={junto ? 'group' : undefined} aria-label={rotulo}>
+  <div className={junto ? 'seg' : 'd-flex flex-wrap gap-2'} role="group" aria-label={rotulo}>
     {items.map(([k, l]) => (
       <button
         key={k}
         type="button"
         className={'btn btn-g' + (value == k ? ' on' : '')}
-        aria-pressed={junto ? value == k : undefined}
+        aria-pressed={value == k}
         onClick={() => onChange(k)}
       >
         {l}
       </button>
     ))}
   </div>
+)
+
+/**
+ * Abas (troca a seção da tela): texto com traço embaixo; a ativa leva `aria-current`. No celular, uma linha que
+ * rola na horizontal. `items` = [[chave, rótulo]].
+ */
+export const Abas = ({ items, value, onChange, rotulo = 'Seções', ...resto }) => (
+  <nav className="abas" aria-label={rotulo} {...resto}>
+    {items.map(([k, l]) => (
+      <button
+        key={k}
+        type="button"
+        className={'aba' + (value == k ? ' on' : '')}
+        aria-current={value == k ? 'true' : undefined}
+        onClick={() => onChange(k)}
+      >
+        {l}
+      </button>
+    ))}
+  </nav>
 )

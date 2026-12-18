@@ -87,10 +87,10 @@ export default function KanbanTarefas({ D, T, papelDe, acoes, abrir, adicionar, 
           const { visiveis: l, restantes } = cartoesVisiveis(todas, mostrados[i])
           return (
             <ColunaSoltavel id={i} key={c} className="col-k" destacada={ativo && sobre === i}>
-              <h3>
+              <h2>
                 {c}
                 <span className={chip()}>{todas.length}</span>
-              </h3>
+              </h2>
               <div className="col-k-lista">
                 {l.map(t => {
                   const papel = papelDe(t),

@@ -138,15 +138,7 @@ function SideNav() {
   }
   return (
     <>
-      {/* --i posiciona a pílula animada no item ativo (layout.css). */}
-      <nav
-        id="menu"
-        data-ajuda="menu"
-        aria-label="Menu principal"
-        className={comMais ? 'cm-mais' : ''}
-        style={{ '--i': Math.max(0, ativo) }}
-      >
-        <i className="pill" />
+      <nav id="menu" data-ajuda="menu" aria-label="Menu principal" className={comMais ? 'cm-mais' : ''}>
         <img
           className="ml"
           src={import.meta.env.BASE_URL + 'assets/logo-branca.webp'}
@@ -188,6 +180,9 @@ function SideNav() {
             <Ic k="menu" />
           </button>
         )}
+        {/* Vaga do botão do Dash (components/ajuda/Ajuda.jsx entra aqui por portal): rodapé fixo do menu no
+            computador, último item da barra no celular. */}
+        <div className="dj-vaga" />
       </nav>
       {gaveta && (
         <>

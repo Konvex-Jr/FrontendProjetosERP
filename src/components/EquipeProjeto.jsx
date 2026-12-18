@@ -180,7 +180,7 @@ export default function EquipeProjeto({ projeto, gente, gestor, aoSalvar }) {
       <Table cols={colsAtivas} rows={ativas} reiniciarAoIncluir vazio={gestor ? 'Ninguém na equipe.' : 'Ninguém na equipe atual.'} />
       {encerradas.length > 0 && (
         <>
-          <h3 className="h6 fw-bold mt-4">Histórico da equipe</h3>
+          <h2 className="h6 fw-bold mt-4">Histórico da equipe</h2>
           <Table cols={colsHistorico} rows={encerradas} />
         </>
       )}

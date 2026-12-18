@@ -94,6 +94,13 @@ test('cartões do resumo: atraso e equipe no singular; sem esforço (horas saír
   assert.equal(k[4].valor, '1 pessoa')
 })
 
+test('prazo final só em alerta depois de vencido', () => {
+  assert.equal(cartoesResumo(c)[1].alerta, false)
+  assert.equal(cartoesResumo(c, '2026-11-27')[1].alerta, false)
+  assert.equal(cartoesResumo(c, '2026-11-28')[1].alerta, true)
+  assert.equal(cartoesResumo({ ...c, prazoFinal: null }, '2026-11-28')[1].alerta, false)
+})
+
 test('cartões sem tarefas: traço e nota de sem tarefas', () => {
   const k = cartoesResumo({ ...c, conclusaoPrevista: null, folga: null, esforco: { horas: 0, comHoras: 0, total: 0 } })
   assert.equal(k[2].valor, '—')

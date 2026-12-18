@@ -19,7 +19,8 @@ import CartaoTarefa from './CartaoTarefa'
  */
 
 // Botões, campos e menus dentro do cartão não começam arrasto (o ⋯ e o "Mover para…" seguem clicáveis).
-const interativo = alvo => Boolean(alvo?.closest?.('button, a, input, select, textarea, [role=menu]'))
+// O título (`button.abre`) é o próprio cartão: dele o arrasto começa.
+const interativo = alvo => Boolean(alvo?.closest?.('button:not(.abre), a, input, select, textarea, [role=menu]'))
 
 // Mouse e caneta: o PointerSensor. O toque fica só com o TouchSensor (toque longo), senão o arrasto brigaria com a rolagem.
 class PonteiroSemToque extends PointerSensor {
@@ -41,7 +42,7 @@ class ToqueLongo extends TouchSensor {
   ]
 }
 
-// Teclado: só com o foco no próprio cartão; Espaço pega e solta, Enter solta, Esc cancela (Enter sem arrasto abre a ficha).
+// Teclado: só com o foco no título do cartão (o botão que recebe os ouvintes de tecla); Espaço pega e solta, Enter solta, Esc cancela (Enter sem arrasto abre a ficha).
 class TecladoNoCartao extends KeyboardSensor {
   static activators = [
     {
@@ -88,12 +89,16 @@ export function ColunaSoltavel({ id, className, destacada, children }) {
 
 /** Cartão ordenável (quadro do projeto). `desligado`: movimento pendente na API, não arrasta de novo. */
 export function CartaoOrdenavel({ desligado, ...props }) {
-  const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: props.t.id, disabled: desligado })
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+    id: props.t.id,
+    disabled: desligado,
+  })
   return (
     <CartaoTarefa
       {...props}
       arrastar={{
         ref: setNodeRef,
+        alca: setActivatorNodeRef,
         style: { transform: CSS.Translate.toString(transform), transition },
         attributes,
         listeners,
@@ -106,8 +111,13 @@ export function CartaoOrdenavel({ desligado, ...props }) {
 
 /** Cartão só arrastável, sem ordem (quadro da tela Tarefas). */
 export function CartaoArrastavel({ desligado, ...props }) {
-  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({ id: props.t.id, disabled: desligado })
-  return <CartaoTarefa {...props} arrastar={{ ref: setNodeRef, attributes, listeners, arrastando: isDragging, desligado }} />
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({ id: props.t.id, disabled: desligado })
+  return (
+    <CartaoTarefa
+      {...props}
+      arrastar={{ ref: setNodeRef, alca: setActivatorNodeRef, attributes, listeners, arrastando: isDragging, desligado }}
+    />
+  )
 }
 
 /** Textos do leitor de tela durante o arrasto (o padrão do dnd-kit é em inglês). `nome(id)` devolve o título ou a coluna. */

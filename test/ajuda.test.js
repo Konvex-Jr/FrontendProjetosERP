@@ -152,6 +152,16 @@ test('posicaoDoBalao: embaixo do alvo quando cabe, em cima quando não; sempre d
     { largura: 375, altura: 700 },
   )
   assert.equal(celular.left, 12)
+  // Dash no rodapé do menu lateral: sem lugar embaixo, o balão vai à direita, alinhado embaixo com ele.
+  const dash = posicaoDoBalao({ top: 708, bottom: 756, left: 12, right: 228 }, balao, { largura: 1366, altura: 768 })
+  assert.deepEqual(dash, { top: 756 - 180, left: 240, lado: 'direita' })
+  // Celular: a barra de baixo não tem lugar à direita; o balão fica em cima.
+  const barra = posicaoDoBalao(
+    { top: 790, bottom: 834, left: 330, right: 374 },
+    { largura: 366, altura: 180 },
+    { largura: 390, altura: 844 },
+  )
+  assert.equal(barra.lado, 'cima')
 })
 
 test('linhaSugestao: data e hora de São Paulo, tipo escrito e tela', async () => {

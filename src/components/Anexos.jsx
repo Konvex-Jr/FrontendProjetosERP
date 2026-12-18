@@ -270,9 +270,8 @@ export default function Anexos({ dono, codigo, lista, podeAlterar, aoMudar }) {
         </ul>
       ) : (
         <small className="d-block mb-2">
-          {podeAlterar
-            ? 'Nenhum arquivo ainda. Use “Anexar arquivos” ou arraste para cá PDFs, planilhas, apresentações ou imagens.'
-            : 'Nenhum arquivo anexado.'}
+          {/* Quem anexa vê a instrução só na zona de envio, logo abaixo (pacote 8). */}
+          {podeAlterar ? 'Nenhum arquivo ainda.' : 'Nenhum arquivo anexado.'}
         </small>
       )}
       {podeAlterar && (

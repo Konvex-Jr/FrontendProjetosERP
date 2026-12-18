@@ -22,9 +22,8 @@
 .gv-fundo {
   position: fixed;
   inset: 0;
-  z-index: 1080;
+  z-index: var(--z-gaveta);
   background: #07142b80;
-  backdrop-filter: blur(3px);
   animation: fin .2s
 }
 
@@ -33,14 +32,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1081;
+  z-index: calc(var(--z-gaveta) + 1);
   max-height: 80dvh;
   overflow-y: auto;
-  padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0;
+  padding: var(--e3) var(--e3) calc(18px + env(safe-area-inset-bottom));
   background: var(--c);
   color: var(--tx);
-  box-shadow: 0 -20px 50px -20px #012a3f99;
+  box-shadow: 0 -12px 32px -8px var(--sombra-cor);
   animation: gv-sobe .3s var(--ez)
 }
 
@@ -48,18 +46,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px 10px
+  padding: var(--e1) var(--e2) var(--e2)
 }
 
 .gv-i {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--e3);
   width: 100%;
   min-height: 48px;
-  padding: 10px 12px;
+  padding: var(--e2) var(--e3);
   border: 0;
-  border-radius: 12px;
   background: transparent;
   color: var(--tx);
   font-weight: 600;
@@ -67,8 +64,7 @@
 }
 
 .gv-i.on {
-  background: var(--ac);
-  color: #fff
+  background: var(--ac)
 }
 
 @keyframes gv-sobe {
@@ -86,12 +82,31 @@
 
   #menu a.on,
   #menu .mais.on {
-    background: var(--ac);
-    box-shadow: 0 6px 16px -4px #e8590c99
+    background: var(--ac)
   }
 
+  /* Barra de baixo encostada nas bordas, sem sombra (pacote 5): o conteúdo termina acima dela. */
   #menu {
-    bottom: calc(12px + env(safe-area-inset-bottom))
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    justify-content: space-around;
+    padding: var(--e2) var(--e2) calc(var(--e2) + env(safe-area-inset-bottom));
+    border-top: 1px solid #ffffff1f
+  }
+
+  #menu a,
+  #menu .mais {
+    width: 44px;
+    height: 44px
+  }
+
+  /* Dash: último item da barra, só o rosto. */
+  .dj-vaga {
+    display: flex;
+    flex: none;
+    min-width: 44px
   }
 
   /* Com um modal aberto a barra some (ela ficava por cima do modal). */
@@ -118,8 +133,6 @@
   .cal { display: none }
   .cal-ag { display: block }
 
-  /* Perfil: um cartão de link por linha. */
-  .links-perfil { grid-template-columns: 1fr }
 
 
   /* Barra inferior: até 4 itens + "Mais" (a gaveta lista todos com o nome). */
@@ -135,7 +148,7 @@
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: transparent;
     color: #fff
   }
@@ -153,7 +166,7 @@
 
   /* Cabeçalho do sistema compacto: logo menor e "Sair" só com ícone. */
   .hdi {
-    gap: 8px
+    gap: var(--e2)
   }
 
   /* Com a engrenagem de Configurações no topo, logo e botões encolhem para caber em 375 px. */
@@ -162,7 +175,7 @@
   }
 
   .hr {
-    gap: 4px
+    gap: var(--e1)
   }
 
   .hs-sair span {
@@ -177,7 +190,7 @@
   }
 
   .app-main {
-    padding: 14px 12px calc(96px + env(safe-area-inset-bottom))
+    padding: var(--e3) var(--e3) calc(80px + env(safe-area-inset-bottom))
   }
 
   /* Cabeçalho de página com "Voltar": botão e situação na 1ª linha, título inteiro na 2ª. */
@@ -220,8 +233,8 @@
   }
 
   .fl > .form-select {
-    font-size: 14px;
-    padding-left: 10px;
+    font-size: var(--fs-2);
+    padding-left: var(--e2);
     padding-right: 28px;
     background-position: right 8px center
   }
@@ -252,13 +265,13 @@
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-    margin-bottom: 10px;
-    padding: 14px 16px;
+    gap: var(--e2) var(--e3);
+    margin-bottom: var(--e2);
+    padding: var(--e3) var(--e4);
     border: 1px solid var(--ln);
-    border-radius: 16px;
+    border-radius: var(--rd);
     background: var(--c);
-    box-shadow: 0 10px 24px -20px #013a5560
+    box-shadow: none
   }
 
   .tw .tc td {
@@ -274,9 +287,17 @@
   .tc td::before {
     content: attr(data-l);
     display: block;
-    font-size: 11px;
+    font-size: var(--fs-1);
     font-weight: 600;
     color: var(--mu)
+  }
+
+  .tw .tc td.num {
+    text-align: left
+  }
+
+  .tw .tc.tb-fixa > tbody > tr > td:first-child {
+    position: static
   }
 
   .tc td.tc-t {
@@ -299,6 +320,31 @@
 
   .tc tr.tc-v {
     display: block
+  }
+
+  /* Pacote 7: o cartão esconde o que fica no perfil ou na ficha, e põe numa linha só o que não precisa de rótulo. */
+  .tw .tc td.tc-x {
+    display: none
+  }
+
+  .tc td.tc-l {
+    grid-column: 1 / -1
+  }
+
+  .tc td.tc-l::before {
+    display: none
+  }
+
+  .tc .areas-l > span {
+    white-space: normal
+  }
+
+  /* Tabela que não vira cartão (Table com `rolar`): rola para o lado dentro da própria caixa, não a página. */
+  .tw.tw-rola {
+    overflow: auto;
+    background: var(--c);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd)
   }
 
   /* Janela de anexo: o conteúdo ocupa o resto da tela. */
@@ -330,7 +376,21 @@
   }
 
   .modal-body {
-    padding: 20px 16px calc(20px + env(safe-area-inset-bottom))
+    padding: 20px var(--e4) calc(20px + env(safe-area-inset-bottom))
+  }
+
+  /* Janelas com cabeçalho e botões fixos: o respiro de baixo vai para o rodapé. */
+  .janela-topo {
+    padding: 20px var(--e4) var(--e2)
+  }
+
+  .janela .modal-body {
+    padding: var(--e3) var(--e4)
+  }
+
+  .janela-rodape {
+    margin: 0 var(--e4);
+    padding-bottom: calc(var(--e3) + env(safe-area-inset-bottom))
   }
 
   /* Kanban: cada coluna ocupa 85% da tela e encaixa ao rolar; a próxima aparece na borda. */
@@ -338,7 +398,7 @@
     grid-template-columns: repeat(5, 85%);
     scroll-snap-type: x mandatory;
     margin: 0 -12px;
-    padding: 0 12px 8px;
+    padding: 0 var(--e3) var(--e2);
     scroll-padding: 0 12px
   }
 
@@ -377,13 +437,16 @@
 /* Painel de avisos em folha de tela cheia no celular. */
 @media (max-width: 575.98px) {
   .av-sino { position: static }
-  .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: 16px }
-  /* O painel mora no topo (z-index 8); aberto, o topo passa da barra de menu de baixo (9) para cobri-la. */
-  .hd:has(.av-painel) { z-index: 10 }
-  .av-fechar { display: inline-flex }
+  .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: var(--e4) }
+  /* O painel mora no topo (--z-fixo); aberto, o topo passa da barra de menu de baixo (--z-menu) para cobri-la. */
+  .hd:has(.av-painel) { z-index: calc(var(--z-menu) + 1) }
+  /* Botões do painel na cor do texto, não no branco do topo (T6); o X de fechar com 44 x 44. */
+  .hd .av-painel .btn-g { color: var(--tx); border-color: var(--bc) }
+  .hd .av-painel .btn-g:hover { background: var(--bg) }
+  .av-fechar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0 }
   /* Botões de "Para aprovar" descem para baixo do texto, alinhados ao título. */
   .av-acao { flex-wrap: wrap }
-  .av-acao .av-botoes { width: 100%; justify-content: flex-end; padding: 0 8px 6px }
+  .av-acao .av-botoes { width: 100%; justify-content: flex-end; padding: 0 var(--e2) var(--e2) }
   .av-acao .av-botoes .btn { min-height: 36px }
 }
 
@@ -399,12 +462,19 @@
   .swal2-container.swal2-bottom-end:has(.konvex-toast) {
     left: 0;
     right: 0;
-    padding: 0 12px calc(92px + env(safe-area-inset-bottom));
+    padding: 0 var(--e3) calc(68px + env(safe-area-inset-bottom));
     justify-items: center
   }
 
   .konvex-toast.swal2-toast {
     max-width: 100%
+  }
+}
+
+/* Precificação: no celular a memória fica no fluxo, sem acompanhar a rolagem. */
+@media (max-width: 991.98px) {
+  .prec-resumo {
+    position: static;
   }
 }
 
@@ -427,6 +497,12 @@
 /* Grade de permissões (sessão 31a): tabela no computador; seletor de cargo e lista no celular. */
 .grade-perm-celular {
   display: none;
+}
+@media (max-width: 991.98px) {
+  /* A barra de salvar fica acima da barra do menu. */
+  .grade-perm-barra {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 767.98px) {
   .grade-perm-tabela {
@@ -465,12 +541,9 @@
     max-width: 150px
   }
 
-  .cr-resumo {
-    grid-template-columns: 1fr 1fr
-  }
-
-  .cr-card b {
-    font-size: 16px
+  .cr-resumo .fx-i b {
+    font-size: var(--fs-4);
+    line-height: var(--lh-4)
   }
 }
 
@@ -495,7 +568,7 @@
 /* Tela de parabéns (34a) no celular: cartão mais justo e botão na largura toda. */
 @media (max-width: 575.98px) {
   .parabens {
-    padding: 16px
+    padding: var(--e4)
   }
 
   .parabens-cartao {
@@ -503,7 +576,7 @@
   }
 
   .parabens-cartao h2 {
-    font-size: 21px
+    font-size: var(--fs-4)
   }
 
   .parabens-cartao .btn {
@@ -524,37 +597,40 @@
   }
 }
 
-/* Ajuda do Dash (29b): no celular, o botão fica acima da barra do menu e o painel ocupa a largura.
-   `body` na frente: o ajuda.css chega depois (sob demanda) e ganharia com a mesma especificidade. */
+/* Ajuda do Dash (29b): no celular o botão é o último item da barra (44 x 44, só o rosto) e o painel ocupa a
+   largura, acima da barra. `body` na frente: o ajuda.css chega depois (sob demanda) e ganharia com a mesma
+   especificidade. */
 @media (max-width: 991.98px) {
   body .dj-botao {
-    right: 12px;
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    width: 52px;
-    height: 52px
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rd-c)
   }
 
-  /* Folga para o botão (84 + 52 px) no fim da página e nos toasts, que ficam acima dele. */
-  html body:has(.dj-botao) .app-main {
-    padding-bottom: calc(148px + env(safe-area-inset-bottom))
+  body .dj-botao span {
+    display: none
   }
 
-  html body:has(.dj-botao) .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-    padding-bottom: calc(144px + env(safe-area-inset-bottom))
+  body .dj-botao img {
+    width: 34px;
+    height: 34px
   }
 
   body .dj-painel {
     left: 12px;
     right: 12px;
     width: auto;
-    bottom: calc(146px + env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 220px)
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 140px)
   }
 }
 
 @media (max-width: 575.98px) {
   body .dj-modal {
-    padding: 12px
+    padding: var(--e3)
   }
 
   body .dj-cartao {
@@ -563,5 +639,45 @@
 
   body .dj-grande {
     width: 180px
+  }
+}
+
+/* Abas no celular: uma linha só, que rola na horizontal (pacote 2 da revisão visual). */
+@media (max-width: 767.98px) {
+  .abas {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .abas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aba.on::after {
+    bottom: 0;
+  }
+}
+
+/* Ficha da tarefa: abaixo de 768 px a coluna da direita desce; sai o divisor do lado. */
+@media (max-width: 767.98px) {
+  .tf-lado {
+    border-left: 0;
+    padding-left: calc(var(--bs-gutter-x) * .5)
+  }
+}
+
+/* Perfil (pacote 8): no celular, a mesma ordem numa coluna; faixa do topo com o contato abaixo do nome. */
+@media (max-width: 991.98px) {
+  .pf-blocos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 575.98px) {
+  .pf-topo,
+  .pf-bloco {
+    padding: var(--e4);
+  }
+  .pf-contato {
+    gap: var(--e2) var(--e4);
   }
 }

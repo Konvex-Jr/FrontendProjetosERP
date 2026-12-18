@@ -13,8 +13,11 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 /** Largura mínima de um rótulo "dd/mm" no PDF, em px. */
 const ROTULO = 34
 
-/** Cartões do topo (como a planilha da Konvex): marcos, folga e equipe. */
-export function cartoesResumo(c) {
+/**
+ * Cartões do topo (como a planilha da Konvex): marcos, folga e equipe. Com `hoje` (AAAA-MM-DD), o prazo final
+ * ganha `alerta` só depois de vencido (a tela pinta de vermelho só então; o PDF segue pelo `tipo`).
+ */
+export function cartoesResumo(c, hoje) {
   const folga =
     c.folga == null
       ? '—'
@@ -23,7 +26,13 @@ export function cartoesResumo(c) {
         : plural(c.folga, 'dia útil', 'dias úteis')
   return [
     { rotulo: 'Início', valor: longa(c.inicio), nota: diaDaSemana(c.inicio) },
-    { rotulo: 'Prazo final', valor: longa(c.prazoFinal), nota: diaDaSemana(c.prazoFinal), tipo: 'prazo' },
+    {
+      rotulo: 'Prazo final',
+      valor: longa(c.prazoFinal),
+      nota: diaDaSemana(c.prazoFinal),
+      tipo: 'prazo',
+      alerta: !!(hoje && c.prazoFinal && dia(c.prazoFinal) < hoje),
+    },
     {
       rotulo: 'Conclusão prevista',
       valor: longa(c.conclusaoPrevista),

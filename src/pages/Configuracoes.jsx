@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
-import { chip } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
-import { PageBar, Seg } from '../components/Ui'
+import { Abas, PageBar } from '../components/Ui'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
@@ -204,7 +204,7 @@ export default function Configuracoes() {
       v => salvar(() => configAvisos.salvar(Number(v.limiteSobrecarga)), 'Limite salvo'),
     )
 
-  const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
+  const situacao = ativo => <Situacao s={ativo ? 'ativo' : 'inativo'}>{ativo ? 'Ativo' : 'Inativo'}</Situacao>
   // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
   const excluirSenioridade = async s => {
     const ok = await alerts.confirm({ title: `Excluir a senioridade ${s.nome}?`, confirmText: 'Excluir', danger: true })
@@ -293,9 +293,7 @@ export default function Configuracoes() {
           </button>
         )}
       </PageBar>
-      <div className="mb-3">
-        <Seg items={abas} value={aba} onChange={setAba} />
-      </div>
+      <Abas items={abas} value={aba} onChange={setAba} rotulo="Configurações" />
       {aba === 'avisos' ? (
         avisos ? (
           <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">

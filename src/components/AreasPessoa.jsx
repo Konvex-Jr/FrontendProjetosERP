@@ -1,9 +1,10 @@
 import { useApp } from '../context/AppContext'
-import { chip, fd, iso } from '../lib/utils'
+import { fd, iso } from '../lib/utils'
 import { cargosQuePodeDar, erroDatas, erroTroca, rotuloArea, separarPeriodos } from '../lib/periodos'
 import { configuracoes, pessoas } from '../services/pessoas'
 import alerts from '../lib/alerts'
 import Ic from './Icon'
+import Situacao from './Situacao'
 import PedidosPeriodo from './PedidosPeriodo'
 
 const dataISO = s => (s ? s.slice(0, 10) : '')
@@ -155,7 +156,7 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
           {p.fim ? ` até ${fd(p.fim)}` : ''}
         </small>
       </div>
-      {!p.fim && <span className={chip('ok')}>Atual</span>}
+      {!p.fim && <Situacao cor="verde">Atual</Situacao>}
       {podeGerir && (
         <div className="periodo-acoes">
           <button className="btn btn-g btn-sm" title="Editar" aria-label={`Editar ${rotuloArea(p)}`} onClick={() => abrir(p)}>
@@ -180,9 +181,10 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
     </div>
   )
 
+  // Sem cartão próprio (pacote 8): mora no bloco da direita do perfil, que já é o cartão.
   return (
-    <div className="card card-body h-100">
-      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <h2 className="mb-0">Áreas e cargos</h2>
         {podeGerir && (
           <button className="btn btn-g btn-sm" onClick={() => abrir(null)}>
@@ -204,11 +206,11 @@ export default function AreasPessoa({ periodos, podeGerir, codigoPessoa, onMudou
       {atuais.length ? atuais.map(linha) : <small>Sem área no momento.</small>}
       {anteriores.length > 0 && (
         <>
-          <h3 className="h6 mt-3 mb-1 text-mu">Anteriores</h3>
+          <h3 className="pf-sub">Anteriores</h3>
           {anteriores.map(linha)}
         </>
       )}
       <PedidosPeriodo codigoPessoa={codigoPessoa} ver={Boolean(meu || podeGerir)} podePedir={Boolean(podePedir)} onMudou={onMudou} />
-    </div>
+    </>
   )
 }

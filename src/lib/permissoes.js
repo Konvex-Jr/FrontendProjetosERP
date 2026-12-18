@@ -44,11 +44,23 @@ export function colunasAlteradas(colunas, original, rascunho) {
     }))
 }
 
-/** "Salvar alterações (2 cargos)"; enquanto grava, "Salvando…". */
-export function textoBotaoSalvar(quantos, salvando) {
-  if (salvando) return 'Salvando…'
-  if (!quantos) return 'Salvar alterações'
-  return `Salvar alterações (${quantos} ${quantos === 1 ? 'cargo' : 'cargos'})`
+/** Botão da barra de salvar: "Salvar alterações"; enquanto grava, "Salvando…" (a quantidade fica ao lado, na barra). */
+export function textoBotaoSalvar(salvando) {
+  return salvando ? 'Salvando…' : 'Salvar alterações'
+}
+
+/** Quantas caixas mudaram no rascunho, somando as colunas alteradas (permissões que entram e que saem). */
+export function quantasAlteracoes(alteradas, original) {
+  return alteradas.reduce((n, c) => {
+    const antes = original[c.chave] || []
+    return n + c.saem.length + c.permissoes.filter(p => !antes.includes(p)).length
+  }, 0)
+}
+
+/** Texto da barra de salvar (pacote 8): "Nenhuma alteração ainda", "1 alteração", "3 alterações". */
+export function textoAlteracoes(n) {
+  if (!n) return 'Nenhuma alteração ainda'
+  return n === 1 ? '1 alteração' : `${n} alterações`
 }
 
 const ABAS = [

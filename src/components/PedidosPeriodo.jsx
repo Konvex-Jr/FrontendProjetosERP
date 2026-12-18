@@ -144,7 +144,7 @@ export default function PedidosPeriodo({ codigoPessoa, ver, podePedir, onMudou }
   return (
     <div className="pedidos-periodo">
       <div className="d-flex align-items-center justify-content-between gap-2 mt-3 mb-1">
-        <h3 className="h6 mb-0 text-mu">Pedidos de inclusão</h3>
+        <h3 className="pf-sub mb-0">Pedidos de inclusão</h3>
         {podePedir && (
           <button className="btn btn-g btn-sm" disabled={ocupado === 'novo'} onClick={pedir}>
             <Ic k="plus" />

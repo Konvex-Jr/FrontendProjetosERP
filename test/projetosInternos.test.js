@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  buscarProjetos,
+  pessoasNoProjeto,
+  separarGerais,
   areasDosProjetos,
   classesDosProjetos,
   comArea,
@@ -117,4 +120,42 @@ test('filtrarProjetos por classe: cartão (nome) e projeto completo (objeto)', (
     [1, 2],
   )
   assert.deepEqual(classesDosProjetos(lista), ['CRM', 'Site'])
+})
+
+test('buscarProjetos: nome, líder, área e classe, sem acento (pacote 7)', () => {
+  const ps = [
+    { nome: 'Site institucional', lider: { nome: 'Bia Membro' }, classe: { nome: 'Site' } },
+    { nome: 'Robô', areaNome: 'Inovação', classe: 'Pesquisa' },
+  ]
+  assert.equal(buscarProjetos(ps, '').length, 2)
+  assert.deepEqual(
+    buscarProjetos(ps, 'robo').map(p => p.nome),
+    ['Robô'],
+  )
+  assert.deepEqual(
+    buscarProjetos(ps, 'BIA').map(p => p.nome),
+    ['Site institucional'],
+  )
+  assert.deepEqual(
+    buscarProjetos(ps, 'inovacao').map(p => p.nome),
+    ['Robô'],
+  )
+  assert.deepEqual(
+    buscarProjetos(ps, 'pesquisa').map(p => p.nome),
+    ['Robô'],
+  )
+  assert.deepEqual(
+    buscarProjetos(ps, 'site').map(p => p.nome),
+    ['Site institucional'],
+  )
+  assert.deepEqual(buscarProjetos(undefined, 'x'), [])
+})
+
+test('separarGerais e pessoasNoProjeto (pacote 7)', () => {
+  const geral = { nome: 'Execução geral', geralDaArea: true, participacoes: [{}, { dataSaida: '2026-01-01' }] }
+  const site = { nome: 'Site' }
+  assert.deepEqual(separarGerais([geral, site]), { projetos: [site], gerais: [geral] })
+  assert.equal(pessoasNoProjeto(geral), 1)
+  assert.equal(pessoasNoProjeto({ cartao: true, membros: [{}, {}] }), 2)
+  assert.equal(pessoasNoProjeto({}), 0)
 })

@@ -111,7 +111,7 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
           const { visiveis, restantes } = cartoesVisiveis(tarefas, mostrados[coluna.id])
           return (
             <ColunaSoltavel id={coluna.id} key={coluna.id} className={'col-k kc-' + coluna.cor} destacada={ativo && sobre === coluna.id}>
-              <h3>
+              <h2>
                 <span className="kc-nome">
                   <SeloEtapa coluna={coluna} />
                   {coluna.papel == 'entrada' && (
@@ -143,7 +143,7 @@ export default function KanbanEtapas({ D, T, colunas, papelDe, acoes, abrir, adi
                     </button>
                   )}
                 </span>
-              </h3>
+              </h2>
               <SortableContext items={visiveis.map(t => t.id)} strategy={verticalListSortingStrategy}>
                 <div className="col-k-lista">
                   {visiveis.map(t => (

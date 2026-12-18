@@ -19,7 +19,6 @@ export const STATUS_PROJETO = [
   ['concluido', 'Concluído'],
   ['arquivado', 'Arquivado'],
 ]
-export const COR_STATUS_PROJETO = { em_execucao: '', atencao: 'wa', bloqueado: 'er', concluido: 'ok', arquivado: '' }
 export const PRIORIDADE_PROJETO = [
   ['alta', 'Alta'],
   ['media', 'Média'],

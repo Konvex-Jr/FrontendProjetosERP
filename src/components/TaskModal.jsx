@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Ic from './Icon'
 import HistoricoTarefa from './HistoricoTarefa'
 import Anexos from './Anexos'
@@ -17,6 +18,15 @@ import { conclusaoDoStatus, mudouRascunho, noProjeto } from '../lib/rascunhoTare
 import { colunaDeEntrada } from '../lib/colunas'
 import { conferirArquivo, resumoFalhas, tamanhoLegivel } from '../services/anexos'
 import CampoData from './CampoData'
+import useJanela from './useJanela'
+
+// Grupo da coluna da direita (pacote 3: Andamento, Datas, Pessoas), com título pequeno e divisor entre grupos.
+const Grupo = ({ titulo, children }) => (
+  <section className="tf-grupo" aria-label={titulo}>
+    <h3 className="tf-grupo-titulo">{titulo}</h3>
+    {children}
+  </section>
+)
 
 const L = ({ l, children }) => (
   <label className="form-label w-100 mb-3">
@@ -260,27 +270,31 @@ export default function TaskModal({
 
   // Fechar (X, Esc, clique fora, Cancelar/Fechar): com alteração não salva, pede confirmação antes.
   // `fechando` evita uma segunda pergunta (ex.: Esc de novo com a confirmação aberta).
+  // Devolve true se a janela fechou (o link do projeto só navega depois disso).
   const fechando = useRef(false)
   const fechar = async () => {
-    if (fechando.current || salvando) return
-    if (!mudou) return close()
+    if (fechando.current || salvando) return false
+    if (!mudou) {
+      close()
+      return true
+    }
     fechando.current = true
     try {
-      if (await alerts.confirm({ title: 'Descartar alterações?', confirmText: 'Descartar', danger: true })) close()
+      if (!(await alerts.confirm({ title: 'Descartar alterações?', confirmText: 'Descartar', danger: true }))) return false
+      close()
+      return true
     } finally {
       fechando.current = false
     }
   }
-  // O Esc escuta a janela uma vez só; a ref aponta para o `fechar` da última renderização.
-  const fecharAtual = useRef(fechar)
-  useEffect(() => {
-    fecharAtual.current = fechar
-  })
-  useEffect(() => {
-    const k = e => e.key == 'Escape' && fecharAtual.current()
-    addEventListener('keydown', k)
-    return () => removeEventListener('keydown', k)
-  }, [])
+  // Foco, Tab preso e Esc (pacote 3). Tarefa nova começa no título; a já criada recebe o foco na própria janela,
+  // para não cair num campo e mudar algo sem querer.
+  const janela = useJanela(fechar, { foco: criando ? 'campo' : 'janela' })
+  const navigate = useNavigate()
+  const irAoProjeto = async e => {
+    e.preventDefault()
+    if (await fechar()) navigate(`/projetos/${projetoDaTarefa}`)
+  }
 
   const save = async () => {
     if (criando) {
@@ -349,7 +363,9 @@ export default function TaskModal({
     D.u.filter(u => (p?.membros || []).includes(u.id)),
     contagens,
   )
-  const origem = 'em ' + (p?.nome || t.projetoNome || 'projeto')
+  const nomeDoProjeto = p?.nome || t.projetoNome || 'projeto',
+    origem = 'em ' + nomeDoProjeto,
+    projetoDaTarefa = draft.projetoId ?? t.projetoId
   // Criação em Tarefas: trocar o projeto refaz responsáveis e etapa pela regra do novo projeto.
   const trocarProjeto = codigo => {
     const novo = projetoDe(codigo)
@@ -433,13 +449,17 @@ export default function TaskModal({
       <div className="modal-backdrop show" />
       <div className="modal d-block" tabIndex="-1" onClick={fechar}>
         <div
-          className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"
+          ref={janela}
+          className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg janela ficha"
           role="dialog"
+          aria-modal="true"
           aria-label={criando ? 'Nova tarefa' : 'Detalhes da tarefa'}
+          tabIndex={-1}
           onClick={e => e.stopPropagation()}
         >
           <div className="modal-content">
-            <div className="modal-body">
+            {/* Cabeçalho fixo: título como título da janela (sem borda até passar o mouse ou focar) e o projeto como link. */}
+            <div className="janela-topo">
               {/* Gestão, líder e quem criou (na equipe) editam; os demais veem a tarefa sem poder alterar. */}
               <div className="d-flex align-items-start gap-2">
                 <fieldset className="flex-grow-1" disabled={!podeEditar} style={{ minWidth: 0 }}>
@@ -462,13 +482,32 @@ export default function TaskModal({
                   <Ic k="x" />
                 </button>
               </div>
-              <small>
-                {criando ? (projetos ? 'Nova tarefa' : 'Nova tarefa ' + origem) : origem}
+              <small className="tf-origem">
+                {criando ? (
+                  projetos ? (
+                    'Nova tarefa'
+                  ) : (
+                    'Nova tarefa ' + origem
+                  )
+                ) : (
+                  <>
+                    em{' '}
+                    {projetoDaTarefa ? (
+                      <Link className="tf-projeto" to={`/projetos/${projetoDaTarefa}`} onClick={irAoProjeto}>
+                        {nomeDoProjeto}
+                      </Link>
+                    ) : (
+                      nomeDoProjeto
+                    )}
+                  </>
+                )}
                 {t.criadaPor ? `, criada por ${t.criadaPor}` : ''}
                 {t.status == 'concluida' && t.conclusao
                   ? `, concluída em ${fm(t.conclusao)}${t.concluidaPor ? ' por ' + t.concluidaPor : ''}`
                   : ''}
               </small>
+            </div>
+            <div className="modal-body">
               {emAnalise && (
                 <div className="aprovacao" role="status">
                   <span>
@@ -490,7 +529,7 @@ export default function TaskModal({
                   )}
                 </div>
               )}
-              <div className="row g-4 mt-1 tcols">
+              <div className="row g-4 tcols">
                 <div className="col-md-8">
                   <fieldset disabled={!podeEditar}>
                     <h4>
@@ -629,66 +668,66 @@ export default function TaskModal({
                     </div>
                   )}
                 </div>
-                <div className="col-md-4">
-                  {criando && projetos && (
-                    <L l="Projeto">
-                      <select className="form-select mt-1" value={draft.projetoId || ''} onChange={e => trocarProjeto(e.target.value)}>
-                        {projetos.map(g => (
-                          <optgroup key={g.rotulo} label={g.rotulo}>
-                            {g.opcoes.map(([v, l]) => (
-                              <option key={v} value={v}>
-                                {l}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                    </L>
-                  )}
-                  {etapas ? (
-                    podeEditar && podeStatus ? (
-                      campoEtapa(draft.coluna?.id, id => patch({ coluna: etapas.find(c => c.id === id) }))
-                    ) : podeStatus && mover ? (
-                      // Quem só conclui/reabre troca a etapa da própria tarefa na hora.
-                      campoEtapa(t.coluna?.id, id => mover(t, id))
-                    ) : (
-                      <div className="mb-3">
-                        <div className="form-label">Etapa</div>
-                        <SeloEtapa coluna={t.coluna} />
-                      </div>
-                    )
-                  ) : criando ? null : (
-                    <L l="Situação">
-                      <select
-                        className="form-select mt-1"
-                        value={draft.status}
-                        disabled={!(podeEditar && podeStatus)}
-                        onChange={e => st(e.target.value)}
-                      >
-                        {Object.entries(ST).map(([k, l]) => (
-                          <option key={k} value={k}>
-                            {l}
-                          </option>
-                        ))}
-                      </select>
-                    </L>
-                  )}
-                  {/* Fora do fieldset: quem só conclui também corrige a data. */}
-                  {mostraConclusao && (
-                    <L l="Concluída em">
-                      <CampoData
-                        className="form-control mt-1"
-                        aria-label="Concluída em"
-                        value={draft.conclusao || ''}
-                        min={draft.inicio || undefined}
-                        max={D.c.hoje}
-                        disabled={!podeMarcar}
-                        onChange={e => patch({ conclusao: e.target.value })}
-                      />
-                    </L>
-                  )}
-                  <fieldset disabled={!podeEditar}>
-                    <fieldset disabled={!podeCronograma}>
+                <div className="col-md-4 tf-lado">
+                  <Grupo titulo="Andamento">
+                    {criando && projetos && (
+                      <L l="Projeto">
+                        <select className="form-select mt-1" value={draft.projetoId || ''} onChange={e => trocarProjeto(e.target.value)}>
+                          {projetos.map(g => (
+                            <optgroup key={g.rotulo} label={g.rotulo}>
+                              {g.opcoes.map(([v, l]) => (
+                                <option key={v} value={v}>
+                                  {l}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                      </L>
+                    )}
+                    {etapas ? (
+                      podeEditar && podeStatus ? (
+                        campoEtapa(draft.coluna?.id, id => patch({ coluna: etapas.find(c => c.id === id) }))
+                      ) : podeStatus && mover ? (
+                        // Quem só conclui/reabre troca a etapa da própria tarefa na hora.
+                        campoEtapa(t.coluna?.id, id => mover(t, id))
+                      ) : (
+                        <div className="mb-3">
+                          <div className="form-label">Etapa</div>
+                          <SeloEtapa coluna={t.coluna} />
+                        </div>
+                      )
+                    ) : criando ? null : (
+                      <L l="Situação">
+                        <select
+                          className="form-select mt-1"
+                          value={draft.status}
+                          disabled={!(podeEditar && podeStatus)}
+                          onChange={e => st(e.target.value)}
+                        >
+                          {Object.entries(ST).map(([k, l]) => (
+                            <option key={k} value={k}>
+                              {l}
+                            </option>
+                          ))}
+                        </select>
+                      </L>
+                    )}
+                    {/* Fora do fieldset: quem só conclui também corrige a data. */}
+                    {mostraConclusao && (
+                      <L l="Concluída em">
+                        <CampoData
+                          className="form-control mt-1"
+                          aria-label="Concluída em"
+                          value={draft.conclusao || ''}
+                          min={draft.inicio || undefined}
+                          max={D.c.hoje}
+                          disabled={!podeMarcar}
+                          onChange={e => patch({ conclusao: e.target.value })}
+                        />
+                      </L>
+                    )}
+                    <fieldset disabled={!podeEditar || !podeCronograma}>
                       {fases && (
                         <L l="Fase">
                           <select
@@ -705,60 +744,74 @@ export default function TaskModal({
                           </select>
                         </L>
                       )}
+                      {requisitos && (requisitos.length > 0 || (draft.requisitos || []).length > 0) && (
+                        <fieldset className="mb-3">
+                          <div className="form-label" id="tf-requisitos">
+                            Requisitos
+                          </div>
+                          <Multi
+                            rotuloId="tf-requisitos"
+                            opts={ordenar(requisitos).map(r => ({ id: r.codigo, nome: `${rotulo(r)} ${r.texto}` }))}
+                            value={draft.requisitos || []}
+                            onChange={v => patch({ requisitos: v })}
+                          />
+                        </fieldset>
+                      )}
                     </fieldset>
-                    <L l="Início">
-                      <CampoData
-                        className="form-control mt-1"
-                        aria-label="Início"
-                        value={draft.inicio}
-                        onChange={e => patch({ inicio: e.target.value })}
-                      />
-                    </L>
-                    <L l="Fim">
-                      <CampoData
-                        className="form-control mt-1"
-                        aria-label="Fim"
-                        value={draft.fim}
-                        onChange={e => patch({ fim: e.target.value })}
-                      />
-                    </L>
-                    {/* Responsáveis: quem edita a tarefa (32a: criar = toda a equipe, escolhendo gente da equipe). */}
-                    <fieldset className="mb-3">
-                      <div className="form-label">Responsáveis</div>
-                      <Multi opts={gente} value={draft.responsaveis || []} onChange={mudarResponsaveis} />
+                    {!podeCronograma && !criando && <small className="d-block mb-3">Só o líder e a gestão alteram estes campos.</small>}
+                  </Grupo>
+                  <Grupo titulo="Datas">
+                    <fieldset disabled={!podeEditar}>
+                      <L l="Início">
+                        <CampoData
+                          className="form-control mt-1"
+                          aria-label="Início"
+                          value={draft.inicio}
+                          onChange={e => patch({ inicio: e.target.value })}
+                        />
+                      </L>
+                      <L l="Fim">
+                        <CampoData
+                          className="form-control mt-1"
+                          aria-label="Fim"
+                          value={draft.fim}
+                          onChange={e => patch({ fim: e.target.value })}
+                        />
+                      </L>
                     </fieldset>
                     {!criando && (
-                      <fieldset className="mb-3" disabled={!podeCronograma}>
-                        <div className="form-label">Depende de</div>
+                      <fieldset className="mb-3" disabled={!podeEditar || !podeCronograma}>
+                        <div className="form-label" id="tf-depende">
+                          Depende de
+                        </div>
                         <Multi
+                          rotuloId="tf-depende"
                           opts={opts.map(c => ({ id: c.id, nome: c.titulo }))}
                           value={draft.dependeDe || []}
                           onChange={v => patch({ dependeDe: v })}
                         />
                       </fieldset>
                     )}
-                    {requisitos && (requisitos.length > 0 || (draft.requisitos || []).length > 0) && (
-                      <fieldset className="mb-3" disabled={!podeCronograma}>
-                        <div className="form-label">Requisitos</div>
-                        <Multi
-                          opts={ordenar(requisitos).map(r => ({ id: r.codigo, nome: `${rotulo(r)} ${r.texto}` }))}
-                          value={draft.requisitos || []}
-                          onChange={v => patch({ requisitos: v })}
-                        />
-                      </fieldset>
+                    {deps.length > 0 && (
+                      <div className="mb-3">
+                        <div className="form-label">Tarefas que dependem desta</div>
+                        {deps.map(x => (
+                          <span key={x.id} className={chip('d-block mt-1 text-wrap')}>
+                            {x.titulo}
+                          </span>
+                        ))}
+                      </div>
                     )}
-                    {!podeCronograma && !criando && <small className="d-block mb-3">Só o líder e a gestão alteram estes campos.</small>}
-                  </fieldset>
-                  {deps.length > 0 && (
-                    <div>
-                      <div className="form-label">Tarefas que dependem desta</div>
-                      {deps.map(x => (
-                        <span key={x.id} className={chip('d-block mt-1 text-wrap')}>
-                          {x.titulo}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  </Grupo>
+                  <Grupo titulo="Pessoas">
+                    {/* Responsáveis: quem edita a tarefa (32a: criar = toda a equipe, escolhendo gente da equipe). */}
+                    <fieldset className="mb-3" disabled={!podeEditar}>
+                      <div className="form-label" id="tf-responsaveis">
+                        Responsáveis
+                      </div>
+                      <Multi rotuloId="tf-responsaveis" opts={gente} value={draft.responsaveis || []} onChange={mudarResponsaveis} />
+                    </fieldset>
+                  </Grupo>
                 </div>
               </div>
               {t.id && <AnexosTarefa t={t} papel={papel} aoMudar={recarregar} />}
@@ -791,76 +844,76 @@ export default function TaskModal({
               )}
               {!criando && <Comentarios t={t} papel={papel} />}
               {!criando && <HistoricoTarefa codigo={t.id} versao={`${t.status}:${t.coluna?.id ?? ''}:${t.fim}:${t.titulo}`} />}
-              {criando ? (
-                <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
-                  <button className="btn btn-g" disabled={salvando} onClick={fechar}>
-                    Cancelar
+            </div>
+            {criando ? (
+              <div className="janela-rodape">
+                <button className="btn btn-g" disabled={salvando} onClick={fechar}>
+                  Cancelar
+                </button>
+                <button
+                  className="btn btn-primary"
+                  disabled={salvando || !draft.titulo?.trim() || !draft.inicio || !draft.fim || !draft.projetoId}
+                  title={!draft.titulo?.trim() || !draft.inicio || !draft.fim ? 'Preencha título, início e fim' : undefined}
+                  onClick={save}
+                >
+                  {salvando ? 'Criando…' : 'Criar tarefa'}
+                </button>
+              </div>
+            ) : podeEditar ? (
+              <div className="janela-rodape">
+                {t.status != 'concluida' && (
+                  <button className="btn btn-g tf-excluir" onClick={remove}>
+                    <Ic k="trash" />
+                    Excluir tarefa
                   </button>
+                )}
+                <button className="btn btn-g" onClick={fechar}>
+                  Cancelar
+                </button>
+                {/* 33d: quem edita também conclui/reabre daqui; com a Situação/Etapa já mudada no rascunho, vale o Salvar. */}
+                {botaoConcluir && !mudouSituacao && (
+                  <button className="btn btn-g" disabled={salvando} onClick={concluirOuReabrir}>
+                    <Ic k={t.status == 'concluida' ? 'undo' : 'check'} />
+                    {t.status == 'concluida' ? 'Reabrir' : mudou ? 'Salvar e concluir' : 'Concluir'}
+                  </button>
+                )}
+                <button className="btn btn-primary" disabled={salvando} onClick={save}>
+                  Salvar alterações
+                </button>
+              </div>
+            ) : (
+              <div className="janela-rodape">
+                <button className="btn btn-g" onClick={fechar}>
+                  Fechar
+                </button>
+                {/* Quem só conclui e corrigiu a data de conclusão: grava só a data (PATCH). */}
+                {mostraConclusao && podeMarcar && mudouConclusao && (
+                  <button className="btn btn-primary" disabled={!draft.conclusao} onClick={save}>
+                    Salvar data
+                  </button>
+                )}
+                {/* Em análise: o responsável retira o pedido (quem aprova usa a faixa de cima). */}
+                {emAnalise && !aprova && papel.podeRetirar?.(t) && acoes && (
+                  <button className="btn btn-g" onClick={() => agir(acoes.retirar)}>
+                    <Ic k="undo" />
+                    Retirar pedido
+                  </button>
+                )}
+                {/* Concluir (pode virar pedido de revisão); reabrir uma concluída é de quem aprova. */}
+                {botaoConcluir && (
                   <button
                     className="btn btn-primary"
-                    disabled={salvando || !draft.titulo?.trim() || !draft.inicio || !draft.fim || !draft.projetoId}
-                    title={!draft.titulo?.trim() || !draft.inicio || !draft.fim ? 'Preencha título, início e fim' : undefined}
-                    onClick={save}
+                    onClick={() => {
+                      tog(t)
+                      close()
+                    }}
                   >
-                    {salvando ? 'Criando…' : 'Criar tarefa'}
+                    <Ic k={t.status == 'concluida' ? 'undo' : 'check'} />
+                    {t.status == 'concluida' ? 'Reabrir' : 'Concluir'}
                   </button>
-                </div>
-              ) : podeEditar ? (
-                <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
-                  {t.status != 'concluida' && (
-                    <button className="btn btn-g" onClick={remove}>
-                      <Ic k="trash" />
-                      Excluir tarefa
-                    </button>
-                  )}
-                  <button className="btn btn-g" onClick={fechar}>
-                    Cancelar
-                  </button>
-                  {/* 33d: quem edita também conclui/reabre daqui; com a Situação/Etapa já mudada no rascunho, vale o Salvar. */}
-                  {botaoConcluir && !mudouSituacao && (
-                    <button className="btn btn-g" disabled={salvando} onClick={concluirOuReabrir}>
-                      <Ic k={t.status == 'concluida' ? 'undo' : 'check'} />
-                      {t.status == 'concluida' ? 'Reabrir' : mudou ? 'Salvar e concluir' : 'Concluir'}
-                    </button>
-                  )}
-                  <button className="btn btn-primary" disabled={salvando} onClick={save}>
-                    Salvar alterações
-                  </button>
-                </div>
-              ) : (
-                <div className="d-flex flex-wrap justify-content-end gap-2 mt-4">
-                  <button className="btn btn-g" onClick={fechar}>
-                    Fechar
-                  </button>
-                  {/* Quem só conclui e corrigiu a data de conclusão: grava só a data (PATCH). */}
-                  {mostraConclusao && podeMarcar && mudouConclusao && (
-                    <button className="btn btn-primary" disabled={!draft.conclusao} onClick={save}>
-                      Salvar data
-                    </button>
-                  )}
-                  {/* Em análise: o responsável retira o pedido (quem aprova usa a faixa de cima). */}
-                  {emAnalise && !aprova && papel.podeRetirar?.(t) && acoes && (
-                    <button className="btn btn-g" onClick={() => agir(acoes.retirar)}>
-                      <Ic k="undo" />
-                      Retirar pedido
-                    </button>
-                  )}
-                  {/* Concluir (pode virar pedido de revisão); reabrir uma concluída é de quem aprova. */}
-                  {botaoConcluir && (
-                    <button
-                      className="btn btn-primary"
-                      onClick={() => {
-                        tog(t)
-                        close()
-                      }}
-                    >
-                      <Ic k={t.status == 'concluida' ? 'undo' : 'check'} />
-                      {t.status == 'concluida' ? 'Reabrir' : 'Concluir'}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

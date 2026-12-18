@@ -8,6 +8,8 @@ import {
   linhasPorGrupo,
   mudou,
   textoBotaoSalvar,
+  quantasAlteracoes,
+  textoAlteracoes,
 } from '../src/lib/permissoes.js'
 
 const catalogo = [
@@ -79,8 +81,22 @@ test('colunasAlteradas: só as que a pessoa altera e mudaram, com o que sai', ()
 })
 
 test('textoBotaoSalvar', () => {
-  assert.equal(textoBotaoSalvar(0, false), 'Salvar alterações')
-  assert.equal(textoBotaoSalvar(1, false), 'Salvar alterações (1 cargo)')
-  assert.equal(textoBotaoSalvar(3, false), 'Salvar alterações (3 cargos)')
-  assert.equal(textoBotaoSalvar(3, true), 'Salvando…')
+  assert.equal(textoBotaoSalvar(false), 'Salvar alterações')
+  assert.equal(textoBotaoSalvar(true), 'Salvando…')
+})
+
+test('quantasAlteracoes soma o que entra e o que sai em cada coluna', () => {
+  const original = { a: ['x', 'y'], b: [] }
+  const alteradas = [
+    { chave: 'a', permissoes: ['y', 'z'], saem: ['x'] },
+    { chave: 'b', permissoes: ['x'], saem: [] },
+  ]
+  assert.equal(quantasAlteracoes(alteradas, original), 3)
+  assert.equal(quantasAlteracoes([], original), 0)
+})
+
+test('textoAlteracoes', () => {
+  assert.equal(textoAlteracoes(0), 'Nenhuma alteração ainda')
+  assert.equal(textoAlteracoes(1), '1 alteração')
+  assert.equal(textoAlteracoes(4), '4 alterações')
 })

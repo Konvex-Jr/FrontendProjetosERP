@@ -8,7 +8,7 @@
  *   3. troca de conta na mesma aba (Caio -> Bia): Bia aprova; a concluída não tem "Excluir tarefa"
  *   4. Bia exclui outra tarefa pela ficha; "Lixeira (1)" aparece; restaura e o cartão volta; exclui de novo e esvazia
  *   5. troca de conta (Gabi -> Caio): período do perfil e "Mostrar arquivadas" da Gabi não aparecem para Caio
- *   6. 375 px, tema escuro: perfil do Caio com "Tarefas da semana" e os números
+ *   6. 375 px, tema escuro: perfil do Caio com "Esta semana" e os números
  *   7. link ?tarefa= de uma concluída há 30 dias (arquivada) abre a ficha
  *
  * Pré-requisitos: dados fictícios (npm run dados:ficticios no backend), banco de dev no container konvex-dev-db-1
@@ -91,7 +91,7 @@ async function abrirProjeto(page, codigo) {
   if (await k.count()) await k.click()
   await page.waitForSelector('.kb-et', { timeout: 15000 })
 }
-const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h3 .kc-nome', { hasText: nome }) })
+const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h2 .kc-nome', { hasText: nome }) })
 const cartao = (page, nomeColuna, n) =>
   coluna(page, nomeColuna)
     .locator('.tk')
@@ -252,7 +252,7 @@ try {
     await page.waitForSelector('.modal-dialog', { state: 'detached', timeout: 10000 })
     const botao = page.getByRole('button', { name: /Lixeira \(\d+\)/ })
     await botao.waitFor({ timeout: 10000 })
-    exigir(!(await cartao(page, NOMES.entrada, 'Lixo').count()), 'cartão excluído continua no quadro')
+    await esperar(async () => !(await cartao(page, NOMES.entrada, 'Lixo').count()), 'cartão excluído continua no quadro')
     await botao.click()
     const item = page.locator('.lixeira-lista li').filter({ hasText: titulo('Lixo') })
     await item.waitFor({ timeout: 10000 })
@@ -301,12 +301,12 @@ try {
     exigir(!(await page.getByLabel('Mostrar arquivadas').isChecked()), 'Caio herdou "Mostrar arquivadas" da Gabi')
   })
 
-  await passo('6. 375 px escuro: perfil com "Tarefas da semana" e os números', async () => {
+  await passo('6. 375 px escuro: perfil com "Esta semana" e os números', async () => {
     const m = await nova({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
     await m.addInitScript(() => localStorage.setItem('tema', 'dark'))
     await entrar(m, 'caio@dev.konvex', SENHA)
     await m.goto(`${APP}/#/perfil`)
-    await m.waitForSelector('text=Tarefas da semana', { timeout: 15000 })
+    await m.getByRole('heading', { name: 'Esta semana' }).waitFor({ timeout: 15000 })
     exigir((await m.locator('html').getAttribute('data-theme')) === 'dark', 'tema escuro não ligou')
     const numeros = await m.locator('.numeros-ocupacao').innerText()
     exigir(/Abertas/.test(numeros) && /Atrasadas/.test(numeros), `números: ${numeros}`)

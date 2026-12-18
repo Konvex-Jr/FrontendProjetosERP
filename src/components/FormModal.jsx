@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import alerts from '../lib/alerts'
+import useJanela from './useJanela'
+import { rotuloDoCampo } from '../lib/janela'
 import Multi from './Multi'
 import ZonaEnvio from './ZonaEnvio'
 import { valoresIniciais } from '../lib/formulario'
@@ -13,7 +15,8 @@ import CampoData, { CampoHora } from './CampoData'
  *
  * Detalhes: `o` é uma lista de pares [valor, rótulo]; `c` é uma lista de { id, nome, perfil? } (componente Multi);
  * `t` aceita qualquer tipo de input HTML (number, url...); `date` e `time` usam CampoData e CampoHora (dd/mm/aaaa e HH:MM); `s(valores)` e `c(valores)` recebem o que já foi
- * preenchido, para um campo depender de outro; `disabled` trava um select. Campo sem `opt` é obrigatório.
+ * preenchido, para um campo depender de outro; `disabled` trava um select. Campo sem `opt` é obrigatório; o opcional
+ * ganha " (opcional)" no rótulo (só ele é marcado, sem asterisco). `{ grupo: 'Prazo' }` abre um grupo com título.
  * `t: 'file'` usa a zona de envio (seletor ou arrastar e soltar) e guarda a lista escolhida (File[]); `multiple` e `accept` vão para a zona.
  * Campo de arquivo sem `opt` também é obrigatório: um input escondido leva o aviso do navegador e barra o envio.
  * `campo(valores, set)`: desenha um campo próprio (ex.: CampoNovaSenha, com medidor) que lê e grava nos valores do formulário.
@@ -36,6 +39,8 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
       fechando.current = false
     }
   }
+  const janela = useJanela(fecharComAviso),
+    idTitulo = useId()
   const enviar = async e => {
     e.preventDefault()
     setSalvando(true)
@@ -94,27 +99,52 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
     <>
       <div className="modal-backdrop show" />
       <div className="modal d-block" tabIndex="-1" onClick={fecharComAviso}>
-        <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: largo ? 680 : 440 }} onClick={e => e.stopPropagation()}>
+        <div
+          ref={janela}
+          className="modal-dialog modal-dialog-centered modal-dialog-scrollable janela"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={idTitulo}
+          tabIndex={-1}
+          style={{ maxWidth: largo ? 680 : 440 }}
+          onClick={e => e.stopPropagation()}
+        >
+          {/* Cabeçalho e botões fixos; só o meio rola (M13). */}
           <form className="modal-content" onSubmit={enviar}>
+            <div className="janela-topo">
+              <h2 className="janela-titulo" id={idTitulo}>
+                {t}
+              </h2>
+            </div>
             <div className="modal-body">
-              <h3 className="h5 fw-bold mb-3">{t}</h3>
               {fs
                 .filter(x => !x.s || x.s(v))
                 .map(x =>
-                  x.campo ? (
+                  x.grupo ? (
+                    <h3 className="janela-grupo" key={'grupo:' + x.grupo}>
+                      {x.grupo}
+                    </h3>
+                  ) : x.campo ? (
                     <div className="mb-3 d-grid gap-2" key={x.k}>
                       {x.campo(v, set)}
                     </div>
                   ) : x.c ? (
                     <div className="mb-3" key={x.k}>
-                      <div className="form-label">{x.l}</div>
-                      <Multi opts={typeof x.c === 'function' ? x.c(v) : x.c} value={v[x.k] || []} onChange={z => set(x.k, z)} />
+                      <div className="form-label" id={idTitulo + x.k}>
+                        {rotuloDoCampo(x.l, x.opt)}
+                      </div>
+                      <Multi
+                        rotuloId={idTitulo + x.k}
+                        opts={typeof x.c === 'function' ? x.c(v) : x.c}
+                        value={v[x.k] || []}
+                        onChange={z => set(x.k, z)}
+                      />
                       {x.h && <small className="d-block mt-1">{x.h}</small>}
                     </div>
                   ) : x.t === 'file' ? (
                     // Fora de <label>: a zona tem o próprio botão e a área de soltar. O formulário guarda os arquivos.
                     <div className="mb-3 position-relative" key={x.k}>
-                      <div className="form-label">{x.l}</div>
+                      <div className="form-label">{rotuloDoCampo(x.l, x.opt)}</div>
                       {!x.opt && (
                         // A zona não tem input visível com `required`; este carrega a validação do navegador.
                         <input
@@ -138,20 +168,20 @@ export default function FormModal({ t, fs, init, save, close, largo }) {
                     </div>
                   ) : (
                     <label className="form-label w-100 mb-3" key={x.k}>
-                      {x.l}
+                      {rotuloDoCampo(x.l, x.opt)}
                       {campo(x)}
                       {x.h && <small className="d-block mt-1">{x.h}</small>}
                     </label>
                   ),
                 )}
-              <div className="d-flex justify-content-end gap-2">
-                <button type="button" className="btn btn-g" onClick={fecharComAviso}>
-                  Cancelar
-                </button>
-                <button className="btn btn-primary" disabled={salvando}>
-                  {salvando ? 'Salvando…' : 'Salvar'}
-                </button>
-              </div>
+            </div>
+            <div className="janela-rodape">
+              <button type="button" className="btn btn-g" onClick={fecharComAviso}>
+                Cancelar
+              </button>
+              <button className="btn btn-primary" disabled={salvando}>
+                {salvando ? 'Salvando…' : 'Salvar'}
+              </button>
             </div>
           </form>
         </div>

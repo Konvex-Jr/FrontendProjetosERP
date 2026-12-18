@@ -35,7 +35,7 @@ test('rotuloIntervalo: dd/mm no mesmo ano; com ano quando muda', () => {
 })
 
 test('tituloDoPeriodo: segue o período escolhido', () => {
-  assert.equal(tituloDoPeriodo('semana'), 'Tarefas da semana')
+  assert.equal(tituloDoPeriodo('semana'), 'Esta semana')
   assert.equal(tituloDoPeriodo('duasSemanas'), 'Tarefas das próximas 2 semanas')
   assert.equal(tituloDoPeriodo('mes'), 'Tarefas do mês')
   assert.equal(tituloDoPeriodo('ano'), 'Tarefas do ano')
