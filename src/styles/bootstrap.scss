@@ -1,0 +1,71 @@
+// Bootstrap 5.3 só com as partes que o sistema usa (antes vinha o bootstrap.min.css inteiro).
+// A ordem segue a do scss/bootstrap.scss do próprio Bootstrap. Usou uma parte nova (alert, dropdown, nav, spinner...)?
+// Inclua o parcial aqui, na mesma posição relativa.
+
+// Configuração
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// Só os grupos de utilitários que aparecem nas telas (com todos os valores e tamanhos de cada grupo).
+// Classe utilitária nova (ex.: overflow-hidden, bg-*) = acrescente o grupo dela aqui (nomes em bootstrap/scss/_utilities.scss).
+$utilities: map-get-multiple(
+  $utilities,
+  (
+    'align',
+    'display',
+    'position',
+    'border',
+    'border-top',
+    'border-bottom',
+    'width',
+    'height',
+    'flex-direction',
+    'flex-grow',
+    'flex-wrap',
+    'justify-content',
+    'align-items',
+    'align-self',
+    'margin',
+    'margin-x',
+    'margin-top',
+    'margin-end',
+    'margin-bottom',
+    'margin-start',
+    'padding',
+    'padding-y',
+    'padding-top',
+    'gap',
+    'font-size',
+    'font-weight',
+    'text-align',
+    'white-space',
+    'word-wrap',
+    'color',
+    'rounded',
+    'visibility'
+  )
+);
+
+// Base
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/grid';
+
+// Componentes usados
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/modal';
+
+// Auxiliares e utilitários (d-*, mb-*, text-*, gap-*...)
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
