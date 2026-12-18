@@ -1,6 +1,6 @@
 /**
- * Cor do ponto de situação (pacote 4 da revisão visual): ponto de 8 px e texto, sem fundo.
- * As cores são as da paleta do quadro (`--kc-<cor>`). O âmbar dá 2,86:1 no branco: o ponto nunca aparece sem o texto.
+ * Cor da situação: selo com contorno em `--kc-<cor>` e texto em `--kc-<cor>-t` (4,5:1 ou mais).
+ * As cores são as da paleta do quadro.
  */
 const CORES = {
   // Pendente, planejado, arquivado: cinza

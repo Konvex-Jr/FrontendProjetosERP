@@ -110,18 +110,21 @@ svg.i {
     color: var(--tx)
 }
 
-/* Situação (pacote 4): ponto de 8 px e texto de 12 px, sem fundo. Cor pela paleta do quadro (.kc-<cor>, src/lib/situacao.js). */
+/* Situação: selo com contorno fino na cor da etapa e texto na mesma cor, sem fundo (usuário, 18/12). Cor pela paleta do quadro (.kc-<cor>, src/lib/situacao.js). */
 .sit {
     display: inline-flex;
     align-items: center;
-    gap: var(--e2);
+    padding: 3px var(--e2);
+    border: 1px solid var(--kc, var(--kc-cinza));
+    border-radius: var(--rd-p);
     font-size: var(--fs-1);
     line-height: var(--lh-1);
     font-weight: 600;
-    color: var(--tx);
+    color: var(--kc-t, var(--kc-cinza-t));
     white-space: nowrap
 }
 
+/* Ponto de cor: só na faixa de indicadores. */
 .sit-p {
     flex: none;
     width: 8px;
@@ -1835,42 +1838,50 @@ button.kc-tag {
 /* Quadro por etapa (projeto) */
 .kc-cinza {
     --kc: var(--kc-cinza);
-    --kc-b: var(--kc-cinza-b)
+    --kc-b: var(--kc-cinza-b);
+    --kc-t: var(--kc-cinza-t)
 }
 
 .kc-azul {
     --kc: var(--kc-azul);
-    --kc-b: var(--kc-azul-b)
+    --kc-b: var(--kc-azul-b);
+    --kc-t: var(--kc-azul-t)
 }
 
 .kc-verde {
     --kc: var(--kc-verde);
-    --kc-b: var(--kc-verde-b)
+    --kc-b: var(--kc-verde-b);
+    --kc-t: var(--kc-verde-t)
 }
 
 .kc-amarelo {
     --kc: var(--kc-amarelo);
-    --kc-b: var(--kc-amarelo-b)
+    --kc-b: var(--kc-amarelo-b);
+    --kc-t: var(--kc-amarelo-t)
 }
 
 .kc-laranja {
     --kc: var(--kc-laranja);
-    --kc-b: var(--kc-laranja-b)
+    --kc-b: var(--kc-laranja-b);
+    --kc-t: var(--kc-laranja-t)
 }
 
 .kc-vermelho {
     --kc: var(--kc-vermelho);
-    --kc-b: var(--kc-vermelho-b)
+    --kc-b: var(--kc-vermelho-b);
+    --kc-t: var(--kc-vermelho-t)
 }
 
 .kc-roxo {
     --kc: var(--kc-roxo);
-    --kc-b: var(--kc-roxo-b)
+    --kc-b: var(--kc-roxo-b);
+    --kc-t: var(--kc-roxo-t)
 }
 
 .kc-rosa {
     --kc: var(--kc-rosa);
-    --kc-b: var(--kc-rosa-b)
+    --kc-b: var(--kc-rosa-b);
+    --kc-t: var(--kc-rosa-t)
 }
 
 /* Classe .kc-<chave> aplica as duas cores; --kc e --kc-b são lidas pelas regras abaixo. */

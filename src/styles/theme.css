@@ -85,6 +85,15 @@
   --kc-roxo-b: #ece6f8;
   --kc-rosa: #d2478a;
   --kc-rosa-b: #fae3ee;
+  /* Texto na cor da etapa (selo de situação): 4,5:1 ou mais no branco e no fundo. */
+  --kc-cinza-t: #5b6574;
+  --kc-azul-t: #2f66ab;
+  --kc-verde-t: #23703f;
+  --kc-amarelo-t: #8a5a00;
+  --kc-laranja-t: #b5461c;
+  --kc-vermelho-t: #b03a3a;
+  --kc-roxo-t: #6446a8;
+  --kc-rosa-t: #a8306a;
 }
 
 :root[data-theme=dark] {
@@ -128,6 +137,14 @@
   --kc-roxo-b: #271f45;
   --kc-rosa: #ee7db3;
   --kc-rosa-b: #3a1830;
+  --kc-cinza-t: var(--kc-cinza);
+  --kc-azul-t: var(--kc-azul);
+  --kc-verde-t: var(--kc-verde);
+  --kc-amarelo-t: var(--kc-amarelo);
+  --kc-laranja-t: var(--kc-laranja);
+  --kc-vermelho-t: var(--kc-vermelho);
+  --kc-roxo-t: var(--kc-roxo);
+  --kc-rosa-t: var(--kc-rosa);
 }
 
 :root,
