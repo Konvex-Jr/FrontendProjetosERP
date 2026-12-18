@@ -24,7 +24,6 @@
   inset: 0;
   z-index: 1080;
   background: #07142b80;
-  backdrop-filter: blur(3px);
   animation: fin .2s
 }
 
@@ -256,9 +255,9 @@
     margin-bottom: 10px;
     padding: 14px 16px;
     border: 1px solid var(--ln);
-    border-radius: 16px;
+    border-radius: var(--rd);
     background: var(--c);
-    box-shadow: 0 10px 24px -20px #013a5560
+    box-shadow: none
   }
 
   .tw .tc td {

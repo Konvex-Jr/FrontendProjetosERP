@@ -17,10 +17,6 @@
 .dj-botao:hover {
   transform: translateY(-2px);
 }
-.dj-botao:focus-visible {
-  outline: 3px solid var(--t);
-  outline-offset: 3px;
-}
 /* O botão fica por cima do fim da página e dos toasts: a página ganha folga embaixo e os toasts sobem. */
 body:has(.dj-botao) .app-main {
   padding-bottom: 104px;

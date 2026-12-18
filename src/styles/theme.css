@@ -24,13 +24,45 @@
   --th: #eaf2fc;
   --col: #eef1f5;
   --sh: #0e234014;
-  --dot: #c9d1db;
-  --glow: transparent;
-  --glow2: transparent;
-  --foco: #3e7fd1;
-  --rd: 6px;
-  --sp: cubic-bezier(.34, 1.45, .5, 1);
+  --foco: #3e7fd1;   /* contorno de foco: 3,9:1 no branco e 4,3:1 no fundo */
+  --sel: #0e2340;    /* opção selecionada, com texto branco */
+  --bc: #6b7686;     /* borda de campo e de caixa de marcar: 4,6:1 no branco */
+  --marca: #0e2340;  /* caixa marcada, interruptor ligado */
+  --aba: #e2551f;    /* traço da aba selecionada */
+  --ac-hover: #f06028; /* primário com o mouse em cima: 4,8:1 com texto marinho */
   --ez: cubic-bezier(.2, .7, .2, 1);
+
+  /* Espaços, raios e camadas. */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --rd-p: 4px;       /* selo, etiqueta, caixa */
+  --rd: 6px;         /* botão, campo, cartão, janela */
+  --rd-c: 50%;       /* avatar e ponto de status */
+  --z-fixo: 10;
+  --z-menu: 20;
+  --z-ajuda: 1040;
+  --z-passeio: 1060;
+  --z-gaveta: 1080;
+  --z-janela: 1090;
+  --z-alerta: 1100;
+
+  /* Escala tipográfica (QA-45): tamanho e altura de linha. */
+  --fs-1: 12px;
+  --lh-1: 16px;
+  --fs-2: 14px;
+  --lh-2: 20px;
+  --fs-3: 16px;
+  --lh-3: 24px;
+  --fs-4: 20px;
+  --lh-4: 28px;
+  --fs-5: 24px;
+  --lh-5: 32px;
+  --fs-6: 30px;
+  --lh-6: 36px;
 
   /* Etapas do quadro do projeto: --kc-<chave> (ponto e borda) e --kc-<chave>-b (fundo suave). */
   --kc-cinza: #6b7686;
@@ -69,7 +101,12 @@
   --sh: #00000066;
   --ok: #4cbf85;
   --er: #f08a8a;
-  --dot: #1f3555;
+  --foco: #5b9bea;
+  --sel: #1f4066;
+  --bc: #6f89a8;
+  --marca: #5b9bea;
+  --aba: #ff6a33;
+  --ac-hover: #ff7d4d;
   --kc-cinza: #8d9bb0;
   --kc-cinza-b: #1a2638;
   --kc-azul: #5b9bea;
@@ -101,6 +138,9 @@
   --bs-primary-rgb: 14, 35, 64;
   --bs-link-color: var(--act);
   --bs-link-hover-color: var(--act);
+  --bs-link-color-rgb: 14, 35, 64;
+  --bs-link-hover-color-rgb: 14, 35, 64;
+  --bs-focus-ring-color: transparent;
   --bs-border-radius: 6px;
   --bs-card-bg: var(--c);
   --bs-modal-bg: var(--c);
@@ -110,4 +150,8 @@
   --bs-table-hover-bg: var(--th);
   --bs-form-control-bg: var(--c);
   --bs-progress-bg: var(--col);
+}
+:root[data-theme=dark] {
+  --bs-link-color-rgb: 255, 138, 92;
+  --bs-link-hover-color-rgb: 255, 138, 92;
 }

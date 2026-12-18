@@ -8,17 +8,21 @@ body {
   font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   letter-spacing: 0;
   font-variant-numeric: normal;
-  /* Fundo liso (25/11): sem pontilhado nem brilhos nas telas internas. */
-  background-image: none;
 }
 
-h1, h2, h3 { letter-spacing: -.01em }
+h1, h2, h3 { letter-spacing: 0 }
 h2 { font-size: 18px; font-weight: 700 }
 
 /* Números alinhados só onde há colunas (o tnum do Inter também afasta o hífen). */
 table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 
-:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px }
+/* Foco (QA-49): um estilo só em todo elemento interativo, sem sombra. A lista vence o "outline: 0" do .btn do Bootstrap. */
+:focus-visible,
+:is(a, button, input, select, textarea, summary, [tabindex], .btn, .form-check-input):focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  box-shadow: none;
+}
 
 /* ---------- Superfícies: borda fina, sem sombra ---------- */
 .card, .tw, .cc, .fc, .modal-content, .dropdown-menu {
@@ -37,14 +41,19 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 /* ---------- Botões ---------- */
 .btn { border-radius: 6px; min-height: 40px; font-size: 14px }
 .btn-sm { min-height: 32px }
-.btn:active:not(:disabled) { transform: none }
 .btn-primary {
   --bs-btn-color: var(--on);
   --bs-btn-hover-color: var(--on);
   --bs-btn-active-color: var(--on);
-  --bs-btn-disabled-color: var(--on);
 }
-.btn-primary:hover { box-shadow: none }
+/* Desativado (QA-49): fundo apagado e texto secundário, sem opacidade. */
+.btn:disabled, .btn.disabled, fieldset:disabled .btn {
+  --bs-btn-disabled-opacity: 1;
+  --bs-btn-disabled-bg: var(--col);
+  --bs-btn-disabled-border-color: var(--col);
+  --bs-btn-disabled-color: var(--mu);
+}
+.btn-ghost:disabled, .btn-ghost.disabled { --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent }
 .btn-dk {
   --bs-btn-bg: var(--t); --bs-btn-border-color: var(--t); --bs-btn-color: #fff;
   --bs-btn-hover-bg: var(--td); --bs-btn-hover-border-color: var(--td); --bs-btn-hover-color: #fff;
@@ -60,7 +69,30 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 .form-control, .form-select { border-radius: 6px; border-color: #8a94a3; min-height: 40px; font-size: 14px }
 :root[data-theme=dark] .form-control,
 :root[data-theme=dark] .form-select { border-color: #5f7896 }
-.form-control:focus, .form-select:focus { border-color: var(--tx); box-shadow: 0 0 0 2px var(--c), 0 0 0 4px var(--foco) }
+.form-control:focus, .form-select:focus { border-color: var(--tx); box-shadow: none; outline: 2px solid var(--foco); outline-offset: 2px }
+
+/* ---------- Caixas de marcar e interruptores (A9, M10): 18 px, borda visível, marcadas em --marca ---------- */
+.form-check-input {
+  --bs-form-check-bg: var(--c);
+  width: 18px; height: 18px; margin-top: 1px;
+  border: 1.5px solid var(--bc); border-radius: var(--rd-p);
+}
+.form-check-input:checked, .form-check-input:indeterminate { background-color: var(--marca); border-color: var(--marca) }
+.form-check-input:focus { border-color: var(--bc); box-shadow: none }
+.form-check-input:checked:focus { border-color: var(--marca) }
+.form-check-input:disabled { opacity: 1; background-color: var(--col); border-color: var(--ln) }
+.form-check-input:checked:disabled { background-color: var(--bc); border-color: var(--bc) }
+.form-check-input:disabled ~ .form-check-label { opacity: 1; color: var(--mu) }
+:root[data-theme=dark] .form-check-input:checked { --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230a1424' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") }
+.form-switch .form-check-input { width: 34px; border-radius: 9px }
+.form-switch .form-check-input:not(:checked) { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%236b7686'/%3e%3c/svg%3e") }
+:root[data-theme=dark] .form-switch .form-check-input:not(:checked) { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%236f89a8'/%3e%3c/svg%3e") }
+:root[data-theme=dark] .form-switch .form-check-input:checked { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230a1424'/%3e%3c/svg%3e") }
+/* Rótulo inteiro clicável, com pelo menos 24 px de altura. */
+label.form-check, .form-check:has(> label) { display: flex; align-items: center; gap: var(--e2); min-height: 24px; padding-left: 0; cursor: pointer }
+label.form-check .form-check-input, .form-check:has(> label) .form-check-input { float: none; flex: none; margin: 0 }
+.form-check-label { cursor: pointer }
+.form-switch:has(> label) { padding-left: 0 }
 .form-control::placeholder { color: var(--mu); opacity: .8 }
 
 /* ---------- Cabeçalho da Visão Geral: título + indicadores em linha ---------- */
@@ -133,7 +165,7 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
   .hd .badge { background: var(--bg); color: var(--mu); border: 1px solid var(--ln) }
   .hd .btn-g { color: var(--tx); border-color: var(--ln) }
   .hd .btn-g:hover { background: var(--bg) }
-  .hd .av { border-color: var(--c); color: var(--on) }
+  .hd .av { border-color: var(--c) }
   .tg { background: var(--bg); color: var(--tx); border: 1px solid var(--ln) }
   .tg:hover { background: var(--th); transform: none }
 
@@ -181,7 +213,7 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 .lgv-hx>* { position: relative }
 .lgv-logo { height: 28px; width: auto; justify-self: start }
 .lgv-tx { display: grid; gap: 20px; justify-items: start; max-width: 560px }
-.lgv h1 { font-size: clamp(34px, 2.8vw, 44px); line-height: 1.12; font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; max-width: 14ch }
+.lgv h1 { font-size: clamp(34px, 2.8vw, 44px); line-height: 1.12; font-weight: 800; letter-spacing: 0; margin: 0; text-wrap: balance; max-width: 14ch }
 /* Logo no alto e o título no meio do painel (o rodapé com o nome da EJ saiu em 25/11). */
 .lgv-hx { grid-template-rows: auto 1fr }
 .lgv-hx .lgv-tx { align-self: center }
@@ -211,7 +243,7 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 .lgv-opcoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px }
 .lgv-opcoes a { font-weight: 600 }
 .lgv-mold .lgv-manter { display: flex; align-items: center; gap: 8px; font-weight: 500 }
-.lgv-manter input { width: 18px; height: 18px; accent-color: var(--ac); flex: none }
+.lgv-manter input { width: 18px; height: 18px; accent-color: var(--marca); flex: none }
 
 /* Celular e tablet: faixa da marca no topo e o formulário numa folha arredondada por cima dela. */
 @media (max-width: 991.98px) {
@@ -269,7 +301,9 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 /* ---------- Tabelas (25/11): caixa com borda, cabeçalho discreto com setas, rodapé com contagem e páginas ---------- */
 .tbx { background: var(--c); border: 1px solid var(--ln); border-radius: 6px; overflow: hidden }
 .tbx>.tw { border: 0; border-radius: 0; background: none }
-.tw th { background: var(--c); color: var(--mu); font-size: 12px; font-weight: 600 }
+/* M5: cabeçalho em --bg e corpo em --c, com texto --tx (o corpo cinza parecia desabilitado). */
+.tw th { background: var(--bg); color: var(--mu); font-size: 12px; font-weight: 600 }
+.tw > table > tbody > tr > * { --bs-table-bg: var(--c); --bs-table-color: var(--tx); background-color: var(--c); color: var(--tx) }
 .tw th.on { color: var(--tx) }
 .tw th .ord { margin-left: 6px; font-size: 9px; letter-spacing: -1px; color: var(--mu); opacity: .55 }
 .tw th .ord.on { color: var(--ac); opacity: 1 }

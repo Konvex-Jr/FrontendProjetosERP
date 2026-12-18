@@ -1,17 +1,12 @@
 body {
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.005em;
   background-color: var(--bg);
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0), radial-gradient(900px 520px at 88% -8%, var(--glow), transparent 70%), radial-gradient(760px 520px at -4% 108%, var(--glow2), transparent 70%);
-  background-size: 24px 24px, auto, auto;
-  background-attachment: fixed;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -.02em;
   font-weight: 800
 }
 
@@ -28,11 +23,6 @@ h2 {
 small,
 .text-mu {
   color: var(--mu)
-}
-
-:focus-visible {
-  outline: 3px solid var(--ac);
-  outline-offset: 2px
 }
 
 .app-main {
@@ -113,6 +103,7 @@ small,
 .hd .av {
   background: var(--ac);
   border-color: #0d2a52;
+  color: var(--on);
   margin: 0;
   width: 34px;
   height: 34px;
@@ -142,7 +133,7 @@ small,
   inset: 0;
   display: grid;
   place-items: center;
-  transition: transform .55s var(--sp), opacity .3s
+  transition: transform .2s var(--ez), opacity .2s
 }
 
 :root:not([data-theme=dark]) .tg .sun {
@@ -158,7 +149,7 @@ small,
 html.tt *,
 html.tt *::before,
 html.tt *::after {
-  transition: background-color .45s, color .45s, border-color .45s, fill .45s, stroke .45s, box-shadow .45s !important
+  transition: background-color .12s, color .12s, border-color .12s, fill .12s, stroke .12s, box-shadow .12s !important
 }
 
 #menu {
@@ -192,7 +183,7 @@ html.tt *::after {
   background: var(--ac);
   box-shadow: 0 6px 16px -4px #e8590c99;
   transform: translateY(calc(var(--i, 0) * 46px));
-  transition: transform .55s var(--sp);
+  transition: transform .2s var(--ez);
 }
 
 #menu a {

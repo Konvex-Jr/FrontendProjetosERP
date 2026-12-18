@@ -17,11 +17,7 @@ svg.i {
     font-weight: 600;
     border-radius: 6px;
     padding: 9px 16px;
-    transition: background-color .25s, color .25s, border-color .25s, transform .18s var(--ez), box-shadow .25s
-}
-
-.btn:active:not(:disabled) {
-    transform: scale(.96)
+    transition: background-color .12s var(--ez), color .12s var(--ez), border-color .12s var(--ez)
 }
 
 .btn .i {
@@ -38,29 +34,25 @@ svg.i {
     --bs-btn-bg: var(--ac);
     --bs-btn-border-color: var(--ac);
     --bs-btn-color: #fff;
-    --bs-btn-hover-bg: var(--acd);
-    --bs-btn-hover-border-color: var(--acd);
+    --bs-btn-hover-bg: var(--ac-hover);
+    --bs-btn-hover-border-color: var(--ac-hover);
     --bs-btn-hover-color: #fff;
-    --bs-btn-active-bg: var(--acd);
-    --bs-btn-active-border-color: var(--acd);
+    --bs-btn-active-bg: var(--ac-hover);
+    --bs-btn-active-border-color: var(--ac-hover);
     --bs-btn-disabled-bg: var(--ac);
     --bs-btn-disabled-border-color: var(--ac)
-}
-
-.btn-primary:hover {
-    box-shadow: 0 8px 18px -8px #013a55aa
 }
 
 .btn-g {
     --bs-btn-bg: var(--c);
     --bs-btn-color: var(--tx);
     --bs-btn-border-color: var(--ln);
-    --bs-btn-hover-bg: var(--bg);
+    --bs-btn-hover-bg: var(--col);
     --bs-btn-hover-color: var(--tx);
-    --bs-btn-hover-border-color: var(--ln);
-    --bs-btn-active-bg: var(--bg);
+    --bs-btn-hover-border-color: var(--bc);
+    --bs-btn-active-bg: var(--col);
     --bs-btn-active-color: var(--tx);
-    --bs-btn-active-border-color: var(--ln)
+    --bs-btn-active-border-color: var(--bc)
 }
 
 .btn-g.on {
@@ -210,7 +202,7 @@ svg.i {
     font-size: 34px;
     display: block;
     line-height: 1.1;
-    letter-spacing: -.02em
+    letter-spacing: 0
 }
 
 .stat span {
@@ -417,15 +409,16 @@ svg.i {
 }
 
 .modal-backdrop {
-    animation: fin .2s;
-    backdrop-filter: blur(4px)
+    --bs-backdrop-bg: #07142b;
+    --bs-backdrop-opacity: .5;
+    animation: fin .2s
 }
 
 .modal-content {
     border-radius: 22px;
     border: 0;
     box-shadow: 0 30px 60px -20px #012a3f99;
-    animation: pop .38s var(--sp);
+    animation: pop .2s var(--ez);
     background: var(--c);
     color: var(--tx)
 }
@@ -461,7 +454,7 @@ svg.i {
 
 /* Menu que vira (27c): o ⋯ gira e o painel abre girando, com ícone e nome de cada ação. */
 .dots svg {
-    transition: transform .35s var(--sp)
+    transition: transform .2s var(--ez)
 }
 
 .dots[aria-expanded=true] svg {
@@ -480,7 +473,7 @@ svg.i {
     background: var(--t);
     box-shadow: 0 14px 30px -8px #012a3fcc;
     transform-origin: right top;
-    animation: pp .42s var(--sp);
+    animation: pp .2s var(--ez);
     backface-visibility: hidden
 }
 
@@ -538,8 +531,7 @@ svg.i {
 
 .pop .ib:hover,
 .pop .ib:focus-visible {
-    background: #ffffff26;
-    outline: none
+    background: #ffffff26
 }
 
 .pop .ib.x {
@@ -641,11 +633,6 @@ svg.i {
     animation: none;
     transform: rotate(2deg);
     box-shadow: 0 10px 24px var(--sh)
-}
-
-.tk:focus-visible {
-    outline: 2px solid var(--t);
-    outline-offset: 2px
 }
 
 .col-k-lista {
@@ -882,7 +869,7 @@ svg.i {
 }
 
 .ck-resp:focus-within .av {
-    outline: 2px solid var(--ac);
+    outline: 2px solid var(--foco);
     outline-offset: 2px
 }
 
@@ -988,7 +975,7 @@ svg.i {
     width: 30px;
     height: 30px;
     fill: currentColor;
-    animation: pop .6s var(--sp)
+    animation: pop .2s var(--ez)
 }
 
 .mb {
@@ -1095,8 +1082,8 @@ button.st1:hover,
     box-shadow: 0 0 0 3px #e8590c40
 }
 
-.cc.past {
-    opacity: .62
+.cc.past h3 {
+    color: var(--mu)
 }
 
 .cc.big {
@@ -2054,12 +2041,6 @@ button.kc-tag {
     box-shadow: 0 0 0 2px var(--bg, #fff) inset
 }
 
-.cl-cor:focus-visible,
-.cl-op input:focus-visible {
-    outline: 2px solid var(--tx);
-    outline-offset: 2px
-}
-
 .cl-papeis {
     display: flex;
     gap: 12px
@@ -2460,8 +2441,7 @@ tr.linha-acima td {
 .btn-nome:focus-visible {
     background: var(--col);
     border-color: var(--act);
-    color: var(--tx);
-    outline: none
+    color: var(--tx)
 }
 
 .btn-nome .av {
@@ -3395,8 +3375,11 @@ tr.linha-acima td {
   background: var(--bs-card-bg, var(--bg));
   z-index: 1;
 }
-.grade-perm .grade-perm-grupo th {
+.grade-perm thead .grade-perm-nome {
   background: var(--bg);
+}
+.grade-perm .grade-perm-grupo th {
+  background: var(--c);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -3888,11 +3871,6 @@ button.campo-data-btn[aria-expanded=true] {
     background: var(--bg)
 }
 
-button.campo-data-btn:focus-visible {
-    outline: 2px solid var(--foco);
-    outline-offset: 1px
-}
-
 .campo-data-btn:disabled,
 .campo-hora-ic {
     pointer-events: none;
@@ -4015,12 +3993,6 @@ button.campo-data-btn:focus-visible {
     cursor: not-allowed
 }
 
-.cal-pop button:focus-visible,
-.cal-sel:focus-visible {
-    outline: 2px solid var(--foco);
-    outline-offset: 1px
-}
-
 .cal-rodape {
     display: flex;
     justify-content: space-between;
@@ -4092,7 +4064,6 @@ button.campo-data-btn:focus-visible {
     place-items: center;
     padding: 24px;
     background: #07142bb3;
-    backdrop-filter: blur(4px);
     animation: fin .25s
 }
 
