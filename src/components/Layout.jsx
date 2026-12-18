@@ -138,15 +138,7 @@ function SideNav() {
   }
   return (
     <>
-      {/* --i posiciona a pílula animada no item ativo (layout.css). */}
-      <nav
-        id="menu"
-        data-ajuda="menu"
-        aria-label="Menu principal"
-        className={comMais ? 'cm-mais' : ''}
-        style={{ '--i': Math.max(0, ativo) }}
-      >
-        <i className="pill" />
+      <nav id="menu" data-ajuda="menu" aria-label="Menu principal" className={comMais ? 'cm-mais' : ''}>
         <img
           className="ml"
           src={import.meta.env.BASE_URL + 'assets/logo-branca.webp'}

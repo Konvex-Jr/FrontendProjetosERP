@@ -448,8 +448,8 @@
 @media (max-width: 575.98px) {
   .av-sino { position: static }
   .av-painel { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; border: 0; padding: 16px }
-  /* O painel mora no topo (z-index 8); aberto, o topo passa da barra de menu de baixo (9) para cobri-la. */
-  .hd:has(.av-painel) { z-index: 10 }
+  /* O painel mora no topo (--z-fixo); aberto, o topo passa da barra de menu de baixo (--z-menu) para cobri-la. */
+  .hd:has(.av-painel) { z-index: calc(var(--z-menu) + 1) }
   /* Botões do painel na cor do texto, não no branco do topo (T6); o X de fechar com 44 x 44. */
   .hd .av-painel .btn-g { color: var(--tx); border-color: var(--bc) }
   .hd .av-painel .btn-g:hover { background: var(--bg) }
