@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { chip, fd } from '../lib/utils'
 import Clipe from '../components/Clipe'
@@ -119,8 +119,11 @@ const resumo = texto => {
   return linha && linha.length > 140 ? linha.slice(0, 140) + '…' : linha || ''
 }
 
-/** Título clicável que abre a ficha, usado na lista e na aba do projeto. */
-function TituloItem({ x }) {
+/**
+ * Título clicável que abre a ficha, usado na lista e na aba do projeto. `abrir` troca o destino (a aba do projeto
+ * abre a ficha lembrando de onde veio, para o Voltar levar de volta ao projeto).
+ */
+function TituloItem({ x, abrir }) {
   const { go } = useApp()
   return (
     <a
@@ -128,7 +131,8 @@ function TituloItem({ x }) {
       href={`#/biblioteca/${x.codigo}`}
       onClick={e => {
         e.preventDefault()
-        go('biblioteca', x.codigo)
+        if (abrir) abrir(x.codigo)
+        else go('biblioteca', x.codigo)
       }}
     >
       <b>{x.titulo}</b>
@@ -310,9 +314,13 @@ function Lista() {
 
 function Ficha({ id }) {
   const { DF, form, go, pode } = useApp()
+  const navigate = useNavigate()
+  // Aberta pela aba Biblioteca do projeto: Voltar (e excluir) leva ao projeto, já na aba Biblioteca.
+  const origem = useLocation().state?.voltar
+  const sair = () => (origem ? navigate(origem, { state: { aba: 'biblioteca' } }) : go('biblioteca'))
   const { dados: item, carregando, recarregar } = useCarregar(() => biblioteca.obter(id), [id], { chave: `biblioteca:item:${id}` })
   const voltar = (
-    <button className="btn btn-g" onClick={() => go('biblioteca')}>
+    <button className="btn btn-g" onClick={sair}>
       <Ic k="back" />
       Voltar
     </button>
@@ -349,7 +357,7 @@ function Ficha({ id }) {
               <Ic k="edit" />
               Editar
             </button>
-            <button className="btn btn-g" onClick={() => excluirItem(item, () => go('biblioteca'))}>
+            <button className="btn btn-g" onClick={() => excluirItem(item, sair)}>
               <Ic k="trash" />
               Excluir
             </button>
@@ -422,7 +430,13 @@ function Ficha({ id }) {
 
 /** Aba "Biblioteca" da ficha do projeto: itens ligados a ele que a pessoa vê (a API filtra pelo sigilo). */
 export function ItensDoProjeto({ projeto }) {
-  const { DF, form, go, pode } = useApp()
+  const { DF, form, pode } = useApp()
+  const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+  const abrir = codigo => {
+    navigate(`/biblioteca/${codigo}`, { state: { voltar: pathname + search } })
+    window.scrollTo(0, 0)
+  }
   const { dados, carregando, recarregar } = useCarregar(() => biblioteca.listar({ projeto: projeto.codigo }), [projeto.codigo], {
     chave: `biblioteca:projeto:${projeto.codigo}`,
   })
@@ -439,11 +453,11 @@ export function ItensDoProjeto({ projeto }) {
       aoSalvar: recarregar,
     })
   const cols = [
-    { k: 'titulo', l: 'Item', render: x => <TituloItem x={x} /> },
+    { k: 'titulo', l: 'Item', render: x => <TituloItem x={x} abrir={abrir} /> },
     { k: 'sigilo', l: 'Quem vê', get: x => rotuloSigilo(x.sigilo) },
     { k: 'autorNome', l: 'Autor', get: x => x.autor?.nome || '—' },
     { k: 'atualizadoEm', l: 'Atualizado', render: x => fd(x.atualizadoEm) },
-    { l: 'Ações', render: x => <ActionMenu items={[['open', 'Abrir', () => go('biblioteca', x.codigo)]]} /> },
+    { l: 'Ações', render: x => <ActionMenu items={[['open', 'Abrir', () => abrir(x.codigo)]]} /> },
   ]
   return (
     <>
