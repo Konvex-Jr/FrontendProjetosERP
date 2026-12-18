@@ -266,7 +266,7 @@ try {
   await passo('5. presidente põe limite 1 em Configurações e vê o Caio em "Equipe"', async () => {
     await entrar(page, ...PRESIDENTE)
     await page.goto(`${APP}/#/configuracoes`)
-    await page.locator('main button.btn-g', { hasText: /^Avisos$/ }).click() // a aba, não o sino
+    await page.locator('main button.aba', { hasText: /^Avisos$/ }).click() // a aba, não o sino
     await page.getByText(/^Sobrecarga: mais de \d+ tarefas? abertas? na semana$/).waitFor({ timeout: 15000 })
     await page.getByRole('button', { name: 'Editar' }).click()
     const dlg = page.locator('.modal-content', { hasText: 'Limite de sobrecarga' })

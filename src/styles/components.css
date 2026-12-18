@@ -55,16 +55,12 @@ svg.i {
     --bs-btn-active-border-color: var(--bc)
 }
 
-.btn-g.on {
-    background: var(--tx);
-    color: var(--c);
-    border-color: var(--tx)
-}
-
-:root[data-theme=dark] .btn-g.on {
-    background: var(--ac);
+/* Opção selecionada (M1): fundo --sel e texto branco nos dois temas. Nunca laranja cheio. */
+.btn-g.on,
+.btn-g.on:hover {
+    background: var(--sel);
     color: #fff;
-    border-color: var(--ac)
+    border-color: var(--sel)
 }
 
 .btn-ghost {
@@ -582,7 +578,7 @@ svg.i {
     background: var(--bg)
 }
 
-.col-k h3 {
+.col-k h2 {
     margin: 0 0 10px;
     padding: 4px 6px 8px;
     font-size: 14px;
@@ -4246,9 +4242,50 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .seg .btn.on,
-:root[data-theme=dark] .seg .btn.on {
-    background: var(--t);
+.seg .btn.on:hover {
+    background: var(--sel);
     color: #fff
+}
+
+/* Abas (troca a seção da tela): texto com traço de 3 px embaixo, 44 px de altura, 24 px entre elas. */
+.abas {
+    display: flex;
+    gap: var(--e5);
+    margin-bottom: var(--e4);
+    border-bottom: 1px solid var(--ln)
+}
+
+.aba {
+    position: relative;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mu);
+    font-size: var(--fs-2);
+    line-height: var(--lh-2);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color .12s var(--ez)
+}
+
+.aba:hover {
+    color: var(--tx)
+}
+
+.aba.on {
+    color: var(--tx)
+}
+
+.aba.on::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 2px 2px 0 0;
+    background: var(--aba)
 }
 
 /* Cartão de projeto: % ao lado da barra, datas e clientes em linhas próprias. */

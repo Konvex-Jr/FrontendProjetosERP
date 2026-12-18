@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext'
 import { chip } from '../lib/utils'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
-import { PageBar, Seg } from '../components/Ui'
+import { Abas, PageBar } from '../components/Ui'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
@@ -293,9 +293,7 @@ export default function Configuracoes() {
           </button>
         )}
       </PageBar>
-      <div className="mb-3">
-        <Seg items={abas} value={aba} onChange={setAba} />
-      </div>
+      <Abas items={abas} value={aba} onChange={setAba} rotulo="Configurações" />
       {aba === 'avisos' ? (
         avisos ? (
           <div className="card card-body d-flex flex-row flex-wrap align-items-center gap-3">

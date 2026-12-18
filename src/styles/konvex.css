@@ -63,7 +63,6 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
   --bs-btn-bg: #e6ecf3; --bs-btn-border-color: #e6ecf3; --bs-btn-color: #0e2340;
   --bs-btn-hover-bg: #fff; --bs-btn-hover-border-color: #fff; --bs-btn-hover-color: #0e2340;
 }
-:root[data-theme=dark] .btn-g.on { color: var(--on) }
 
 /* ---------- Campos ---------- */
 .form-control, .form-select { border-radius: 6px; border-color: #8a94a3; min-height: 40px; font-size: 14px }
@@ -317,7 +316,7 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
 .tw-rod { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--ln); font-size: 13px; color: var(--mu) }
 .tw-pag { display: flex; gap: 4px; flex-wrap: wrap }
 .tw-pag .btn { min-width: 32px; justify-content: center }
-.tw-pag .btn.on { background: var(--ac); border-color: var(--ac); color: var(--on); font-weight: 700 }
+.tw-pag .btn.on { background: var(--sel); border-color: var(--sel); color: #fff; font-weight: 700 }
 @media (max-width: 575.98px) {
   /* No celular as linhas viram cartões: a caixa some e o rodapé fica solto embaixo. */
   .tbx { background: none; border: 0; overflow: visible }

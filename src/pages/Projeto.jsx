@@ -13,7 +13,7 @@ import ColunasModal from '../components/ColunasModal'
 import LixeiraProjeto from '../components/LixeiraProjeto'
 import { adaptColuna } from '../lib/colunas'
 import EquipeProjeto from '../components/EquipeProjeto'
-import { Av, PageBar, Prog, Seg } from '../components/Ui'
+import { Abas, Av, PageBar, Prog, Seg } from '../components/Ui'
 import alerts from '../lib/alerts'
 import useCarregar from '../lib/useCarregar'
 import Esqueleto from '../components/Esqueleto'
@@ -395,13 +395,13 @@ export default function Projeto() {
           </div>
         ))}
       </div>
-      <h3 className="h6 fw-bold mt-4">Descrição</h3>
+      <h2 className="h6 fw-bold mt-4">Descrição</h2>
       <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
         {projeto.descricao}
       </p>
       {projeto.objetivo && (
         <>
-          <h3 className="h6 fw-bold mt-3">Objetivo</h3>
+          <h2 className="h6 fw-bold mt-3">Objetivo</h2>
           <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
             {projeto.objetivo}
           </p>
@@ -430,33 +430,31 @@ export default function Projeto() {
             <SeloTipo p={projeto} />
           </span>
         </div>
-        {aba == 'tarefas' && (
-          <div className="d-flex flex-wrap gap-2" data-ajuda="modos-projeto">
-            <button className={'btn btn-g' + (!naCronograma && !naRequisitos ? ' on' : '')} onClick={() => setPt('kanban')}>
-              Kanban
-            </button>
-            {!ehGeral && (
-              <button className={'btn btn-g' + (naCronograma ? ' on' : '')} onClick={() => setPt('cronograma')}>
-                Cronograma
-              </button>
-            )}
-            {!ehGeral && (
-              <button className={'btn btn-g' + (naRequisitos ? ' on' : '')} onClick={() => setPt('requisitos')}>
-                Requisitos
-              </button>
-            )}
-            {papel.participa && (
-              <button className="btn btn-primary" data-ajuda="nova-tarefa" onClick={() => add()}>
-                <Ic k="plus" />
-                Nova tarefa
-              </button>
-            )}
-          </div>
+        {aba == 'tarefas' && papel.participa && (
+          // Um laranja por tela (T1): na aba Requisitos a ação principal é "Novo requisito".
+          <button className={'btn ' + (naRequisitos ? 'btn-g' : 'btn-primary')} data-ajuda="nova-tarefa" onClick={() => add()}>
+            <Ic k="plus" />
+            Nova tarefa
+          </button>
         )}
       </div>
-      <div className="mb-3" data-ajuda="abas-projeto">
-        <Seg items={abas} value={aba} onChange={setAba} />
-      </div>
+      <Abas items={abas} value={aba} onChange={setAba} rotulo="Seções do projeto" data-ajuda="abas-projeto" />
+      {/* Kanban, Cronograma e Requisitos são visões da aba Tarefas; o projeto geral só tem o quadro. */}
+      {aba == 'tarefas' && !ehGeral && (
+        <div className="mb-3" data-ajuda="modos-projeto">
+          <Seg
+            junto
+            rotulo="Visão das tarefas"
+            items={[
+              ['kanban', 'Kanban'],
+              ['cronograma', 'Cronograma'],
+              ['requisitos', 'Requisitos'],
+            ]}
+            value={naCronograma ? 'cronograma' : naRequisitos ? 'requisitos' : 'kanban'}
+            onChange={setPt}
+          />
+        </div>
+      )}
       {aba == 'tarefas' && !naRequisitos && barraTarefas()}
       {aba == 'tarefas' && naRequisitos && (
         <RequisitosProjeto

@@ -185,7 +185,7 @@ export default function Ajuda({ me, parabensOcupado }) {
                 Ver todos os tutoriais
               </button>
             )}
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => abrir('sugestao')}>
+            <button type="button" className="btn btn-g btn-sm" onClick={() => abrir('sugestao')}>
               Enviar sugestão ou problema
             </button>
           </footer>

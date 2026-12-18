@@ -90,7 +90,7 @@ export default function CartaoGoogle() {
           Desconectar
         </button>
       ) : (
-        <button className="btn btn-primary btn-sm" onClick={conectar} disabled={ocupado}>
+        <button className="btn btn-g btn-sm" onClick={conectar} disabled={ocupado}>
           {estado === 'reconectar' ? 'Conectar de novo' : 'Conectar'}
         </button>
       )}

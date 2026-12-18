@@ -6,7 +6,7 @@ import Burn from '../components/Burn'
 import Table from '../components/Table'
 import Indicadores from '../components/Indicadores'
 import OcupacaoSemana from '../components/OcupacaoSemana'
-import { PageBar, Prog, Seg } from '../components/Ui'
+import { Abas, PageBar, Prog, Seg } from '../components/Ui'
 import { contagemTarefas } from '../lib/indicadores'
 import { FILTRO_TIPO, filtrarProjetos } from '../lib/projetosInternos'
 import Esqueleto from '../components/Esqueleto'
@@ -38,11 +38,7 @@ export default function Relatorios() {
   return (
     <>
       <PageBar title="Relatórios" />
-      {abas.length > 1 && (
-        <div className="mb-3">
-          <Seg items={abas} value={visao} onChange={mudar} />
-        </div>
-      )}
+      {abas.length > 1 && <Abas items={abas} value={visao} onChange={mudar} rotulo="Relatórios" />}
       <Suspense fallback={<Esqueleto />}>
         {visao === 'geral' && <Geral />}
         {visao === 'contribuicao' && <Contribuicao />}
@@ -119,7 +115,7 @@ function Geral() {
       <Indicadores D={Dtodos} go={go} />
       <OcupacaoSemana />
       <div className="mb-3">
-        <Seg items={FILTRO_TIPO} value={tipo} onChange={setTipo} />
+        <Seg junto rotulo="Tipo de projeto" items={FILTRO_TIPO} value={tipo} onChange={setTipo} />
       </div>
 
       <div className="row g-3 mb-3">

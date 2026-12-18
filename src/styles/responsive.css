@@ -564,3 +564,19 @@
     width: 180px
   }
 }
+
+/* Abas no celular: uma linha só, que rola na horizontal (pacote 2 da revisão visual). */
+@media (max-width: 767.98px) {
+  .abas {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .abas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aba.on::after {
+    bottom: 0;
+  }
+}

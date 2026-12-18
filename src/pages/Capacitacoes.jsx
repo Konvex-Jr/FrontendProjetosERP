@@ -202,7 +202,7 @@ function Destaque({ c, abrir, acoes }) {
         </small>
         <span onClick={e => e.stopPropagation()}>
           {c.podeInscrever && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => acoes.inscrever(c)}>
+            <button type="button" className="btn btn-g btn-sm" onClick={() => acoes.inscrever(c)}>
               Inscrever-se
             </button>
           )}

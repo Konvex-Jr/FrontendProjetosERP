@@ -91,7 +91,7 @@ async function abrirProjeto(page, codigo) {
   if (await k.count()) await k.click()
   await page.waitForSelector('.kb-et', { timeout: 15000 })
 }
-const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h3 .kc-nome', { hasText: nome }) })
+const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h2 .kc-nome', { hasText: nome }) })
 const cartao = (page, nomeColuna, n) =>
   coluna(page, nomeColuna)
     .locator('.tk')

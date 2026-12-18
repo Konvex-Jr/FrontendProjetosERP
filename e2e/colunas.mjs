@@ -93,10 +93,10 @@ async function abrirProjeto(page, codigo) {
 }
 const nomesDasColunas = page =>
   page
-    .locator('.kb-et .col-k h3 .kc-nome')
+    .locator('.kb-et .col-k h2 .kc-nome')
     .allTextContents()
     .then(l => l.map(s => s.trim()))
-const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h3 .kc-nome', { hasText: nome }) })
+const coluna = (page, nome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h2 .kc-nome', { hasText: nome }) })
 const cartao = (page, nome) => coluna(page, nome).locator('.tk').filter({ hasText: TITULO })
 const linhaDaColuna = (page, nome) => page.locator('.cl-linha').filter({ has: page.locator(`[aria-label="Cor da coluna ${nome}"]`) })
 const abrirEditor = async page => {

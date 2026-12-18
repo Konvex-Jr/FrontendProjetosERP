@@ -89,7 +89,7 @@ async function abrirProjeto(page, codigo) {
   if (await k.count()) await k.click()
   await page.waitForSelector('.kb-et', { timeout: 15000 })
 }
-const coluna = (page, papelNome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h3 .kc-nome', { hasText: papelNome }) })
+const coluna = (page, papelNome) => page.locator('.kb-et .col-k').filter({ has: page.locator('h2 .kc-nome', { hasText: papelNome }) })
 const cartao = (page, nomeColuna, n) =>
   coluna(page, nomeColuna)
     .locator('.tk')
@@ -218,7 +218,7 @@ try {
   })
 
   await passo('2. membro arrasta A para Concluído: cai em Em análise', async () => {
-    await arrastar(page, cartao(page, NOMES.entrada, 'A'), coluna(page, NOMES.concluida).locator('h3'))
+    await arrastar(page, cartao(page, NOMES.entrada, 'A'), coluna(page, NOMES.concluida).locator('h2'))
     await cartao(page, NOMES.analise, 'A').waitFor({ timeout: 15000 })
     await esperarApi(criadas.A.codigo, t => t.status === 'analise', 'A não ficou em análise')
     await page.screenshot({ path: `${PRINTS}tarefas-32a-2.png` })
@@ -246,7 +246,7 @@ try {
   })
 
   await passo('4. líder conclui a própria: cai em Em análise; a gestão aprova', async () => {
-    await arrastar(page, cartao(page, NOMES.entrada, 'Lider'), coluna(page, NOMES.concluida).locator('h3'))
+    await arrastar(page, cartao(page, NOMES.entrada, 'Lider'), coluna(page, NOMES.concluida).locator('h2'))
     await cartao(page, NOMES.analise, 'Lider').waitFor({ timeout: 15000 })
     await esperarApi(criadas.Lider.codigo, t => t.status === 'analise', 'tarefa da líder não ficou em análise')
     await abrirFicha(page, NOMES.analise, 'Lider')
