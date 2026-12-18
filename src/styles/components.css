@@ -1902,19 +1902,13 @@ button.kc-tag {
     flex: none
 }
 
-.selo-etapa {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-    background: var(--kc-b);
+/* Título da coluna do quadro: só o nome (a coluna já tem a cor no traço de cima). */
+.col-k h2 .selo-etapa {
+    border: 0;
+    padding: 0;
     color: var(--tx);
-    font-weight: 600
-}
-
-.col-k .selo-etapa {
-    background: transparent;
-    padding-left: 0;
-    font-size: var(--fs-2)
+    font-size: var(--fs-2);
+    line-height: var(--lh-2)
 }
 
 .kc-nome {
@@ -4579,12 +4573,6 @@ button.campo-data-btn[aria-expanded=true] {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--e1) var(--e2)
-}
-
-.col-k .tk .selo-etapa {
-    padding: 0;
-    font-size: var(--fs-1);
-    color: var(--mu)
 }
 
 /* Agenda: cada tipo com seu fundo, sem a barra de um lado só (Prazo e Google tinham a mesma cor). */
