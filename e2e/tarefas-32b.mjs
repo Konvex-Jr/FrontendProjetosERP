@@ -252,7 +252,7 @@ try {
     await page.waitForSelector('.modal-dialog', { state: 'detached', timeout: 10000 })
     const botao = page.getByRole('button', { name: /Lixeira \(\d+\)/ })
     await botao.waitFor({ timeout: 10000 })
-    exigir(!(await cartao(page, NOMES.entrada, 'Lixo').count()), 'cartão excluído continua no quadro')
+    await esperar(async () => !(await cartao(page, NOMES.entrada, 'Lixo').count()), 'cartão excluído continua no quadro')
     await botao.click()
     const item = page.locator('.lixeira-lista li').filter({ hasText: titulo('Lixo') })
     await item.waitFor({ timeout: 10000 })
