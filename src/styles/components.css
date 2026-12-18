@@ -15,8 +15,8 @@ svg.i {
     justify-content: center;
     gap: 7px;
     font-weight: 600;
-    border-radius: 6px;
-    padding: 9px 16px;
+    border-radius: var(--rd);
+    padding: 9px var(--e4);
     transition: background-color .12s var(--ez), color .12s var(--ez), border-color .12s var(--ez)
 }
 
@@ -26,8 +26,8 @@ svg.i {
 }
 
 .btn-sm {
-    padding: 4px 10px;
-    font-size: 13px
+    padding: var(--e1) var(--e2);
+    font-size: var(--fs-2)
 }
 
 .btn-primary {
@@ -70,7 +70,7 @@ svg.i {
 }
 
 .btn-ghost:hover {
-    background: #013a5512;
+    background: color-mix(in srgb, var(--t) 7%, transparent);
     color: var(--tx)
 }
 
@@ -79,9 +79,9 @@ svg.i {
 }
 
 .badge {
-    font-size: 12px;
+    font-size: var(--fs-1);
     font-weight: 600;
-    padding: 4px 11px;
+    padding: var(--e1) 11px;
     background: var(--bg);
     color: var(--mu);
     white-space: nowrap
@@ -144,7 +144,7 @@ svg.i {
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: var(--t);
     color: #fff;
     font-size: 11px;
@@ -156,48 +156,22 @@ svg.i {
 .av.big {
     width: 72px;
     height: 72px;
-    font-size: 24px;
+    font-size: var(--fs-5);
     margin: 0;
     border-width: 4px
 }
 
-.av.more {
-    background: var(--col);
-    color: var(--tx);
-    font-size: 10px
-}
-
 .card {
-    position: relative;
-    border-radius: 20px;
-    border-color: var(--ln);
-    box-shadow: 0 1px 2px #013a550a, 0 12px 28px -18px #013a5540
+    position: relative
 }
 
 .card-body {
     padding: 20px
 }
 
-:root[data-theme=dark] .card,
-:root[data-theme=dark] .tw,
-:root[data-theme=dark] .cc,
-:root[data-theme=dark] .fc {
-    background-image: linear-gradient(180deg, #0e1a30, #0a1224);
-    box-shadow: 0 1px 0 #ffffff08 inset
-}
-
 .hoverable {
     cursor: pointer;
-    transition: transform .25s var(--ez), box-shadow .25s, border-color .25s
-}
-
-.hoverable:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 34px -16px #013a5566
-}
-
-:root[data-theme=dark] .hoverable:hover {
-    border-color: #e8590c99
+    transition: border-color .25s
 }
 
 .cm {
@@ -225,8 +199,8 @@ svg.i {
 
 .progress {
     height: 9px;
-    border-radius: 5px;
-    margin: 8px 0
+    border-radius: var(--rd-p);
+    margin: var(--e2) 0
 }
 
 .progress-bar {
@@ -247,9 +221,7 @@ svg.i {
     max-height: 62vh;
     overflow: auto;
     background: var(--c);
-    border: 1px solid var(--ln);
-    border-radius: 18px;
-    box-shadow: 0 12px 28px -18px #013a5540
+    border: 1px solid var(--ln)
 }
 
 .tw table {
@@ -268,7 +240,7 @@ svg.i {
 .tw th {
     background: var(--th);
     color: var(--mu);
-    font-size: 13px;
+    font-size: var(--fs-1);
     cursor: pointer;
     user-select: none;
     white-space: nowrap;
@@ -308,7 +280,7 @@ svg.i {
 
 .tw th,
 .tw td {
-    padding: 12px 16px
+    padding: var(--e3) var(--e4)
 }
 
 .tw tbody tr:last-child td,
@@ -326,24 +298,21 @@ svg.i {
 
 .form-control,
 .form-select {
-    border-radius: 6px;
-    padding: 10px 12px;
+    border-radius: var(--rd);
+    padding: var(--e2) var(--e3);
     background-color: var(--c);
     color: var(--tx);
     border-color: var(--ln)
 }
 
-.form-control:focus,
-.form-select:focus,
 .mc:focus-within {
-    border-color: var(--t);
-    box-shadow: 0 0 0 4px #013a5518
+    border-color: var(--tx)
 }
 
 .form-label {
     font-weight: 600;
-    font-size: 13px;
-    margin-bottom: 4px
+    font-size: var(--fs-2);
+    margin-bottom: var(--e1)
 }
 
 .auto {
@@ -358,11 +327,11 @@ svg.i {
 .mc {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--e2);
     align-items: center;
     border: 1px solid var(--bc);
-    border-radius: 6px;
-    padding: 5px 8px;
+    border-radius: var(--rd);
+    padding: 5px var(--e2);
     background: var(--c);
     cursor: text
 }
@@ -371,7 +340,7 @@ svg.i {
     border: 0;
     flex: 1;
     min-width: 90px;
-    padding: 4px;
+    padding: var(--e1);
     outline: 0;
     background: transparent;
     color: var(--tx)
@@ -390,7 +359,7 @@ svg.i {
     border: 0;
     border-radius: var(--rd-p);
     color: inherit;
-    font-size: 16px;
+    font-size: var(--fs-3);
     line-height: 1
 }
 
@@ -403,21 +372,21 @@ svg.i {
     left: 0;
     right: 0;
     top: 100%;
-    margin-top: 4px;
+    margin-top: var(--e1);
     background: var(--c);
     border: 1px solid var(--ln);
-    border-radius: 6px;
+    border-radius: var(--rd);
     max-height: 190px;
     overflow: auto;
     z-index: 5;
-    box-shadow: 0 8px 20px var(--sh)
+    box-shadow: var(--sombra)
 }
 
 .mo {
     display: flex;
-    gap: 8px;
+    gap: var(--e2);
     align-items: center;
-    padding: 8px 10px;
+    padding: var(--e2) var(--e2);
     cursor: pointer
 }
 
@@ -454,11 +423,7 @@ svg.i {
 }
 
 .modal-content {
-    border-radius: 22px;
-    border: 0;
-    box-shadow: 0 30px 60px -20px #012a3f99;
     animation: pop .2s var(--ez);
-    background: var(--c);
     color: var(--tx)
 }
 
@@ -473,7 +438,7 @@ svg.i {
 }
 
 .janela-topo {
-    padding: 24px 28px 8px
+    padding: var(--e5) 28px var(--e2)
 }
 
 .janela-titulo {
@@ -484,16 +449,16 @@ svg.i {
 }
 
 .janela .modal-body {
-    padding: 16px 28px
+    padding: var(--e4) 28px
 }
 
 .janela-rodape {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--e2);
     margin: 0 28px;
-    padding: 12px 0 16px;
+    padding: var(--e3) 0 var(--e4);
     border-top: 1px solid var(--ln)
 }
 
@@ -504,18 +469,18 @@ svg.i {
     line-height: var(--lh-1);
     font-weight: 600;
     color: var(--mu);
-    margin: 0 0 12px
+    margin: 0 0 var(--e3)
 }
 
 .janela-grupo:not(:first-child),
 .tf-grupo + .tf-grupo {
     border-top: 1px solid var(--ln);
-    padding-top: 16px;
-    margin-top: 8px
+    padding-top: var(--e4);
+    margin-top: var(--e2)
 }
 
 .janela-grupo:not(:first-child) {
-    margin-bottom: 12px
+    margin-bottom: var(--e3)
 }
 
 .dots {
@@ -523,7 +488,7 @@ svg.i {
     height: 34px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: transparent;
     color: var(--mu);
     display: inline-flex;
@@ -540,7 +505,7 @@ svg.i {
 .scrim {
     position: fixed;
     inset: 0;
-    z-index: 1090
+    z-index: var(--z-janela)
 }
 
 /* Menu que vira (27c): o ⋯ gira e o painel abre girando, com ícone e nome de cada ação. */
@@ -554,15 +519,15 @@ svg.i {
 
 .pop {
     position: fixed;
-    z-index: 1100;
+    z-index: var(--z-alerta);
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 170px;
-    padding: 6px;
-    border-radius: 14px;
+    padding: var(--e2);
+    border-radius: var(--rd);
     background: var(--t);
-    box-shadow: 0 14px 30px -8px #012a3fcc;
+    box-shadow: var(--sombra);
     transform-origin: right top;
     animation: pp .2s var(--ez);
     backface-visibility: hidden
@@ -570,7 +535,7 @@ svg.i {
 
 :root[data-theme=dark] .pop {
     background: #0b1426;
-    box-shadow: 0 14px 30px -8px #000d, 0 0 0 1px #1c2b4a
+    box-shadow: var(--sombra), 0 0 0 1px var(--ln)
 }
 
 .pop.up {
@@ -604,15 +569,15 @@ svg.i {
 .pop .ib {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--e2);
     width: 100%;
     min-height: 38px;
-    padding: 0 12px;
+    padding: 0 var(--e3);
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--rd);
     background: transparent;
     color: #fff;
-    font-size: 14px;
+    font-size: var(--fs-2);
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
@@ -647,10 +612,10 @@ svg.i {
 .kb {
     display: grid;
     grid-template-columns: repeat(5, minmax(220px, 1fr));
-    gap: 14px;
+    gap: var(--e3);
     align-items: start;
     overflow-x: auto;
-    padding-bottom: 8px
+    padding-bottom: var(--e2)
 }
 
 /* Quadro por etapa: de 2 a 12 colunas, com largura mínima e rolagem só no quadro. */
@@ -663,7 +628,7 @@ svg.i {
 .col-k {
     background: var(--col);
     border-radius: var(--rd);
-    padding: 10px;
+    padding: var(--e2);
     min-height: 120px
 }
 
@@ -674,9 +639,9 @@ svg.i {
 }
 
 .col-k h2 {
-    margin: 0 0 10px;
-    padding: 4px 6px 8px;
-    font-size: 14px;
+    margin: 0 0 var(--e2);
+    padding: var(--e1) var(--e2) var(--e2);
+    font-size: var(--fs-2);
     display: flex;
     justify-content: space-between
 }
@@ -686,12 +651,12 @@ svg.i {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+    gap: var(--e2);
+    padding: var(--e2) var(--e3);
+    margin-bottom: var(--e2);
     background: var(--c);
-    border-radius: 6px;
-    box-shadow: 0 1px 0 #013a5522;
+    border-radius: var(--rd);
+    box-shadow: 0 1px 0 var(--ln);
     cursor: grab;
     animation: pin .5s var(--ez) backwards;
     transition: transform .2s, box-shadow .2s
@@ -699,7 +664,7 @@ svg.i {
 
 :root[data-theme=dark] .tk {
     background: #0b1426;
-    box-shadow: 0 0 0 1px #1c2b4a
+    box-shadow: 0 0 0 1px var(--ln)
 }
 
 .tk:active {
@@ -723,7 +688,7 @@ svg.i {
     cursor: grabbing;
     animation: none;
     transform: rotate(2deg);
-    box-shadow: 0 10px 24px var(--sh)
+    box-shadow: var(--sombra)
 }
 
 .col-k-lista {
@@ -736,9 +701,9 @@ svg.i {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
-    margin-top: 12px;
-    padding: 10px 12px;
+    gap: var(--e2) var(--e3);
+    margin-top: var(--e3);
+    padding: var(--e2) var(--e3);
     border-radius: var(--rd);
     background: var(--wab);
     color: var(--tx)
@@ -747,7 +712,7 @@ svg.i {
 .aprovacao .i {
     width: 16px;
     height: 16px;
-    margin-right: 6px;
+    margin-right: var(--e2);
     vertical-align: -3px
 }
 
@@ -755,10 +720,10 @@ svg.i {
 .selo-atraso {
     display: inline-flex;
     align-items: center;
-    padding: 1px 8px;
+    padding: 1px var(--e2);
     border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--fs-1);
+    font-weight: 600;
     background: var(--erb);
     color: #a3302f
 }
@@ -767,20 +732,15 @@ svg.i {
     color: var(--er)
 }
 
-.tk:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--sh)
-}
-
 .tk b {
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--fs-2);
     line-height: 1.35
 }
 
 .tk .badge {
-    font-size: 11px;
-    padding: 1px 8px
+    font-size: var(--fs-1);
+    padding: 1px var(--e2)
 }
 
 .tk .av {
@@ -801,17 +761,17 @@ svg.i {
 .bds {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .bd {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 12px;
+    font-size: var(--fs-1);
     font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 6px;
+    padding: 2px var(--e2);
+    border-radius: var(--rd);
     color: var(--mu)
 }
 
@@ -850,7 +810,7 @@ svg.i {
 .addc {
     width: 100%;
     justify-content: flex-start;
-    font-size: 13px
+    font-size: var(--fs-2)
 }
 
 .tt0,
@@ -862,7 +822,7 @@ svg.i {
     border: 1px solid transparent;
     background: transparent;
     color: var(--tx);
-    padding: 4px 8px;
+    padding: var(--e1) var(--e2);
     margin-left: -8px;
     width: calc(100% + 8px);
     resize: none;
@@ -884,7 +844,7 @@ svg.i {
 
 .tf-origem {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--e1);
     color: var(--mu)
 }
 
@@ -897,7 +857,7 @@ svg.i {
 
 .tf-lado {
     border-left: 1px solid var(--ln);
-    padding-left: 24px
+    padding-left: var(--e5)
 }
 
 .janela-rodape .tf-excluir {
@@ -907,9 +867,9 @@ svg.i {
 .tcols h4 {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 18px 0 8px;
-    font-size: 14px;
+    gap: var(--e2);
+    margin: 18px 0 var(--e2);
+    font-size: var(--fs-2);
     font-weight: 700
 }
 
@@ -932,14 +892,14 @@ svg.i {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 4px 0
+    gap: var(--e2);
+    padding: var(--e1) 0
 }
 
 .ck-txt {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--e2);
     flex: 1 1 auto;
     min-width: 0
 }
@@ -958,8 +918,8 @@ svg.i {
 .ck-editar {
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 1px 4px;
+    border-radius: var(--rd);
+    padding: 1px var(--e1);
     margin-left: -4px;
     color: inherit;
     font: inherit;
@@ -974,7 +934,7 @@ svg.i {
 .ck-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--e2);
     flex: none
 }
 
@@ -1020,9 +980,9 @@ svg.i {
 
 .ag {
     display: flex;
-    gap: 10px;
+    gap: var(--e2);
     align-items: center;
-    padding: 10px 0;
+    padding: var(--e2) 0;
     border-bottom: 1px solid var(--ln);
     cursor: pointer
 }
@@ -1038,14 +998,14 @@ svg.i {
 
 .ag>.periodo-acoes {
     display: flex;
-    gap: 6px;
+    gap: var(--e2);
     flex: 0 0 auto
 }
 
 .selos-area {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 4px
+    gap: var(--e1)
 }
 
 .ag>div {
@@ -1069,9 +1029,9 @@ svg.i {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    border-radius: 6px;
+    padding: var(--e3) var(--e3);
+    margin-bottom: var(--e2);
+    border-radius: var(--rd);
     background: var(--th);
     border-left: 4px solid var(--er);
     cursor: pointer;
@@ -1082,61 +1042,30 @@ svg.i {
     transform: translateX(3px)
 }
 
-.hl2 {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    text-align: center;
-    padding: 32px 20px
-}
-
-.hl2 .st {
-    color: var(--wa)
-}
-
-.hl2 .st .i {
-    width: 30px;
-    height: 30px;
-    fill: currentColor;
-    animation: pop .2s var(--ez)
-}
-
 .mb {
     display: grid;
     grid-template-columns: 130px 1fr 40px;
-    gap: 10px;
+    gap: var(--e2);
     align-items: center;
-    margin-bottom: 8px
+    margin-bottom: var(--e2)
 }
 
 .sec {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 28px 0 14px
+    gap: var(--e2);
+    margin: 28px 0 var(--e3)
 }
 
 .sec h2 {
     margin: 0;
-    font-size: 20px
-}
-
-.ci dt {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--mu)
-}
-
-.ci dd {
-    margin: 0 0 8px
+    font-size: var(--fs-4)
 }
 
 .fbk {
     border-top: 1px solid var(--ln);
-    margin-top: 12px;
-    padding-top: 10px
+    margin-top: var(--e3);
+    padding-top: var(--e2)
 }
 
 .stars {
@@ -1151,7 +1080,7 @@ svg.i {
     background: transparent;
     border: 0;
     padding: 2px;
-    border-radius: 6px
+    border-radius: var(--rd)
 }
 
 button.st1:hover,
@@ -1166,7 +1095,7 @@ button.st1:hover,
 .pl {
     display: flex;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: var(--e2) 0;
     border-bottom: 1px solid var(--ln)
 }
 
@@ -1195,31 +1124,23 @@ button.st1:hover,
 .cc {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--e2);
     height: 100%;
     padding: 18px;
     background: var(--c);
-    border: 1.5px solid var(--ln);
-    border-radius: var(--rd);
     cursor: pointer;
-    box-shadow: 0 12px 28px -18px #013a5540;
-    transition: transform .25s var(--ez), box-shadow .25s, border-color .25s, opacity .25s;
+    transition: border-color .25s, opacity .25s;
     animation: pin .5s var(--ez) backwards
-}
-
-.cc:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 34px -16px #013a5566
 }
 
 .cc.me {
     border-color: var(--ok);
-    box-shadow: 0 0 0 4px #1f8f5a1c
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 11%, transparent)
 }
 
 :root[data-theme=dark] .cc.me {
     border-color: var(--ac);
-    box-shadow: 0 0 0 3px #e8590c40
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 25%, transparent)
 }
 
 .cc.past h3 {
@@ -1231,20 +1152,20 @@ button.st1:hover,
 }
 
 .cc.big .ct h3 {
-    font-size: 19px
+    font-size: var(--fs-4)
 }
 
 .ct {
     display: flex;
     align-items: flex-start;
-    gap: 8px
+    gap: var(--e2)
 }
 
 .ct h3 {
     margin: 0;
     flex: 1;
     min-width: 0;
-    font-size: 16px;
+    font-size: var(--fs-3);
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1255,15 +1176,15 @@ button.st1:hover,
 .cmeta {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
+    gap: var(--e2) var(--e3);
     color: var(--mu);
-    font-size: 13px
+    font-size: var(--fs-1)
 }
 
 .cmeta span {
     display: inline-flex;
     align-items: center;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .cmeta span:first-child {
@@ -1278,9 +1199,9 @@ button.st1:hover,
 .cf2 {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--e3);
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: var(--e3);
     border-top: 1px solid var(--ln)
 }
 
@@ -1288,98 +1209,11 @@ button.st1:hover,
     flex: 1
 }
 
-.avs {
-    display: inline-flex;
-    align-items: center;
-    padding-right: 8px
-}
-
-.fc {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    height: 100%;
-    padding: 18px;
-    background: var(--c);
-    border: 1.5px solid var(--ln);
-    border-radius: var(--rd);
-    cursor: pointer;
-    box-shadow: 0 12px 28px -18px #013a5540;
-    transition: transform .25s var(--ez), box-shadow .25s, border-color .25s;
-    animation: pin .5s var(--ez) backwards
-}
-
-.fc:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 34px -16px #013a5566
-}
-
-.fc>div {
-    flex: 1;
-    min-width: 0
-}
-
-.fc b {
-    display: block;
-    line-height: 1.3
-}
-
-.fi {
-    display: grid;
-    place-items: center;
-    width: 50px;
-    height: 50px;
-    border-radius: 6px;
-    background: var(--col);
-    color: var(--t)
-}
-
-.fi .i {
-    width: 24px;
-    height: 24px
-}
-
 .fn {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--e2);
     font-weight: 600
-}
-
-.dw {
-    border-radius: var(--rd);
-    outline: 2px dashed transparent;
-    outline-offset: 10px;
-    transition: outline-color .2s, background-color .2s
-}
-
-.dw.on {
-    outline-color: var(--t);
-    background: #013a5508
-}
-
-.dz {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 56px 20px;
-    border: 2px dashed var(--ln);
-    border-radius: var(--rd);
-    background: var(--c);
-    color: var(--mu);
-    text-align: center
-}
-
-.dz .i {
-    width: 30px;
-    height: 30px;
-    color: var(--t);
-    margin-bottom: 6px
-}
-
-.dz b {
-    color: var(--tx)
 }
 
 .ax {
@@ -1475,16 +1309,6 @@ button.fx-i:hover {
     color: var(--mu)
 }
 
-/* Nome do projeto no cartão do kanban: uma linha, cortado com reticências (nome inteiro no title). */
-.kb-or {
-    display: inline-block;
-    max-width: calc(100% - 40px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    vertical-align: middle
-}
-
 /* Base de Inteligência (12a): título + resumo na lista, ficha do item e Markdown simples. */
 .kc-t {
     display: block;
@@ -1509,7 +1333,7 @@ button.fx-i:hover {
 .kc-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px
+    gap: var(--e2)
 }
 
 button.kc-tag {
@@ -1520,28 +1344,23 @@ button.kc-tag {
 .kc {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--e3);
     overflow-wrap: anywhere
-}
-
-.kc-r {
-    font-size: 16px;
-    margin: 0
 }
 
 .kc-m {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
+    gap: var(--e2) 18px;
     color: var(--mu);
-    font-size: 13px
+    font-size: var(--fs-1)
 }
 
 .kc-m span,
 .kc-l a {
     display: inline-flex;
     align-items: center;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .kc-m svg,
@@ -1556,7 +1375,7 @@ button.kc-tag {
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .kc-l a {
@@ -1575,38 +1394,38 @@ button.kc-tag {
 .md h4,
 .md h5 {
     font-weight: 700;
-    margin: 18px 0 8px
+    margin: 18px 0 var(--e2)
 }
 
 .md h3 {
-    font-size: 19px
+    font-size: var(--fs-4)
 }
 
 .md h4 {
-    font-size: 16px
+    font-size: var(--fs-3)
 }
 
 .md h5 {
-    font-size: 14px
+    font-size: var(--fs-2)
 }
 
 .md p,
 .md ul,
 .md ol {
-    margin: 0 0 10px
+    margin: 0 0 var(--e2)
 }
 
 .md blockquote {
     border-left: 3px solid var(--ln);
-    padding-left: 12px;
+    padding-left: var(--e3);
     color: var(--mu);
-    margin: 0 0 10px
+    margin: 0 0 var(--e2)
 }
 
 .md code {
     background: var(--ez);
     padding: 1px 5px;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     font-size: 0.9em
 }
 
@@ -1616,15 +1435,15 @@ button.kc-tag {
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .ax li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
-    padding: 8px 10px;
+    gap: var(--e1) var(--e3);
+    padding: var(--e2) var(--e2);
     border: 1px solid var(--ln);
     border-radius: var(--rd)
 }
@@ -1632,7 +1451,7 @@ button.kc-tag {
 .ax-n {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--e2);
     min-width: 0;
     flex: 1 1 200px;
     padding: 0;
@@ -1659,7 +1478,7 @@ button.kc-tag {
 
 .ax-a {
     display: inline-flex;
-    gap: 4px;
+    gap: var(--e1);
     margin-left: auto
 }
 
@@ -1676,7 +1495,7 @@ button.kc-tag {
 .btn-prog-t {
     display: inline-block;
     min-width: 3ch;
-    font-size: .75rem;
+    font-size: var(--fs-1);
     font-variant-numeric: tabular-nums;
     text-align: center
 }
@@ -1686,8 +1505,8 @@ button.kc-tag {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
-    padding: 12px 14px;
+    gap: var(--e2) var(--e3);
+    padding: var(--e3) var(--e3);
     border: 2px dashed var(--ln);
     border-radius: var(--rd);
     background: var(--c);
@@ -1707,8 +1526,8 @@ button.kc-tag {
 .ze-t {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: .875rem
+    gap: var(--e2);
+    font-size: var(--fs-2)
 }
 
 .ze-t svg {
@@ -1731,8 +1550,8 @@ button.kc-tag {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
-    padding: 14px 18px;
+    gap: var(--e2) var(--e3);
+    padding: var(--e3) 18px;
     border-bottom: 1px solid var(--ln)
 }
 
@@ -1764,7 +1583,7 @@ button.kc-tag {
 
 .jv-m {
     margin: 0;
-    padding: 24px;
+    padding: var(--e5);
     color: var(--mu);
     text-align: center
 }
@@ -1773,7 +1592,7 @@ button.kc-tag {
 .jv-p {
     width: min(320px, 80%);
     display: grid;
-    gap: 4px
+    gap: var(--e1)
 }
 
 .jv-p .jv-m {
@@ -1833,7 +1652,7 @@ button.kc-tag {
 .cal {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px
+    gap: var(--e1)
 }
 
 .cal-r {
@@ -1841,18 +1660,18 @@ button.kc-tag {
 }
 
 .cal-h {
-    font-size: .75rem;
-    font-weight: 700;
+    font-size: var(--fs-1);
+    font-weight: 600;
     color: var(--mu);
     text-align: center;
-    padding: 4px 0
+    padding: var(--e1) 0
 }
 
 .cal-d {
     min-height: 92px;
     border: 1px solid var(--ln);
-    border-radius: 6px;
-    padding: 4px;
+    border-radius: var(--rd);
+    padding: var(--e1);
     display: flex;
     flex-direction: column;
     gap: 3px;
@@ -1869,16 +1688,16 @@ button.kc-tag {
 }
 
 .cal-n {
-    font-size: .75rem;
+    font-size: var(--fs-1);
     font-weight: 700;
     color: var(--mu)
 }
 
 .cal-e {
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--rd);
     padding: 2px 5px;
-    font-size: .72rem;
+    font-size: var(--fs-1);
     text-align: left;
     color: var(--tx);
     background: var(--col);
@@ -1900,18 +1719,7 @@ button.kc-tag {
     transform: rotate(180deg)
 }
 
-.cap-pr {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 6px 16px
-}
-
 /* Agenda (sessão 28b): cor por tipo de item */
-.cal-e.ag-reuniao {
-    background: var(--col);
-    box-shadow: inset 3px 0 0 var(--ac)
-}
-
 .cal-e.ag-prazo {
     background: var(--wab)
 }
@@ -1925,13 +1733,7 @@ button.kc-tag {
     text-decoration: line-through
 }
 
-.cal-e.ag-capacitacao {
-    background: var(--okb)
-}
-
 .cal-e.ag-google {
-    background: var(--col);
-    box-shadow: inset 3px 0 0 var(--wa);
     text-decoration: none;
     color: inherit
 }
@@ -1939,7 +1741,7 @@ button.kc-tag {
 .ag-legenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .ag-legenda .cal-e {
@@ -1950,7 +1752,7 @@ button.kc-tag {
     flex: none;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     margin-left: auto;
     background: var(--col)
 }
@@ -1982,7 +1784,7 @@ button.kc-tag {
     margin: 0;
     padding: 0;
     border: 1px solid var(--ln);
-    border-radius: 8px;
+    border-radius: var(--rd);
     overflow: hidden
 }
 
@@ -1993,10 +1795,10 @@ button.kc-tag {
 .chamada-l {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--e2);
     width: 100%;
     min-height: 48px;
-    padding: 6px 12px;
+    padding: var(--e2) var(--e3);
     border: 0;
     background: transparent;
     color: var(--tx);
@@ -2021,8 +1823,8 @@ button.kc-tag {
 }
 
 .chamada-s {
-    font-size: .8rem;
-    font-weight: 700;
+    font-size: var(--fs-1);
+    font-weight: 600;
     color: var(--mu)
 }
 
@@ -2084,7 +1886,7 @@ button.kc-tag {
 .kc-ponto {
     width: 9px;
     height: 9px;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: var(--kc);
     flex: none
 }
@@ -2092,7 +1894,7 @@ button.kc-tag {
 .selo-etapa {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--e2);
     background: var(--kc-b);
     color: var(--tx);
     font-weight: 600
@@ -2101,13 +1903,13 @@ button.kc-tag {
 .col-k .selo-etapa {
     background: transparent;
     padding-left: 0;
-    font-size: 14px
+    font-size: var(--fs-2)
 }
 
 .kc-nome {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--e1);
     min-width: 0
 }
 
@@ -2126,7 +1928,7 @@ button.kc-tag {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-top: 6px;
+    padding-top: var(--e2);
     border-top: 1px solid var(--ln)
 }
 
@@ -2134,7 +1936,7 @@ button.kc-tag {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: var(--fs-1);
     font-weight: 600;
     color: var(--mu)
 }
@@ -2142,14 +1944,14 @@ button.kc-tag {
 .mv-i {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--e2);
     width: 100%;
-    padding: 6px 8px;
+    padding: var(--e2) var(--e2);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--rd);
     background: transparent;
     color: var(--tx);
-    font-size: 13px;
+    font-size: var(--fs-2);
     text-align: left
 }
 
@@ -2166,28 +1968,28 @@ button.kc-tag {
 .cl-lista {
     display: flex;
     flex-direction: column;
-    gap: 8px
+    gap: var(--e2)
 }
 
 .cl-linha {
     display: grid;
     grid-template-columns: auto minmax(120px, 1fr) auto auto auto;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: var(--e2);
+    padding: var(--e2) var(--e2);
     border: 1px solid var(--ln);
     border-left: 4px solid var(--kc);
-    border-radius: 8px
+    border-radius: var(--rd)
 }
 
 .cl-mover {
     display: flex;
-    gap: 4px
+    gap: var(--e1)
 }
 
 .cl-cores {
     display: flex;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .cl-cor {
@@ -2195,7 +1997,7 @@ button.kc-tag {
     height: 22px;
     padding: 0;
     border: 2px solid transparent;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: var(--kc);
     cursor: pointer
 }
@@ -2207,14 +2009,14 @@ button.kc-tag {
 
 .cl-papeis {
     display: flex;
-    gap: 12px
+    gap: var(--e3)
 }
 
 .cl-op {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 13px;
+    gap: var(--e1);
+    font-size: var(--fs-2);
     white-space: nowrap
 }
 
@@ -2231,8 +2033,8 @@ button.kc-tag {
 .cl-destino {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px
+    gap: var(--e2);
+    font-size: var(--fs-2)
 }
 
 .cl-destino span {
@@ -2240,9 +2042,9 @@ button.kc-tag {
 }
 
 .cl-erro {
-    margin: 12px 0 0;
+    margin: var(--e3) 0 0;
     color: #b42318;
-    font-size: 13px;
+    font-size: var(--fs-2);
     font-weight: 600
 }
 
@@ -2277,7 +2079,7 @@ button.kc-tag {
 .foto-previa {
     position: relative;
     overflow: hidden;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     margin: 0 auto;
     background: var(--col);
     touch-action: none;
@@ -2321,7 +2123,7 @@ button.kc-tag {
 
 .pf-nome h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: var(--fs-4);
     line-height: var(--lh-4)
 }
 
@@ -2388,7 +2190,7 @@ button.kc-tag {
 .pf-sec h2,
 .pf-sub {
     margin: 0 0 var(--e3);
-    font-size: 17px;
+    font-size: var(--fs-3);
     line-height: var(--lh-3);
     font-weight: 700;
     color: var(--tx)
@@ -2581,8 +2383,8 @@ button.kc-tag {
 .pj-cartao-dados {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 12px;
-  margin: 0 0 12px;
+  gap: 2px var(--e3);
+  margin: 0 0 var(--e3);
 }
 
 .pj-cartao-dados dt {
@@ -2604,7 +2406,7 @@ tr.linha-cartao td {
 .aviso-cartao {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--e2);
   color: var(--mu);
 }
 
@@ -2624,9 +2426,9 @@ tr.linha-acima td {
   position: relative;
   display: flex;
   justify-content: space-around;
-  gap: 8px;
+  gap: var(--e2);
   min-height: 190px;
-  padding: 14px 10px 8px;
+  padding: var(--e3) var(--e2) var(--e2);
   border-radius: var(--rd);
   border: 2px solid #ffffffb3;
   background: #2f7d4f; /* gramado liso (pacote 7): as listras disputavam com as peças */
@@ -2651,7 +2453,7 @@ tr.linha-acima td {
   height: 64px;
   left: calc(50% - 31px);
   top: calc(50% - 32px);
-  border-radius: 50%;
+  border-radius: var(--rd-c);
 }
 
 [data-theme='dark'] .campo {
@@ -2680,14 +2482,14 @@ tr.linha-acima td {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 10px;
+  gap: var(--e2);
   flex: 1;
 }
 .campo-rot {
-  margin-top: 6px;
+  margin-top: var(--e2);
   color: #fff;
   text-shadow: 0 1px 2px #0008;
-  font-size: 11px;
+  font-size: var(--fs-1);
   font-weight: 600;
   text-align: center;
   max-width: 90px;
@@ -2704,7 +2506,7 @@ tr.linha-acima td {
 .botao-disco {
   position: relative;
   display: inline-flex;
-  border-radius: 50%;
+  border-radius: var(--rd-c);
   border: 3px solid #fff;
   box-shadow: 0 2px 0 #0003, 0 4px 8px #0004;
 }
@@ -2721,8 +2523,8 @@ tr.linha-acima td {
   position: absolute;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  font-size: 10px;
+  border-radius: var(--rd-c);
+  font-size: var(--fs-1);
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -2741,7 +2543,7 @@ tr.linha-acima td {
   border: 1px solid #fff;
 }
 .botao-nome {
-  font-size: 12px;
+  font-size: var(--fs-1);
   font-weight: 600;
   text-shadow: 0 1px 2px #0008;
   max-width: 80px;
@@ -2752,7 +2554,7 @@ tr.linha-acima td {
 
 /* Toasts (27c): embaixo à direita, menores, sem tampar o topo da tela. No celular sobem acima da barra do menu (responsive.css). */
 .swal2-container.swal2-bottom-end:has(.konvex-toast) {
-    padding: 16px;
+    padding: var(--e4);
     /* O contêiner ocupa a folga em volta do toast: deixa o toque e o clique passarem para a tela (arrastar cartão etc.). */
     pointer-events: none
 }
@@ -2763,28 +2565,28 @@ tr.linha-acima td {
 
 .konvex-toast.swal2-toast {
     max-width: 340px;
-    padding: 8px 12px !important;
-    border-radius: 12px !important;
-    background: #fff !important;
+    padding: var(--e2) var(--e3) !important;
+    border-radius: var(--rd) !important;
+    background: var(--c) !important;
     color: var(--tx) !important;
-    box-shadow: 0 10px 26px -10px #012a3f80 !important
+    box-shadow: var(--sombra) !important
 }
 
 :root[data-theme=dark] .konvex-toast.swal2-toast {
     background: #0b1426 !important;
-    box-shadow: 0 10px 26px -10px #000d, 0 0 0 1px #1c2b4a !important
+    box-shadow: var(--sombra), 0 0 0 1px var(--ln) !important
 }
 
 .konvex-toast .swal2-title {
-    margin: 0 6px !important;
-    font-size: 14px !important;
+    margin: 0 var(--e2) !important;
+    font-size: var(--fs-2) !important;
     font-weight: 600 !important;
     color: var(--tx) !important
 }
 
 .konvex-toast .swal2-html-container {
-    margin: 2px 6px 0 !important;
-    font-size: 13px !important;
+    margin: 2px var(--e2) 0 !important;
+    font-size: var(--fs-1) !important;
     color: var(--mu) !important
 }
 
@@ -2796,11 +2598,11 @@ tr.linha-acima td {
 .btn-nome {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--e2);
     max-width: 100%;
-    padding: 3px 10px;
+    padding: 3px var(--e2);
     border: 1px solid var(--ln);
-    border-radius: 99px;
+    border-radius: 999px;
     background: var(--c);
     color: var(--tx);
     font: inherit;
@@ -2845,7 +2647,7 @@ tr.linha-acima td {
 .tela-aviso {
     max-width: 460px;
     margin: 8vh auto 0;
-    padding: 0 16px;
+    padding: 0 var(--e4);
     text-align: center
 }
 
@@ -2856,7 +2658,7 @@ tr.linha-acima td {
     width: 64px;
     height: 64px;
     margin-bottom: 18px;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     background: var(--col);
     color: var(--act)
 }
@@ -2880,7 +2682,7 @@ tr.linha-acima td {
 }
 
 .prec-memoria .pl {
-    gap: 12px
+    gap: var(--e3)
 }
 
 .prec-memoria .pl b {
@@ -2895,13 +2697,13 @@ tr.linha-acima td {
 
 .prec-regras .form-check {
     display: flex;
-    gap: 8px;
+    gap: var(--e2);
     align-items: center;
-    margin: 4px 0
+    margin: var(--e1) 0
 }
 
 .prec-alerta {
-    padding: 10px 12px;
+    padding: var(--e2) var(--e3);
     border-radius: var(--rd);
     border-left: 4px solid var(--er);
     background: var(--erb);
@@ -2937,22 +2739,24 @@ tr.linha-acima td {
     .impressao-raiz {
         display: block;
         position: relative;
-        color: #141c28;
+        color: var(--tx);
         font: 11pt/1.45 Inter, system-ui, sans-serif;
         --t: #0e2340;
+        --mu: #48515e;
         --ln: #dee3e9;
+        --er: #c64545;
         --tx: #141c28
     }
 
     .impressao-raiz h1 {
         font-size: 18pt;
-        color: #0e2340;
+        color: var(--t);
         margin: 10px 0 12px
     }
 
     .impressao-raiz h2 {
         font-size: 12pt;
-        color: #0e2340;
+        color: var(--t);
         margin: 16px 0 6px;
         break-after: avoid
     }
@@ -2966,8 +2770,8 @@ tr.linha-acima td {
     }
 
     .imp-selo {
-        border: 1.5px solid #0e2340;
-        color: #0e2340;
+        border: 1.5px solid var(--t);
+        color: var(--t);
         padding: 3px 10px;
         border-radius: 4px;
         font-weight: 600;
@@ -2998,7 +2802,7 @@ tr.linha-acima td {
 
     .imp-dados dt {
         font-weight: 600;
-        color: #48515e
+        color: var(--mu)
     }
 
     .imp-dados dd {
@@ -3020,12 +2824,12 @@ tr.linha-acima td {
     .impressao-raiz td {
         text-align: left;
         padding: 4px 6px;
-        border-bottom: 1px solid #dee3e9
+        border-bottom: 1px solid var(--ln)
     }
 
     .impressao-raiz th {
         background: #eaf2fc;
-        color: #0e2340
+        color: var(--t)
     }
 
     .impressao-raiz tr,
@@ -3039,7 +2843,7 @@ tr.linha-acima td {
         align-items: baseline;
         margin-top: 14px;
         padding: 10px 12px;
-        background: #0e2340;
+        background: var(--t);
         color: #fff;
         border-radius: 6px;
         break-inside: avoid
@@ -3052,7 +2856,7 @@ tr.linha-acima td {
     .imp-rodape {
         margin-top: 18px;
         font-size: 8.5pt;
-        color: #48515e
+        color: var(--mu)
     }
 }
 
@@ -3065,15 +2869,15 @@ tr.linha-acima td {
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    z-index: 20;
+    z-index: var(--z-menu);
     display: flex;
     flex-direction: column;
     min-width: 240px;
-    padding: 4px;
+    padding: var(--e1);
     border: 1px solid var(--ln);
     border-radius: var(--rd);
     background: var(--c);
-    box-shadow: 0 8px 24px var(--sh)
+    box-shadow: var(--sombra)
 }
 
 .cr-pdf-menu button {
@@ -3081,9 +2885,9 @@ tr.linha-acima td {
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
-    padding: 8px 10px;
+    padding: var(--e2) var(--e2);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: transparent;
     color: var(--tx);
     text-align: left
@@ -3177,7 +2981,7 @@ tr.linha-acima td {
         flex-wrap: wrap;
         gap: 2px 6px;
         margin: 0;
-        color: #48515e
+        color: var(--mu)
     }
 
     .ci-cabeca dt {
@@ -3186,7 +2990,7 @@ tr.linha-acima td {
 
     .ci-cabeca dd {
         margin: 0 14px 0 0;
-        color: #141c28
+        color: var(--tx)
     }
 
     .ci-cartoes {
@@ -3200,8 +3004,8 @@ tr.linha-acima td {
         display: flex;
         flex-direction: column;
         padding: 5px 8px;
-        border: 1px solid #dee3e9;
-        border-top: 3px solid #0e2340;
+        border: 1px solid var(--ln);
+        border-top: 3px solid var(--t);
         border-radius: 4px;
         background: #f5f6f8
     }
@@ -3211,26 +3015,26 @@ tr.linha-acima td {
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .04em;
-        color: #48515e
+        color: var(--mu)
     }
 
     .ci-cartao b {
         font-size: 12pt;
-        color: #0e2340
+        color: var(--t)
     }
 
     .ci-cartao small {
         font-size: 7pt;
-        color: #48515e
+        color: var(--mu)
     }
 
     .ci-cartao.ci-prazo {
-        border-top-color: #c64545
+        border-top-color: var(--er)
     }
 
     .ci-cartao.ci-prazo b,
     .ci-cartao.ci-atraso b {
-        color: #c64545
+        color: var(--er)
     }
 
     .imp-crono table.ci-tab {
@@ -3242,20 +3046,20 @@ tr.linha-acima td {
     .imp-crono .ci-tab th,
     .imp-crono .ci-tab td {
         padding: 3px 4px;
-        border-bottom: 1px solid #dee3e9;
+        border-bottom: 1px solid var(--ln);
         vertical-align: middle;
         overflow-wrap: anywhere
     }
 
     .imp-crono .ci-tab th {
-        background: #0e2340;
+        background: var(--t);
         color: #fff;
         font-weight: 600;
         vertical-align: bottom
     }
 
     .imp-crono .ci-tab th.ci-prazo-th {
-        background: #c64545
+        background: var(--er)
     }
 
     .imp-crono .ci-tab th.ci-cal-th {
@@ -3277,17 +3081,17 @@ tr.linha-acima td {
     .imp-crono .ci-tab td small {
         display: block;
         font-size: 6.5pt;
-        color: #48515e
+        color: var(--mu)
     }
 
     .imp-crono .ci-tab td.ci-prazo {
         font-weight: 700;
-        color: #c64545;
+        color: var(--er);
         background: #f8e3e3
     }
 
     .imp-crono .ci-tab td.ci-prazo small {
-        color: #c64545
+        color: var(--er)
     }
 
     /* Calendário: cada semana é uma faixa; o fundo traça as divisões. */
@@ -3357,7 +3161,7 @@ tr.linha-acima td {
         bottom: 0;
         width: 1.5px;
         margin-left: -.75px;
-        background: #c64545;
+        background: var(--er);
         z-index: 2
     }
 
@@ -3402,7 +3206,7 @@ tr.linha-acima td {
     }
 
     .ci-barra.ci-prazo {
-        background: #c64545
+        background: var(--er)
     }
 
     .ci-barra.ci-conclusao {
@@ -3426,11 +3230,11 @@ tr.linha-acima td {
     }
 
     .ci-linha-pausa td {
-        color: #48515e
+        color: var(--mu)
     }
 
     .ci-linha-marco.ci-prazo td.ci-fase-nome {
-        color: #c64545
+        color: var(--er)
     }
 
     .ci-linha-marco.ci-conclusao td.ci-fase-nome {
@@ -3457,7 +3261,7 @@ tr.linha-acima td {
 
     .ci-datas dt {
         font-weight: 700;
-        color: #0e2340
+        color: var(--t)
     }
 
     .ci-datas dd {
@@ -3478,7 +3282,7 @@ tr.linha-acima td {
     .ci-req-grupo h3 {
         font-size: 10pt;
         font-weight: 700;
-        color: #0e2340;
+        color: var(--t);
         margin: 6px 0 2px
     }
 
@@ -3496,7 +3300,7 @@ tr.linha-acima td {
 
     .ci-req-grupo dt {
         font-weight: 700;
-        color: #0e2340
+        color: var(--t)
     }
 
     .ci-req-grupo dd {
@@ -3535,7 +3339,7 @@ tr.linha-acima td {
         margin: 18px 0 14px;
         padding: 16px 18px;
         border-radius: 8px;
-        background: #0e2340;
+        background: var(--t);
         color: #fff
     }
 
@@ -3586,7 +3390,7 @@ tr.linha-acima td {
     .ir-resumo li {
         flex: 0 1 25%;
         padding: 8px 10px;
-        border: 1px solid #dee3e9;
+        border: 1px solid var(--ln);
         border-top: 3px solid #ff6a33;
         border-radius: 6px
     }
@@ -3595,12 +3399,12 @@ tr.linha-acima td {
         display: block;
         font-size: 15pt;
         line-height: 1.1;
-        color: #0e2340
+        color: var(--t)
     }
 
     .ir-resumo span {
         font-size: 8.5pt;
-        color: #48515e
+        color: var(--mu)
     }
 
     .ir-grupo {
@@ -3652,7 +3456,7 @@ tr.linha-acima td {
 
     .ir-cod {
         font-weight: 700;
-        color: #0e2340;
+        color: var(--t);
         white-space: nowrap
     }
 
@@ -3663,12 +3467,12 @@ tr.linha-acima td {
     .impressao-raiz.imp-req .imp-rodape {
         margin-top: 22px;
         padding-top: 8px;
-        border-top: 1px solid #dee3e9
+        border-top: 1px solid var(--ln)
     }
 
     .ci-datas .ci-data-prazo dt,
     .ci-datas .ci-data-prazo dd {
-        color: #c64545;
+        color: var(--er);
         font-weight: 700
     }
 
@@ -3684,7 +3488,7 @@ tr.linha-acima td {
     /* Detalhado */
     .ci-legenda {
         margin: 0 0 6px;
-        color: #48515e
+        color: var(--mu)
     }
 
     .imp-crono-detalhado .ci-tab {
@@ -3762,7 +3566,7 @@ tr.linha-acima td {
 }
 .grade-perm .grade-perm-grupo th {
   background: var(--c);
-  font-size: 0.8rem;
+  font-size: var(--fs-1);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -3804,7 +3608,7 @@ tr.linha-acima td {
     list-style: none;
     display: flex;
     align-items: center;
-    gap: 8px
+    gap: var(--e2)
 }
 
 .historico summary::-webkit-details-marker {
@@ -3814,9 +3618,9 @@ tr.linha-acima td {
 .historico summary h4 {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--e2);
     margin: 0;
-    font-size: 14px;
+    font-size: var(--fs-2);
     font-weight: 700
 }
 
@@ -3837,14 +3641,14 @@ tr.linha-acima td {
 .historico-lista {
     list-style: none;
     padding: 0;
-    margin: 8px 0 0
+    margin: var(--e2) 0 0
 }
 
 .historico-lista li {
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);
-    gap: 8px;
-    padding: 4px 0;
+    gap: var(--e2);
+    padding: var(--e1) 0;
     border-bottom: 1px solid var(--ln)
 }
 
@@ -3859,8 +3663,8 @@ tr.linha-acima td {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    padding: 8px 0;
+    gap: var(--e3);
+    padding: var(--e2) 0;
     border-bottom: 1px solid var(--ln)
 }
 
@@ -3878,7 +3682,6 @@ tr.linha-acima td {
     background: var(--c);
     border: 1px solid var(--ln);
     border-radius: var(--rd);
-    box-shadow: 0 4px 16px var(--sh);
     font-size: var(--fs-1);
     color: var(--mu)
 }
@@ -3900,12 +3703,12 @@ tr.linha-acima td {
 .cr-tab {
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 12px;
+    font-size: var(--fs-1);
     min-width: max-content
 }
 
 .cr-tab th {
-    padding: 6px 8px;
+    padding: var(--e2) var(--e2);
     background: var(--t);
     color: #fff;
     font-weight: 600;
@@ -3918,19 +3721,19 @@ tr.linha-acima td {
 }
 
 .cr-tab th.cr-mes {
-    padding: 4px 0;
+    padding: var(--e1) 0;
     text-align: center;
     text-transform: uppercase;
-    font-size: 11px;
+    font-size: var(--fs-1);
     border-left: 1px solid #ffffff33
 }
 
 .cr-tab th.cr-sem-th {
     width: var(--cr-sem);
     min-width: var(--cr-sem);
-    padding: 6px 0 4px;
+    padding: var(--e2) 0 var(--e1);
     text-align: center;
-    font-size: 10px;
+    font-size: 10px; /* rótulo do gráfico: 12 px não cabe na coluna da semana */
     font-weight: 500;
     background: var(--td)
 }
@@ -3948,7 +3751,7 @@ tr.linha-acima td {
 }
 
 .cr-tab td {
-    padding: 6px 8px;
+    padding: var(--e2) var(--e2);
     border-bottom: 1px solid var(--ln);
     background: var(--c);
     vertical-align: middle
@@ -3984,14 +3787,14 @@ tr.linha-acima td {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--e1);
     padding: 0 5px;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: var(--kc);
     color: var(--c);
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 10px; /* rótulo do gráfico, dentro da barra */
+    font-weight: 600;
     pointer-events: auto
 }
 
@@ -4086,7 +3889,7 @@ tr.linha-acima td {
 }
 
 .cr-tab .cr-prazo {
-    font-weight: 700
+    font-weight: 600
 }
 
 /* Prazo vencido: texto vermelho no fundo da linha (o vermelho no rosa dava 3,9:1). */
@@ -4120,7 +3923,7 @@ tr.linha-acima td {
 .cr-fase-txt {
     display: flex;
     align-items: center;
-    gap: 14px
+    gap: var(--e3)
 }
 
 .cr-fase-txt > span {
@@ -4163,7 +3966,7 @@ tr.linha-acima td {
 }
 
 .cr-tab td.cr-rapida-td {
-    padding: 4px 8px
+    padding: var(--e1) var(--e2)
 }
 
 .cr-rapida-td .btn {
@@ -4173,7 +3976,7 @@ tr.linha-acima td {
 .cr-rapida-form {
     display: flex;
     align-items: center;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .cr-rapida-form .campo-data {
@@ -4215,7 +4018,7 @@ tr.linha-acima td {
 .cr-lg-pausa {
     width: 12px;
     height: 12px;
-    border-radius: 2px;
+    border-radius: var(--rd-p);
     background: color-mix(in srgb, var(--mu) 16%, var(--c));
     border: 1px solid var(--ln)
 }
@@ -4233,7 +4036,7 @@ tr.linha-acima td {
 }
 
 .cr-lg-vencido {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--er)
 }
 
@@ -4261,7 +4064,7 @@ tr.linha-acima td {
     height: 32px;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: none;
     color: var(--mu)
 }
@@ -4290,23 +4093,23 @@ button.campo-data-btn[aria-expanded=true] {
 
 .cal-pop {
     position: fixed;
-    z-index: 1090;
+    z-index: var(--z-janela);
     width: 288px;
     max-width: calc(100vw - 16px);
-    padding: 12px;
+    padding: var(--e3);
     border: 1px solid var(--ln);
     border-radius: var(--rd);
     background: var(--c);
     color: var(--tx);
-    box-shadow: 0 12px 32px var(--sh);
-    font-size: 14px
+    box-shadow: var(--sombra);
+    font-size: var(--fs-2)
 }
 
 .cal-topo {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-bottom: 8px
+    gap: var(--e1);
+    margin-bottom: var(--e2)
 }
 
 .cal-seta {
@@ -4314,10 +4117,10 @@ button.campo-data-btn[aria-expanded=true] {
     width: 32px;
     height: 32px;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: none;
     color: var(--tx);
-    font-size: 20px;
+    font-size: var(--fs-4);
     line-height: 1
 }
 
@@ -4329,13 +4132,13 @@ button.campo-data-btn[aria-expanded=true] {
     flex: 1 1 auto;
     min-width: 0;
     height: 32px;
-    padding: 0 6px;
+    padding: 0 var(--e2);
     border: 1px solid var(--ln);
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: var(--c);
     color: var(--tx);
     font-weight: 600;
-    font-size: 14px
+    font-size: var(--fs-2)
 }
 
 .cal-sel:last-of-type {
@@ -4354,18 +4157,18 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .cal-dsem {
-    padding: 4px 0;
+    padding: var(--e1) 0;
     text-align: center;
     color: var(--mu);
-    font-size: 12px;
-    font-weight: 700
+    font-size: var(--fs-1);
+    font-weight: 600
 }
 
 .cal-dia {
     width: 100%;
     height: 34px;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: none;
     color: var(--tx);
     font-variant-numeric: tabular-nums
@@ -4402,15 +4205,15 @@ button.campo-data-btn[aria-expanded=true] {
 .cal-rodape {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    margin-top: 8px;
-    padding-top: 8px;
+    gap: var(--e2);
+    margin-top: var(--e2);
+    padding-top: var(--e2);
     border-top: 1px solid var(--ln)
 }
 
 /* Requisitos do projeto (sessão 33b) */
 .req-tipo {
-  font-size: 0.95rem;
+  font-size: var(--fs-3);
   font-weight: 700;
   margin: 0;
   padding: 0.75rem 1rem;
@@ -4420,7 +4223,7 @@ button.campo-data-btn[aria-expanded=true] {
   gap: 0.5rem;
 }
 .req-sigla {
-  font-size: 0.75rem;
+  font-size: var(--fs-1);
   font-weight: 600;
   color: var(--mu);
 }
@@ -4441,7 +4244,7 @@ button.campo-data-btn[aria-expanded=true] {
   border-bottom: 0;
 }
 .req-cod {
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--act);
 }
@@ -4465,10 +4268,10 @@ button.campo-data-btn[aria-expanded=true] {
 .parabens {
     position: fixed;
     inset: 0;
-    z-index: 1095;
+    z-index: calc(var(--z-janela) + 5);
     display: grid;
     place-items: center;
-    padding: 24px;
+    padding: var(--e5);
     background: #07142bb3;
     animation: fin .25s
 }
@@ -4485,7 +4288,7 @@ button.campo-data-btn[aria-expanded=true] {
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 12px;
+    gap: var(--e3);
     width: min(440px, 100%);
     max-height: 100%;
     overflow-y: auto;
@@ -4495,13 +4298,13 @@ button.campo-data-btn[aria-expanded=true] {
     border: 1px solid var(--ln);
     border-top: 4px solid var(--ac);
     border-radius: var(--rd);
-    box-shadow: 0 24px 60px #07142b59;
+    box-shadow: var(--sombra);
     text-align: center
 }
 
 .parabens-cartao h2 {
-    margin: 4px 0 0;
-    font-size: 24px;
+    margin: var(--e1) 0 0;
+    font-size: var(--fs-5);
     line-height: 1.25;
     color: var(--tx);
     text-wrap: balance
@@ -4513,7 +4316,7 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .parabens-cartao .btn {
-    margin-top: 12px;
+    margin-top: var(--e3);
     min-width: 160px
 }
 
@@ -4527,21 +4330,21 @@ button.campo-data-btn[aria-expanded=true] {
 .parabens-pessoa {
     display: grid;
     justify-items: center;
-    gap: 4px;
+    gap: var(--e1);
     max-width: 150px
 }
 
 .parabens-pessoa .av.big {
     width: 104px;
     height: 104px;
-    font-size: 34px;
+    font-size: var(--fs-6);
     border-color: var(--ac)
 }
 
 .parabens-pessoas.varios .av.big {
     width: 76px;
     height: 76px;
-    font-size: 26px
+    font-size: var(--fs-5)
 }
 
 .parabens-pessoa small {
@@ -4581,8 +4384,8 @@ button.campo-data-btn[aria-expanded=true] {
 .cartao-google {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--e2);
+    padding: var(--e2) var(--e3);
     border: 1px solid var(--ln);
     border-radius: var(--rd);
     background: var(--c)
@@ -4595,7 +4398,7 @@ button.campo-data-btn[aria-expanded=true] {
 
 .cartao-google-txt b {
     display: block;
-    font-size: .9rem
+    font-size: var(--fs-2)
 }
 
 .cartao-google-txt small {
@@ -4638,9 +4441,9 @@ button.campo-data-btn[aria-expanded=true] {
 
 .seg .btn {
     min-height: 32px;
-    padding: 4px 12px;
+    padding: var(--e1) var(--e3);
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--rd-p);
     background: transparent;
     color: var(--mu);
     font-weight: 600
@@ -4694,7 +4497,7 @@ button.campo-data-btn[aria-expanded=true] {
     right: 0;
     bottom: -1px;
     height: 3px;
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--rd-p) var(--rd-p) 0 0;
     background: var(--aba)
 }
 
@@ -4702,8 +4505,8 @@ button.campo-data-btn[aria-expanded=true] {
 .pj-prog {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 14px
+    gap: var(--e2);
+    margin-top: var(--e3)
 }
 
 .pj-prog > :first-child {
@@ -4712,15 +4515,15 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .pj-prog b {
-    font-size: 13px;
+    font-size: var(--fs-2);
     font-variant-numeric: tabular-nums
 }
 
 .pj-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 6px;
+    gap: var(--e2);
+    margin-top: var(--e2);
     color: var(--mu)
 }
 
@@ -4757,19 +4560,19 @@ button.campo-data-btn[aria-expanded=true] {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--mu);
-    font-size: 12px
+    font-size: var(--fs-1)
 }
 
 .tk .tk-selos {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px
+    gap: var(--e1) var(--e2)
 }
 
 .col-k .tk .selo-etapa {
     padding: 0;
-    font-size: 12px;
+    font-size: var(--fs-1);
     color: var(--mu)
 }
 
@@ -4798,8 +4601,8 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .ag-legenda .cal-e {
-    padding: 2px 8px;
-    font-size: 12px
+    padding: 2px var(--e2);
+    font-size: var(--fs-1)
 }
 
 /* ---------- Pacote 7 da revisão visual: listas, filtros e colunas ---------- */
@@ -4814,11 +4617,11 @@ button.campo-data-btn[aria-expanded=true] {
 
 /* Gerais das áreas: lista curta abaixo da grade de cartões (nome, pessoas, desde). */
 .pj-gerais {
-    margin-top: 32px
+    margin-top: var(--e6)
 }
 
 .pj-gerais h2 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--e3);
     font-size: var(--fs-3);
     line-height: var(--lh-3);
     font-weight: 700
@@ -4836,9 +4639,9 @@ button.campo-data-btn[aria-expanded=true] {
 .pj-geral {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--e4);
     min-height: 46px;
-    padding: 10px 16px;
+    padding: var(--e2) var(--e4);
     border-bottom: 1px solid var(--ln);
     cursor: pointer
 }
@@ -4881,7 +4684,7 @@ button.campo-data-btn[aria-expanded=true] {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: var(--e3);
     color: var(--mu)
 }
 
@@ -4889,8 +4692,8 @@ button.campo-data-btn[aria-expanded=true] {
 .campo-chave {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 0 0 16px;
+    gap: var(--e2) 20px;
+    margin: 0 0 var(--e4);
     padding: 0;
     list-style: none;
     color: var(--mu);
@@ -4900,7 +4703,7 @@ button.campo-data-btn[aria-expanded=true] {
 .campo-chave li {
     display: inline-flex;
     align-items: center;
-    gap: 6px
+    gap: var(--e2)
 }
 
 .campo-chave .botao-c,
@@ -4913,21 +4716,21 @@ button.campo-data-btn[aria-expanded=true] {
     display: inline-block;
     width: 16px;
     height: 16px;
-    border-radius: 50%;
+    border-radius: var(--rd-c);
     border: 2px solid var(--er)
 }
 
 /* Dashboard: bloco vazio numa linha só (tarefas, capacitações), e a agenda sobe. */
 .dl-vazia {
     margin: 0;
-    padding: 12px 16px;
+    padding: var(--e3) var(--e4);
     border: 1px dashed var(--ln);
     border-radius: var(--rd);
     color: var(--mu)
 }
 
 .dl-vazia + .dl-vazia {
-    margin-top: 12px
+    margin-top: var(--e3)
 }
 
 .dl + .dl-vazia {
@@ -4935,7 +4738,7 @@ button.campo-data-btn[aria-expanded=true] {
 }
 
 .dl-vazia + .dl {
-    margin-top: 24px
+    margin-top: var(--e5)
 }
 
 .dl-link {
