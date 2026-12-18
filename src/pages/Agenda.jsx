@@ -318,15 +318,21 @@ export default function Agenda() {
         ) : (
           <>
             <div className="cal" role="grid" aria-label={nomeDoMes(mes)}>
-              {DIAS_SEMANA.map(d => (
-                <div key={d} className="cal-h">
-                  {d}
-                </div>
-              ))}
-              {semanas.flat().map(d => (
-                <div key={d.data} className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
-                  <span className="cal-n">{d.dia}</span>
-                  {d.eventos.map(botao)}
+              <div className="cal-r" role="row">
+                {DIAS_SEMANA.map(d => (
+                  <div key={d} className="cal-h" role="columnheader">
+                    {d}
+                  </div>
+                ))}
+              </div>
+              {semanas.map(s => (
+                <div className="cal-r" role="row" key={s[0].data}>
+                  {s.map(d => (
+                    <div key={d.data} role="gridcell" className={'cal-d' + (d.doMes ? '' : ' fora') + (d.data === hoje ? ' hoje' : '')}>
+                      <span className="cal-n">{d.dia}</span>
+                      {d.eventos.map(botao)}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>

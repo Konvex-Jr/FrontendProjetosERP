@@ -1,19 +1,17 @@
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { ST, chip, d, fm, hj, un } from '../lib/utils'
+import { ST, d, fm, hj, un } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import Agenda from './Agenda'
 
-// Cor do selo de situação da tarefa (atrasada tem cor própria).
-const COR_SITUACAO = { pendente: '', andamento: 'p3', analise: 'wa' }
-
-/** Linha clicável das listas do Dashboard: título, detalhe, data e selo. */
-function Linha({ titulo, detalhe, data, dataAlerta, selo, seloCls, onClick }) {
+/** Linha clicável das listas do Dashboard: título, detalhe, data e situação (ponto e texto; `situacao` dá a cor). */
+function Linha({ titulo, detalhe, data, dataAlerta, selo, situacao, onClick }) {
   return (
     <button type="button" className="dl-linha" onClick={onClick}>
       <b>{titulo}</b>
       <span className="dl-det">{detalhe}</span>
       <span className={dataAlerta ? 'dl-data al' : 'dl-data'}>{data}</span>
-      <span className={chip(seloCls)}>{selo}</span>
+      <Situacao s={situacao}>{selo}</Situacao>
     </button>
   )
 }
@@ -54,7 +52,7 @@ export default function Dashboard() {
                   data={fm(t.fim)}
                   dataAlerta={atrasada}
                   selo={atrasada ? 'Atrasada' : ST[t.status]}
-                  seloCls={atrasada ? 'er' : COR_SITUACAO[t.status]}
+                  situacao={atrasada ? 'atrasada' : t.status}
                   onClick={() => navigate(`/tarefas?tarefa=${t.id}`)}
                 />
               )
@@ -78,7 +76,7 @@ export default function Dashboard() {
                 detalhe={[c.hora, c.sala].filter(Boolean).join(', ')}
                 data={fm(c.data)}
                 selo="Inscrito"
-                seloCls="ok"
+                situacao="inscrito"
                 onClick={() => go('capacitacoes', c.id)}
               />
             ))

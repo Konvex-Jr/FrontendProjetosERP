@@ -29,7 +29,13 @@ export function Alocacao({ lista, gente }) {
   const todas = linhasAlocacao(gente, ocupacoes, lista)
   const linhas = soAtrasadas ? todas.filter(l => l.contagem?.atrasadas > 0) : todas
   const comAtrasadas = todas.filter(l => l.contagem?.atrasadas > 0).length
-  const numero = (k, rotulo) => ({ k, l: rotulo, get: l => l.contagem?.[k] ?? -1, render: l => (l.contagem ? l.contagem[k] : '—') })
+  const numero = (k, rotulo) => ({
+    k,
+    l: rotulo,
+    num: true,
+    get: l => l.contagem?.[k] ?? -1,
+    render: l => (l.contagem ? l.contagem[k] : '–'),
+  })
   const cols = [
     {
       k: 'nome',

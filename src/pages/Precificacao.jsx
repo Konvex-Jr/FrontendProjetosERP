@@ -304,6 +304,11 @@ export default function Precificacao() {
         <div className="col-lg-4 d-flex flex-column gap-3">
           <div className="card card-body">
             <h2>Memória de cálculo</h2>
+            {/* T5: o preço final abre a memória, em 30 px; a conta vem abaixo. */}
+            <div className="pv">
+              <small>Preço final</small>
+              <b>{brl(r.total)}</b>
+            </div>
             <Memoria memoria={r.memoria} />
             {r.abaixoDaMargem && (
               <div className="prec-alerta mt-3" role="alert">
@@ -312,11 +317,7 @@ export default function Precificacao() {
                 </span>
               </div>
             )}
-            <div className="pv mt-3 mb-1">
-              <small>Preço final da simulação</small>
-              <b>{brl(r.total)}</b>
-            </div>
-            <small>
+            <small className="mt-2">
               {horasTexto(r.horasProjeto + r.horasSuporte)} no total, valor-hora médio de venda{' '}
               {brl(r.horasProjeto + r.horasSuporte ? r.total / (r.horasProjeto + r.horasSuporte) : 0)}
             </small>

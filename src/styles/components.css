@@ -110,6 +110,35 @@ svg.i {
     color: var(--tx)
 }
 
+/* Situação (pacote 4): ponto de 8 px e texto de 12 px, sem fundo. Cor pela paleta do quadro (.kc-<cor>, src/lib/situacao.js). */
+.sit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 600;
+    color: var(--tx);
+    white-space: nowrap
+}
+
+.sit-p {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--rd-c);
+    background: var(--kc, var(--kc-cinza))
+}
+
+/* Tipo do projeto: texto discreto, sem ponto nem fundo. */
+.tipo-p {
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 500;
+    color: var(--mu);
+    white-space: nowrap
+}
+
 .av {
     display: inline-grid;
     place-items: center;
@@ -194,38 +223,6 @@ svg.i {
     cursor: default
 }
 
-.stat b {
-    font-size: 34px;
-    display: block;
-    line-height: 1.1;
-    letter-spacing: 0
-}
-
-.stat span {
-    color: var(--mu)
-}
-
-.dt {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    margin-right: 8px;
-    background: var(--mu)
-}
-
-.dt.er {
-    background: var(--er)
-}
-
-.dt.an {
-    background: var(--t)
-}
-
-.dt.ok {
-    background: var(--ok)
-}
-
 .progress {
     height: 9px;
     border-radius: 5px;
@@ -275,6 +272,33 @@ svg.i {
 
 .tw th.n {
     cursor: default
+}
+
+/* Colunas de número (pacote 4): à direita, algarismos de largura igual; o cabeçalho quebra em até duas linhas. */
+.tw th.num,
+.tw td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums
+}
+
+.tw th.num {
+    white-space: normal;
+    min-width: 88px;
+    vertical-align: bottom
+}
+
+/* Primeira coluna parada ao rolar para o lado (Table com `primeiraFixa`). */
+.tw .tb-fixa > tbody > tr > td:first-child,
+.tw .tb-fixa > thead > tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 0 var(--ln)
+}
+
+.tw .tb-fixa > thead > tr > th:first-child {
+    z-index: 3;
+    box-shadow: 1px 0 0 var(--ln), 0 1px 0 var(--ln)
 }
 
 .tw th,
@@ -1141,11 +1165,26 @@ button.st1:hover,
     border-bottom: 1px solid var(--ln)
 }
 
+.pv {
+    padding-bottom: var(--e3);
+    margin-bottom: var(--e1);
+    border-bottom: 1px solid var(--ln)
+}
+
+.pv small {
+    display: block;
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 600;
+    color: var(--mu)
+}
+
 .pv b {
     display: block;
-    font-size: 30px;
-    line-height: 1.15;
-    color: var(--act)
+    font-size: var(--fs-6);
+    line-height: var(--lh-6);
+    color: var(--act);
+    font-variant-numeric: tabular-nums
 }
 
 .cc {
@@ -1357,49 +1396,78 @@ button.st1:hover,
 .tl {
     fill: var(--ac)
 }
-/* Indicadores do Dashboard (11b). auto-fit: 7 por linha no desktop, menos em telas menores, sem @media. */
-.kpi {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-    gap: 10px
+/* Faixa de indicadores (pacote 4): uma caixa, divisores de 1 px (o fundo --ln aparece no gap), número em --fs-5. */
+.fx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--ln);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    overflow: hidden
 }
 
-.kpi-i {
+.fx-i {
+    flex: 1 1 140px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: var(--e1);
+    min-width: 0;
+    padding: var(--e3) var(--e4);
+    border: 0;
+    border-radius: 0;
+    background: var(--c);
+    color: var(--tx);
     text-align: left;
-    border: 1px solid var(--ln);
-    background: transparent;
-    border-radius: 6px;
-    padding: 12px 14px;
+    font: inherit
+}
+
+button.fx-i {
     cursor: pointer;
-    color: inherit
+    transition: background-color 120ms var(--ez)
 }
 
-.kpi-i:hover,
-.kpi-i:focus-visible {
-    border-color: var(--ac)
+button.fx-i:hover {
+    background: var(--col)
 }
 
-.kpi-i b {
-    font-size: 26px;
-    line-height: 1.1
+/* A caixa corta o que passa da borda: o foco fica por dentro. */
+.fx .fx-i:focus-visible {
+    outline-offset: -4px
 }
 
-.kpi-i span {
+.fx-i b {
+    font-size: var(--fs-5);
+    line-height: var(--lh-5);
     font-weight: 700;
-    font-size: 13px
+    color: var(--num);
+    font-variant-numeric: tabular-nums
 }
 
-.kpi-i small {
-    font-size: 11px;
+.fx-i span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 600;
+    color: var(--tx)
+}
+
+.fx-i small {
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
     color: var(--mu)
 }
 
-.kpi-i.al b {
-    color: #b42318
+.fx-i.al b {
+    color: var(--er)
+}
+
+.fx-topo .fx-i span {
+    order: -1;
+    color: var(--mu)
 }
 
 /* Nome do projeto no cartão do kanban: uma linha, cortado com reticências (nome inteiro no title). */
@@ -1763,6 +1831,10 @@ button.kc-tag {
     gap: 4px
 }
 
+.cal-r {
+    display: contents
+}
+
 .cal-h {
     font-size: .75rem;
     font-weight: 700;
@@ -1783,7 +1855,7 @@ button.kc-tag {
 }
 
 .cal-d.fora {
-    opacity: .45
+    background: var(--bg)
 }
 
 .cal-d.hoje {
@@ -1809,14 +1881,6 @@ button.kc-tag {
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer
-}
-
-.cal-e.tp-mecanica {
-    background: var(--wab)
-}
-
-.cal-e.tp-eletrica {
-    background: var(--erb)
 }
 
 .cal-e.me {
@@ -1857,8 +1921,7 @@ button.kc-tag {
 }
 
 .cal-e.ag-capacitacao {
-    background: var(--col);
-    box-shadow: inset 3px 0 0 var(--ok)
+    background: var(--okb)
 }
 
 .cal-e.ag-google {
@@ -3589,49 +3652,7 @@ tr.linha-acima td {
 
 /* Cronograma do projeto (33a): resumo, grade por semana e linha rápida. Cores das fases = paleta das colunas (.kc-<cor>). */
 .cr-resumo {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px
-}
-
-.cr-card {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 14px;
-    border: 1px solid var(--ln);
-    border-top: 3px solid var(--t);
-    border-radius: 6px;
-    background: var(--c)
-}
-
-.cr-card span {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--mu)
-}
-
-.cr-card b {
-    font-size: 19px;
-    line-height: 1.2;
-    color: var(--num)
-}
-
-.cr-card small {
-    font-size: 11px;
-    color: var(--mu)
-}
-
-.cr-card.cr-prazo {
-    border-top-color: var(--er)
-}
-
-.cr-card.cr-prazo b,
-.cr-card.cr-atraso b {
-    color: var(--er)
+    margin-bottom: var(--e3)
 }
 
 .cr-grade {
@@ -3685,6 +3706,10 @@ tr.linha-acima td {
     background: var(--kc-cinza)
 }
 
+:root[data-theme=dark] .cr-tab th.cr-sem-th.cr-pau {
+    color: var(--bg)
+}
+
 .cr-tab th.cr-sem-th.cr-fer {
     box-shadow: inset 0 5px 0 var(--wa)
 }
@@ -3694,14 +3719,6 @@ tr.linha-acima td {
     border-bottom: 1px solid var(--ln);
     background: var(--c);
     vertical-align: middle
-}
-
-.cr-tab tr.cr-ok > td:not(.cr-sem) {
-    background: var(--okb)
-}
-
-.cr-tab tr.cr-and > td:not(.cr-sem) {
-    background: var(--wab)
 }
 
 .cr-tab td.cr-sem {
@@ -3743,6 +3760,11 @@ tr.linha-acima td {
     font-size: 10px;
     font-weight: 700;
     pointer-events: auto
+}
+
+/* Datas brancas na barra: no claro o fundo escurece um quarto (4,5:1 em todas as cores). */
+:root:not([data-theme=dark]) .cr-barra {
+    background: color-mix(in srgb, var(--kc) 75%, #000)
 }
 
 .cr-barra span {
@@ -3826,18 +3848,18 @@ tr.linha-acima td {
 
 .cr-tab .cr-data small {
     display: block;
-    font-size: 10.5px;
-    color: var(--mu)
+    font-size: var(--fs-1);
+    line-height: var(--lh-1)
 }
 
 .cr-tab .cr-prazo {
     font-weight: 700
 }
 
+/* Prazo vencido: texto vermelho no fundo da linha (o vermelho no rosa dava 3,9:1). */
 .cr-tab tr > td.cr-atr,
 .cr-tab tr > td.cr-atr small {
-    color: var(--er);
-    background: var(--erb)
+    color: var(--er)
 }
 
 .cr-tab .cr-num {
@@ -3855,6 +3877,11 @@ tr.linha-acima td {
 .cr-tab tr.cr-fase > td.cr-fase-td {
     background: var(--kc);
     color: var(--c)
+}
+
+/* No claro, o fundo da fase escurece um quarto: texto branco com 4,5:1 em todas as cores (o azul puro dava 4,1). */
+:root:not([data-theme=dark]) .cr-tab tr.cr-fase > td.cr-fase-td {
+    background: color-mix(in srgb, var(--kc) 75%, #000)
 }
 
 .cr-fase-txt {
@@ -3922,9 +3949,59 @@ tr.linha-acima td {
 }
 
 .cr-legenda {
-    display: block;
-    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2) var(--e4);
+    margin: 0;
+    padding: var(--e2) var(--e3);
+    list-style: none;
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
     color: var(--mu)
+}
+
+.cr-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2)
+}
+
+.cr-legenda i {
+    flex: none;
+    display: inline-block
+}
+
+.cr-lg-barra {
+    width: 16px;
+    height: 8px;
+    border-radius: var(--rd-p);
+    background: var(--kc-cinza)
+}
+
+.cr-lg-pausa {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--mu) 16%, var(--c));
+    border: 1px solid var(--ln)
+}
+
+.cr-lg-feriado {
+    width: 16px;
+    height: 4px;
+    background: var(--wa)
+}
+
+.cr-lg-hoje {
+    width: 2px;
+    height: 12px;
+    background: var(--er)
+}
+
+.cr-lg-vencido {
+    font-weight: 700;
+    color: var(--er)
 }
 
 /* ---------- Campo de data dd/mm/aaaa e hora (CampoData.jsx) ----------
@@ -4296,7 +4373,7 @@ button.campo-data-btn[aria-expanded=true] {
 
 /* Relatórios, aba Alocação (sessão 35a): tom da célula pelo número, que sempre aparece; nome fixo ao rolar. */
 .alocacao .tw { overflow-x: auto }
-.alocacao td { text-align: center; font-variant-numeric: tabular-nums }
+.alocacao td, .alocacao thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums }
 .alocacao tbody th { position: sticky; left: 0; z-index: 1; background: var(--c); color: var(--tx); font-size: inherit; font-weight: 400 }
 .alocacao td[data-tom='1'] { background: color-mix(in srgb, var(--kc-azul) 14%, var(--c)) }
 .alocacao td[data-tom='2'] { background: color-mix(in srgb, var(--kc-azul) 30%, var(--c)) }

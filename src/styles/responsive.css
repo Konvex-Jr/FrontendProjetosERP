@@ -278,6 +278,14 @@
     color: var(--mu)
   }
 
+  .tw .tc td.num {
+    text-align: left
+  }
+
+  .tw .tc.tb-fixa > tbody > tr > td:first-child {
+    position: static
+  }
+
   .tc td.tc-t {
     grid-column: 1 / -1;
     padding-right: 40px;
@@ -478,12 +486,9 @@
     max-width: 150px
   }
 
-  .cr-resumo {
-    grid-template-columns: 1fr 1fr
-  }
-
-  .cr-card b {
-    font-size: 16px
+  .cr-resumo .fx-i b {
+    font-size: var(--fs-4);
+    line-height: var(--lh-4)
   }
 }
 

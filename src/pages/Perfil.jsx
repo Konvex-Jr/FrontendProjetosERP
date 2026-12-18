@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext'
 import { ajuda } from '../services/ajuda'
 import { EVENTO_AJUDA_LIMPA } from '../lib/ajudaContexto'
 import { chip, codigoDoPerfil, fd, iso } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import Ic from '../components/Icon'
 import Avatar from '../components/Avatar'
 import FotoModal from '../components/FotoModal'
@@ -30,7 +31,6 @@ import { ocupacao } from '../services/ocupacao'
 import SeletorPeriodo, { usePeriodo } from '../components/SeletorPeriodo'
 import { tituloDoPeriodo } from '../lib/periodo'
 
-const COR_STATUS = { ativo: 'ok', trainee: '', inativo: 'er' }
 /** Links do perfil como cartões com logo; abrem em nova aba. */
 function CartoesDeLinks({ cartoes }) {
   return (
@@ -494,7 +494,9 @@ export default function Perfil() {
                 {!u.cargoExibido && !outrasAreas.length && <small className="d-block">Sem área no momento</small>}
                 {u.senioridade?.nome && <small className="d-block">{u.senioridade.nome}</small>}
               </div>
-              <span className={'ms-auto ' + chip(COR_STATUS[u.status])}>{rotuloStatus(u.status)}</span>
+              <Situacao s={u.status} className="ms-auto">
+                {rotuloStatus(u.status)}
+              </Situacao>
             </div>
             {info.map(([k, v, c, rotuloCopiar]) => (
               <div key={k} className="d-flex justify-content-between align-items-center gap-3 mb-1">

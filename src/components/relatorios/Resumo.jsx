@@ -9,6 +9,7 @@ import SeletorPeriodo, { usePeriodo } from '../SeletorPeriodo'
 import { Seg } from '../Ui'
 import Table from '../Table'
 import FiltroClasse from './FiltroClasse'
+import FaixaIndicadores from '../FaixaIndicadores'
 
 const PADRAO = { tipo: 'semana', datas: { de: '', ate: '' } }
 const CARTOES = [
@@ -42,9 +43,9 @@ export default function Resumo() {
   const porProjeto = agrupar === 'projeto'
   const colunas = [
     { k: 'nome', l: porProjeto ? 'Projeto' : 'Área' },
-    { k: 'concluidas', l: 'Concluídas' },
-    { k: 'noPrazo', l: 'No prazo', render: a => (a.noPrazo === null ? '–' : `${a.noPrazo}%`) },
-    { k: 'atrasadas', l: 'Atrasadas hoje' },
+    { k: 'concluidas', l: 'Concluídas', num: true },
+    { k: 'noPrazo', l: 'No prazo', num: true, render: a => (a.noPrazo === null ? '–' : `${a.noPrazo}%`) },
+    { k: 'atrasadas', l: 'Atrasadas hoje', num: true },
   ]
 
   return (
@@ -61,16 +62,10 @@ export default function Resumo() {
         <Esqueleto />
       ) : (
         <>
-          <div className="row g-3 mb-3">
-            {CARTOES.map(([k, rotulo]) => (
-              <div className="col-6 col-md-4 col-xl-2" key={k}>
-                <div className="card card-body stat">
-                  <b>{textoNumero(dados?.totais?.[k])}</b>
-                  <span>{rotulo}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <FaixaIndicadores
+            className="mb-3"
+            itens={CARTOES.map(([k, rotulo]) => ({ chave: k, numero: textoNumero(dados?.totais?.[k]), rotulo }))}
+          />
           <Table
             key={agrupar}
             cols={colunas}

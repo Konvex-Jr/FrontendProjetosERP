@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { DAY, ST, fm, hj, iso, nm } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import { consumir } from '../lib/atalho'
 import { guardarFiltros, lerFiltros } from '../lib/filtrosTarefas'
 import { PRAZOS, noPrazo } from '../lib/prazo'
@@ -241,7 +242,7 @@ export default function Tarefas() {
       get: t => t.coluna?.nome || '',
       render: t => <SeloEtapa coluna={t.coluna} />,
     },
-    { k: 'situacao', l: 'Situação', get: t => ST[t.status], filter: true },
+    { k: 'situacao', l: 'Situação', get: t => ST[t.status], filter: true, render: t => <Situacao s={t.status}>{ST[t.status]}</Situacao> },
   ]
 
   const aberta = tk && (dados?.tarefas || []).find(x => x.id == tk)

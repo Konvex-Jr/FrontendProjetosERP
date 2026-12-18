@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { consumir } from '../lib/atalho'
-import { chip, fd, iso } from '../lib/utils'
+import { fd, iso } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import { rotuloCargo } from '../lib/periodos'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
@@ -26,7 +27,6 @@ import { ocupacao } from '../services/ocupacao'
 import ChipOcupacao from '../components/ChipOcupacao'
 import { contagemPorPessoa } from '../lib/ocupacao'
 
-const COR_STATUS = { ativo: 'ok', trainee: '', inativo: 'er' }
 const SAIDA = ['inativo']
 
 /** Chave e busca da tela; o menu (src/lib/antecipar.js) usa as mesmas para buscar antes do clique. */
@@ -290,8 +290,8 @@ export default function Pessoas() {
       get: p => rotuloStatus(p.status),
       render: p => (
         <span className="selos-area">
-          <span className={chip(COR_STATUS[p.status])}>{rotuloStatus(p.status)}</span>
-          {p.convitePendente && <span className={chip('wa')}>Convite pendente</span>}
+          <Situacao s={p.status}>{rotuloStatus(p.status)}</Situacao>
+          {p.convitePendente && <Situacao s="aguardando">Convite pendente</Situacao>}
         </span>
       ),
     },

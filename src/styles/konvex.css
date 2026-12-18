@@ -288,13 +288,13 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
 .dl-linha b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .dl-det, .dl-data { color: var(--mu); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .dl-data.al { color: var(--er); font-weight: 600 }
-.dl-linha .badge { justify-self: start }
+.dl-linha .sit { justify-self: start }
 .dl-vazio { margin: 0; padding: 16px; color: var(--mu) }
 @media (max-width: 575.98px) {
   .dl-linha { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px }
   .dl-det { grid-column: 1; grid-row: 2 }
   .dl-data { grid-column: 2; grid-row: 1 }
-  .dl-linha .badge { grid-column: 2; grid-row: 2; justify-self: end }
+  .dl-linha .sit { grid-column: 2; grid-row: 2; justify-self: end }
 }
 
 /* ---------- Tabelas (25/11): caixa com borda, cabeçalho discreto com setas, rodapé com contagem e páginas ---------- */

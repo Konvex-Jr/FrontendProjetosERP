@@ -18,6 +18,8 @@ import { comparar, haLinhaNova, paginar, primeiraDirecao } from '../lib/tabela'
  * `itens`: [singular, plural] da contagem do rodapé (padrão: resultado/resultados).
  * `aoMudarVisiveis(linhas)`: recebe, a cada desenho, as linhas que a busca e os filtros deixam, na ordem (todas as páginas).
  *   Guarde numa ref, não num estado (um setState aqui redesenha sem parar). Usada pelo CSV dos relatórios (35b).
+ * `num` (na coluna): número, alinhado à direita com algarismos de largura igual; o cabeçalho pode quebrar em duas linhas.
+ * `primeiraFixa`: a primeira coluna fica parada ao rolar para o lado (tabelas largas, como a Contribuição).
  * `porPagina`: liga a paginação só nas listas que crescem (Tarefas, Projetos, Biblioteca); ela só aparece quando a lista passa disso (25/11).
  */
 export default function Table({
@@ -31,6 +33,7 @@ export default function Table({
   itens = ['resultado', 'resultados'],
   porPagina = Infinity,
   aoMudarVisiveis,
+  primeiraFixa = false,
 }) {
   const [q, setQ] = useState(''),
     [s, setS] = useState({ k: null, dir: 1 }),
@@ -104,13 +107,13 @@ export default function Table({
       )}
       <div className="tbx">
         <div className="tw">
-          <table className="table table-hover align-middle tc">
+          <table className={'table table-hover align-middle tc' + (primeiraFixa ? ' tb-fixa' : '')}>
             <thead>
               <tr>
                 {cols.map((c, i) => (
                   <th
                     key={i}
-                    className={c.k ? (s.k == c.k ? 'on' : '') : 'n'}
+                    className={(c.k ? (s.k == c.k ? 'on' : '') : 'n') + (c.num ? ' num' : '')}
                     onClick={() => sort(c)}
                     aria-sort={s.k == c.k ? (s.dir > 0 ? 'ascending' : 'descending') : undefined}
                   >
@@ -129,7 +132,7 @@ export default function Table({
               {pagina.itens.map(r => (
                 <tr key={r.id} className={linhaCls ? linhaCls(r) : undefined}>
                   {cols.map((c, i) => (
-                    <td key={i} data-l={c.l} className={c.l === 'Ações' ? 'tc-a' : i === 0 ? 'tc-t' : ''}>
+                    <td key={i} data-l={c.l} className={c.l === 'Ações' ? 'tc-a' : i === 0 ? 'tc-t' : c.num ? 'num' : ''}>
                       {c.render ? c.render(r) : val(r, c)}
                     </td>
                   ))}

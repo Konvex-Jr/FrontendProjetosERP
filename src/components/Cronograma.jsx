@@ -14,31 +14,33 @@ import Esqueleto from './Esqueleto'
 import CronogramaImpressao from './CronogramaImpressao'
 import { cartoesResumo, curta, longa } from '../lib/cronogramaImpressao'
 import CampoData from './CampoData'
+import FaixaIndicadores from './FaixaIndicadores'
+import Situacao from './Situacao'
 
 /** Largura de uma semana na grade, em px (o CSS usa a mesma em `--cr-sem`). */
 const SEMANA = 44
 const STATUS = { pendente: 'A fazer', andamento: 'Em andamento', analise: 'Em análise', concluida: 'Concluído' }
-const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 // Colunas antes do calendário (nº, Tarefa, Início, Prazo limite, Status) e depois dele (como na planilha).
 // "Pronto quando" e "Horas" saíram da tela (usuário, 18/12); o banco e a API seguem com os campos.
 const COLUNAS_ESQUERDA = 5
 const COLUNAS_DIREITA = 6
 
 const dia = s => (s ? String(s).slice(0, 10) : null)
-const semana = s => DIAS[new Date(`${s}T00:00:00Z`).getUTCDay()]
 
-/** Cartões do topo (como a planilha da Konvex): marcos, folga e equipe. */
-function Resumo({ c }) {
+/** Indicadores do topo (como a planilha da Konvex): marcos, folga e equipe. Prazo final só vermelho depois de vencido. */
+function Resumo({ c, hoje }) {
   return (
-    <div className="cr-resumo">
-      {cartoesResumo(c).map(k => (
-        <div className={'cr-card' + (k.tipo ? ' cr-' + k.tipo : '')} key={k.rotulo}>
-          <span>{k.rotulo}</span>
-          <b>{k.valor}</b>
-          {k.nota && <small>{k.nota}</small>}
-        </div>
-      ))}
-    </div>
+    <FaixaIndicadores
+      className="cr-resumo"
+      rotuloEmCima
+      itens={cartoesResumo(c, hoje).map(k => ({
+        chave: k.rotulo,
+        rotulo: k.rotulo,
+        numero: k.valor,
+        nota: k.nota,
+        alerta: k.alerta || k.tipo === 'atraso',
+      }))}
+    />
   )
 }
 
@@ -278,7 +280,7 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
 
   return (
     <div className="crono">
-      <Resumo c={c} />
+      <Resumo c={c} hoje={hoje} />
       <div className="d-flex flex-wrap gap-2 mb-2">
         {organiza && (
           <button className="btn btn-g" onClick={() => editar(null)}>
@@ -404,29 +406,21 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
                     <CelulasDireita sem={1} />
                   </tr>,
                   ...g.tarefas.map(t => (
-                    <tr
-                      key={t.id}
-                      className={
-                        'kc-' +
-                        cor +
-                        (t.status === 'concluida' ? ' cr-ok' : t.status === 'andamento' || t.status === 'analise' ? ' cr-and' : '')
-                      }
-                    >
+                    <tr key={t.id} className={'kc-' + cor}>
                       <td className="cr-n cr-fixa">{t.n}</td>
                       <td className="cr-tarefa cr-fixa">
                         <button type="button" className="cr-tit" onClick={() => abrir(t.id)} title="Abrir a tarefa">
                           {t.titulo}
                         </button>
                       </td>
-                      <td className="cr-data">
-                        {longa(dia(t.inicio))}
-                        <small>{semana(dia(t.inicio))}</small>
-                      </td>
+                      <td className="cr-data">{longa(dia(t.inicio))}</td>
                       <td className={'cr-data cr-prazo' + (t.atrasada ? ' cr-atr' : '')}>
                         {longa(dia(t.fim))}
-                        <small>{t.atrasada ? 'vencido' : semana(dia(t.fim))}</small>
+                        {t.atrasada && <small>vencido</small>}
                       </td>
-                      <td className="cr-st">{STATUS[t.status] || t.status}</td>
+                      <td className="cr-st">
+                        <Situacao s={t.status}>{STATUS[t.status] || t.status}</Situacao>
+                      </td>
                       <Calendario semanas={semanas} hoje={hoje}>
                         {primeira && <Barra primeira={primeira} inicio={dia(t.inicio)} fim={dia(t.fim)} pausas={pausas} />}
                       </Calendario>
@@ -456,11 +450,29 @@ export default function Cronograma({ projeto, membros, fases, tarefas, gente, pa
             </tbody>
           </table>
         </div>
-        <small className="cr-legenda">
-          Cada linha mostra o que fazer, o prazo limite e a barra no calendário, com as datas de início e fim. Cinza = semana sem trabalho;
-          amarelo no topo = semana com feriado; trecho claro na barra = pausa da Konvex. Linha vermelha = hoje. Prazo em vermelho = vencido
-          e aberto.
-        </small>
+        {/* Chave de uma linha (T4): cada sinal da grade com o nome ao lado. */}
+        <ul className="cr-legenda" aria-label="Legenda">
+          <li>
+            <i className="cr-lg-barra" aria-hidden="true" />
+            Barra: do início ao prazo
+          </li>
+          <li>
+            <i className="cr-lg-pausa" aria-hidden="true" />
+            Semana sem trabalho
+          </li>
+          <li>
+            <i className="cr-lg-feriado" aria-hidden="true" />
+            Semana com feriado
+          </li>
+          <li>
+            <i className="cr-lg-hoje" aria-hidden="true" />
+            Hoje
+          </li>
+          <li>
+            <span className="cr-lg-vencido">dd/mm</span>
+            Prazo vencido
+          </li>
+        </ul>
       </div>
     </div>
   )

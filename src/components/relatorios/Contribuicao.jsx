@@ -46,7 +46,7 @@ export default function Contribuicao() {
     [dados, soNaEj],
   )
   // Sem valor (null) fica no fim nos dois sentidos da ordenação (Table).
-  const num = k => ({ k, get: p => p[k], render: p => textoNumero(p[k]) })
+  const num = k => ({ k, num: true, get: p => p[k], render: p => textoNumero(p[k]) })
   const colunas = [
     {
       k: 'nome',
@@ -93,6 +93,7 @@ export default function Contribuicao() {
         <Table
           cols={colunas}
           rows={linhas}
+          primeiraFixa
           aoMudarVisiveis={l => {
             visiveis.current = l
             // Só muda o estado quando a contagem muda: senão a tabela redesenharia sem parar.

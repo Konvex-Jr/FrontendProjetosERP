@@ -425,7 +425,7 @@ export default function Projeto() {
           {voltar}
           <h1>{projeto.nome}</h1>
           {/* Um filho só depois do título: o CSS do celular (.cab) conta com isso. */}
-          <span className="d-flex flex-wrap gap-1">
+          <span className="d-flex flex-wrap align-items-center gap-2">
             <StatusProjeto s={projeto.status} />
             <SeloTipo p={projeto} />
           </span>

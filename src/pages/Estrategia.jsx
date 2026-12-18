@@ -5,6 +5,7 @@ import { DAY, chip, d, fm, hj, nm, prog } from '../lib/utils'
 import Burn from '../components/Burn'
 import Table from '../components/Table'
 import Indicadores from '../components/Indicadores'
+import FaixaIndicadores from '../components/FaixaIndicadores'
 import OcupacaoSemana from '../components/OcupacaoSemana'
 import { Abas, PageBar, Prog, Seg } from '../components/Ui'
 import { contagemTarefas } from '../lib/indicadores'
@@ -49,7 +50,7 @@ export default function Relatorios() {
   )
 }
 
-const TB = { late: ['Atrasadas', 'er'], and: ['Em andamento', 'an'], done: ['Concluídas', 'ok'] }
+const TB = { late: ['Atrasadas', 'vermelho'], and: ['Em andamento', 'azul'], done: ['Concluídas', 'verde'] }
 
 /**
  * Relatórios (gestão; era a Visão Estratégica): os sete indicadores e a ocupação da semana (saíram do Dashboard em 25/11), projetos em execução que pedem atenção, tarefas por situação
@@ -118,25 +119,13 @@ function Geral() {
         <Seg junto rotulo="Tipo de projeto" items={FILTRO_TIPO} value={tipo} onChange={setTipo} />
       </div>
 
-      <div className="row g-3 mb-3">
-        <div className="col-6 col-lg-3">
-          <div className="card card-body stat">
-            <b>{N.total}</b>
-            <span>Tarefas no total</span>
-          </div>
-        </div>
-        {Object.keys(TB).map(k => (
-          <div className="col-6 col-lg-3" key={k}>
-            <div className="card card-body stat">
-              <b>{N[k]}</b>
-              <span>
-                <i className={'dt ' + TB[k][1]} />
-                {TB[k][0]}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+      <FaixaIndicadores
+        className="mb-3"
+        itens={[
+          { chave: 'total', numero: N.total, rotulo: 'Tarefas no total' },
+          ...Object.keys(TB).map(k => ({ chave: k, numero: N[k], rotulo: TB[k][0], cor: TB[k][1] })),
+        ]}
+      />
 
       <div className="row g-3 mb-3">
         <div className="col-lg-8">

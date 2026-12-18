@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
-import { chip } from '../lib/utils'
+import Situacao from '../components/Situacao'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
 import { Abas, PageBar } from '../components/Ui'
@@ -204,7 +204,7 @@ export default function Configuracoes() {
       v => salvar(() => configAvisos.salvar(Number(v.limiteSobrecarga)), 'Limite salvo'),
     )
 
-  const situacao = ativo => <span className={chip(ativo ? 'ok' : 'er')}>{ativo ? 'Ativo' : 'Inativo'}</span>
+  const situacao = ativo => <Situacao s={ativo ? 'ativo' : 'inativo'}>{ativo ? 'Ativo' : 'Inativo'}</Situacao>
   // Senioridade que alguém usa a API recusa (409) e diz quantas pessoas; a mensagem aparece no erro.
   const excluirSenioridade = async s => {
     const ok = await alerts.confirm({ title: `Excluir a senioridade ${s.nome}?`, confirmText: 'Excluir', danger: true })

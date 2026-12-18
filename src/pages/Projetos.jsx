@@ -160,7 +160,7 @@ export function EquipeDoCartao({ membros }) {
 function CartaoNaLista({ p }) {
   return (
     <div className="card card-body h-100 pj-cartao" aria-label={'Projeto ' + p.nome + ' (só o cartão)'}>
-      <span className="d-flex flex-wrap gap-1">
+      <span className="d-flex flex-wrap align-items-center gap-2">
         <StatusProjeto s={p.status} />
         <SeloTipo p={p} />
       </span>
@@ -428,7 +428,7 @@ export default function Projetos() {
               ) : (
                 <div className="card card-body pj h-100 hoverable" onClick={() => go('projeto', p.codigo)}>
                   <div className="d-flex justify-content-between align-items-center gap-2">
-                    <span className="d-flex flex-wrap gap-1">
+                    <span className="d-flex flex-wrap align-items-center gap-2">
                       <StatusProjeto s={p.status} />
                       <SeloTipo p={p} />
                     </span>

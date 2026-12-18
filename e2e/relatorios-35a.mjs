@@ -137,7 +137,7 @@ try {
     await aba(page, 'Resumo').click()
     await page.locator('#periodo-resumo').selectOption('anoPassado')
     await page.getByText('Antes de 29/11/2026', { exact: false }).waitFor({ timeout: 15000 })
-    for (const t of ['Criadas', 'Atrasadas hoje', 'Enviadas à análise', 'Devolvidas']) await page.locator('.stat').getByText(t).waitFor()
+    for (const t of ['Criadas', 'Atrasadas hoje', 'Enviadas à análise', 'Devolvidas']) await page.locator('.fx-i').getByText(t).waitFor()
     await page.locator('#periodo-resumo').selectOption('semana')
     exigir(!(await page.getByText('Antes de 29/11/2026').count()), 'nota do histórico na semana atual')
     await page.locator('.tbx tbody').getByText('Execução').waitFor()
