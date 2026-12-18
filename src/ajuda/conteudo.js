@@ -51,7 +51,7 @@ export const PASSEIOS = {
   projetos: [
     {
       alvo: 'visoes-projetos',
-      titulo: 'Grid ou linhas',
+      titulo: 'Cartões ou lista',
       texto: 'Escolha como ver os projetos. Projeto que você não abre aparece como cartão, com nome, equipe e progresso.',
     },
     { alvo: 'filtros-projetos', titulo: 'Filtros', texto: 'Filtre por situação, tipo, área e classe. A tela começa nos projetos ativos.' },
@@ -251,7 +251,7 @@ export const TUTORIAIS = [
         texto: 'O cronograma mostra as tarefas no tempo, agrupadas por fase. Feriados nacionais e pausas da Konvex já ficam de fora.',
         imagem: 'cronograma.webp',
       },
-      { texto: 'O líder cria as fases, estima as horas e liga as tarefas que dependem umas das outras.', quando: organiza },
+      { texto: 'O líder cria as fases e liga as tarefas que dependem umas das outras.', quando: organiza },
       { texto: 'Quem não organiza o projeto consulta o cronograma, sem mudar.', quando: c => !organiza(c) },
       { texto: 'Use "PDF" para baixar o cronograma do momento, em visão geral ou detalhado.' },
     ],
