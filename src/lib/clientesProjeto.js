@@ -35,5 +35,12 @@ export function textoClientes(clientes) {
   return clientes.map(c => (c.empresa ? `${c.nome} (${c.empresa})` : c.nome)).join(', ')
 }
 
+/** Clientes do cartão de projeto (pacote 7): só os nomes, numa linha, sem a empresa entre parênteses. */
+export const nomesDosClientesNoCartao = clientes =>
+  (clientes || [])
+    .map(c => c?.nome)
+    .filter(Boolean)
+    .join(', ')
+
 /** Algum cliente veio com telefone ou e-mail (quem tem clientes.ver). */
 export const temContatos = clientes => (clientes || []).some(c => c.telefone || c.email)

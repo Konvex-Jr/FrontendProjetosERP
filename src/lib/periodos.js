@@ -21,6 +21,12 @@ export const rotuloArea = ({ area, cargo }) => (cargo ? `${cargo.nome} de ${area
 /** Cargo que aparece (32a, `cargoExibido` da API: { nome, area }) → "Gerente de Pessoas"; sem cargo, ''. */
 export const rotuloCargo = c => (c?.nome ? (c.area ? `${c.nome} de ${c.area}` : c.nome) : '')
 
+/** Área e cargo numa linha, como na coluna "Área e cargo" de Pessoas (pacote 7): "Execução, Assessor"; sem cargo, só a área. */
+export const areaECargo = ({ area, cargo }) => (cargo?.nome ? `${area.nome}, ${cargo.nome}` : area.nome)
+
+/** Todas as áreas atuais da pessoa, para a busca e a ordenação da coluna: "Execução, Assessor; Inovação". Sem área, "—". */
+export const textoAreasECargos = areas => (areas || []).map(areaECargo).join('; ') || '—'
+
 /** Áreas atuais para mostrar abaixo do cargo, sem repetir a área do cargo que já aparece (29/11). */
 export const areasSemOCargo = (areas, cargoExibido) =>
   (areas || []).filter(a => !(cargoExibido?.area && a.area.nome === cargoExibido.area && a.cargo)).map(rotuloArea)

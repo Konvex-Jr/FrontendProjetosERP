@@ -529,7 +529,7 @@ function Avaliar({ c, aoMudar }) {
     e.preventDefault()
     try {
       await capacitacoes.avaliar(c.id, v)
-      alerts.toastSuccess('Avaliação salva', 'Obrigado!')
+      alerts.toastSuccess('Avaliação enviada.')
       await aoMudar()
     } catch (error) {
       await alerts.error('Não foi possível salvar a avaliação', error.message)

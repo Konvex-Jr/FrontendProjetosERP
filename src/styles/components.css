@@ -257,10 +257,15 @@ svg.i {
     min-width: 620px
 }
 
-.tw th {
+/* O cabeçalho fica parado como um bloco só (pacote 7): com cada célula fixa por conta própria, colunas de largura
+   quebrada deixavam uma fresta clara entre elas (ex.: Vencem e Atrasadas na Alocação de Projetos). */
+.tw thead {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 2
+}
+
+.tw th {
     background: var(--th);
     color: var(--mu);
     font-size: 13px;
@@ -2413,7 +2418,7 @@ tr.linha-acima td {
   padding: 14px 10px 8px;
   border-radius: var(--rd);
   border: 2px solid #ffffffb3;
-  background: repeating-linear-gradient(90deg, #2f7d4f 0 40px, #2a7247 40px 80px);
+  background: #2f7d4f; /* gramado liso (pacote 7): as listras disputavam com as peças */
   color: #fff;
   overflow-x: auto;
 }
@@ -2439,7 +2444,7 @@ tr.linha-acima td {
 }
 
 [data-theme='dark'] .campo {
-  background: repeating-linear-gradient(90deg, #1f5a38 0 40px, #1b5133 40px 80px);
+  background: #1f5a38;
   border-color: #ffffff66;
 }
 
@@ -4567,4 +4572,148 @@ button.campo-data-btn[aria-expanded=true] {
 .ag-legenda .cal-e {
     padding: 2px 8px;
     font-size: 12px
+}
+
+/* ---------- Pacote 7 da revisão visual: listas, filtros e colunas ---------- */
+
+/* Cartão de projeto: clientes numa linha só (o resto fica na Visão geral). */
+.pj-meta.pj-clientes {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+/* Gerais das áreas: lista curta abaixo da grade de cartões (nome, pessoas, desde). */
+.pj-gerais {
+    margin-top: 32px
+}
+
+.pj-gerais h2 {
+    margin: 0 0 12px;
+    font-size: var(--fs-3);
+    line-height: var(--lh-3);
+    font-weight: 700
+}
+
+.pj-gerais ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--c);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd)
+}
+
+.pj-geral {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--ln);
+    cursor: pointer
+}
+
+.pj-geral:last-child {
+    border-bottom: 0
+}
+
+.pj-geral:hover {
+    background: var(--bg)
+}
+
+.pj-geral.pj-geral-cartao {
+    cursor: default
+}
+
+.pj-geral.pj-geral-cartao:hover {
+    background: none
+}
+
+.pj-geral h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--fs-2);
+    line-height: var(--lh-2);
+    font-weight: 600
+}
+
+.pj-geral-n,
+.pj-geral-d {
+    color: var(--mu);
+    font-size: var(--fs-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+}
+
+/* Lista de tarefas sem resultado: um aviso só, com o botão de limpar ao lado. */
+.vazio-filtros {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: var(--mu)
+}
+
+/* Campinho: legenda em chave com os três sinais do botão. */
+.campo-chave {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    color: var(--mu);
+    font-size: var(--fs-1)
+}
+
+.campo-chave li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px
+}
+
+.campo-chave .botao-c,
+.campo-chave .botao-n {
+    position: static;
+    flex: none
+}
+
+.campo-chave-borda {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--er)
+}
+
+/* Dashboard: bloco vazio numa linha só (tarefas, capacitações), e a agenda sobe. */
+.dl-vazia {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px dashed var(--ln);
+    border-radius: var(--rd);
+    color: var(--mu)
+}
+
+.dl-vazia + .dl-vazia {
+    margin-top: 12px
+}
+
+.dl + .dl-vazia {
+    margin-top: 28px
+}
+
+.dl-vazia + .dl {
+    margin-top: 24px
+}
+
+.dl-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600
 }

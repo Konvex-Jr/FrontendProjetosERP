@@ -188,8 +188,22 @@ try {
     exigir(await cartao.getByText('Interno', { exact: true }).count(), 'cartão sem o selo "Interno"')
     const criado = (await api('GET', '/projetos?tipo=interno')).find(p => p.nome === NOME_PROJETO)
     exigir(criado && criado.tipo === 'interno' && criado.area?.codigo === inovacao.codigo, 'API: projeto não ficou interno em Inovação')
-    const g = page.locator('.card.pj').filter({ has: page.getByRole('heading', { name: GERAL }) })
-    exigir(await g.getByText('Geral da área', { exact: true }).count(), 'o geral de Inovação não mostra o selo "Geral da área"')
+    // Pacote 7 da revisão visual: os gerais saem da grade e ficam na lista "Gerais das áreas", abaixo.
+    const gerais = page.locator('.pj-gerais')
+    exigir(
+      await gerais
+        .locator('.pj-geral')
+        .filter({ has: page.getByRole('button', { name: GERAL, exact: true }) })
+        .count(),
+      'o geral de Inovação não aparece em "Gerais das áreas"',
+    )
+    exigir(
+      !(await page
+        .locator('.card.pj')
+        .filter({ has: page.getByRole('heading', { name: GERAL }) })
+        .count()),
+      'o geral de Inovação continua na grade de cartões',
+    )
     await page.screenshot({ path: `${PRINTS}projetos-internos-1.png` })
     await sair(page)
   })
@@ -266,16 +280,13 @@ try {
     // Desde a 27a, todo logado vê todos os projetos: o geral de Inovação aparece à Bia só como cartão (sem abrir).
     exigir(
       await page
-        .locator('.pj-cartao')
+        .locator('.pj-geral-cartao')
         .filter({ has: page.getByRole('heading', { name: GERAL }) })
         .count(),
       'Bia não vê o cartão do geral de Inovação em Projetos',
     )
     exigir(
-      !(await page
-        .locator('.card.pj')
-        .filter({ has: page.getByRole('heading', { name: GERAL }) })
-        .count()),
+      !(await page.locator('.pj-geral').getByRole('button', { name: GERAL, exact: true }).count()),
       'Bia vê o geral de Inovação completo em Projetos',
     )
     await sair(page)

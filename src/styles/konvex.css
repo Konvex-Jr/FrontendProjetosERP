@@ -26,7 +26,7 @@ table, .hs b, .tnum, time { font-variant-numeric: tabular-nums }
 
 /* Cartões e linhas que abrem algo (A4, A5): o título é o botão (Tab chega nele, o leitor de tela lê só o nome) e o clique
    no resto continua no cartão. O foco desenha o contorno em volta do cartão inteiro; os botões de dentro ficam ao lado. */
-:is(.pj, .cc, .ag, .cr, .tk):has(.abre) { position: relative }
+:is(.pj, .cc, .ag, .cr, .tk, .pj-geral):has(.abre) { position: relative }
 button.abre {
   display: block;
   max-width: 100%;
@@ -378,6 +378,8 @@ label.form-check .form-check-input, .form-check:has(> label) .form-check-input {
 
 /* Área e Cargo na lista de Pessoas (25/11): texto simples, uma área por linha nas duas colunas. */
 .areas-l { display: grid; gap: 2px; line-height: 1.4 }
+/* Pessoas (pacote 7): cada "Área, cargo" numa linha, sem quebrar no meio. */
+.areas-l > span { white-space: nowrap }
 
 /* ---------- Erro junto do campo (pacote 3: login sem janela por cima) ---------- */
 .campo-erro { display: block; color: var(--er); font-size: var(--fs-1); line-height: var(--lh-1); font-weight: 500 }

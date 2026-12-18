@@ -8,6 +8,28 @@ export const filtrarProjetos = (projetos, { tipo = '', areaId = '', classe = '' 
     p => (!tipo || p.tipo === tipo) && (!areaId || String(p.areaId) === String(areaId)) && (!classe || nomeDaClasse(p) === classe),
   )
 
+const semAcento = texto =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** Busca da lista de Projetos (pacote 7 da revisão visual): nome, líder, área ou classe, sem ligar para acento e maiúscula. */
+export function buscarProjetos(projetos, busca) {
+  const q = semAcento(busca).trim()
+  if (!q) return projetos || []
+  return (projetos || []).filter(p => [p.nome, p.lider?.nome, p.areaNome, nomeDaClasse(p)].some(x => semAcento(x).includes(q)))
+}
+
+/** Cartões (pacote 7): os gerais das áreas saem da grade e vão para a lista curta "Gerais das áreas", abaixo. */
+export function separarGerais(projetos) {
+  const lista = projetos || []
+  return { projetos: lista.filter(p => !p.geralDaArea), gerais: lista.filter(p => p.geralDaArea) }
+}
+
+/** Pessoas na equipe atual: no projeto completo, as participações em aberto; no cartão, os `membros` que a API manda. */
+export const pessoasNoProjeto = p => (p.cartao ? (p.membros || []).length : (p.participacoes || []).filter(x => !x.dataSaida).length)
+
 /** Nome da classe do projeto (sessão 35b): o cartão traz o nome; o projeto completo, o objeto `{ codigo, nome }`. */
 export const nomeDaClasse = p => (typeof p?.classe === 'string' ? p.classe : (p?.classe?.nome ?? null))
 

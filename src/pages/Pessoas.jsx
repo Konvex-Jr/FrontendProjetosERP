@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext'
 import { consumir } from '../lib/atalho'
 import { fd, iso } from '../lib/utils'
 import Situacao from '../components/Situacao'
-import { rotuloCargo } from '../lib/periodos'
+import { areaECargo, rotuloCargo, textoAreasECargos } from '../lib/periodos'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
 import ActionMenu from '../components/ActionMenu'
@@ -243,50 +243,37 @@ export default function Pessoas() {
         </button>
       ),
     },
-    { k: 'email', l: 'E-mail' },
-    // Áreas atuais (períodos em aberto) e o cargo de cada uma, em duas colunas de texto simples (25/11),
-    // uma área por linha. O filtro olha só a própria área (não as de baixo).
+    { k: 'email', l: 'E-mail', celular: false },
+    // Pacote 7 da revisão visual: área e cargo numa coluna só ("Execução, Assessor"), uma área por linha.
+    // O filtro de Área olha só a própria área (não as de baixo); o de Cargo, o cargo que aparece (32a).
     {
       k: 'ar',
-      l: 'Área',
+      l: 'Área e cargo',
       fl: 'Área',
       filter: 1,
-      get: p => (p.areas || []).map(a => a.area.nome).join(', ') || '—',
+      celular: 'linha',
+      get: p => textoAreasECargos(p.areas),
       vals: p => (p.areas?.length ? p.areas.map(a => a.area.nome) : ['—']),
       render: p =>
         p.areas?.length ? (
           <span className="areas-l">
             {p.areas.map(a => (
-              <span key={a.codigoPeriodo}>{a.area.nome}</span>
+              <span key={a.codigoPeriodo}>{areaECargo(a)}</span>
             ))}
           </span>
         ) : (
           '—'
         ),
     },
-    {
-      k: 'cga',
-      l: 'Cargo na área',
-      get: p => (p.areas || []).map(a => a.cargo?.nome || '—').join(', ') || '—',
-      render: p =>
-        p.areas?.length ? (
-          <span className="areas-l">
-            {p.areas.map(a => (
-              <span key={a.codigoPeriodo}>{a.cargo?.nome || '—'}</span>
-            ))}
-          </span>
-        ) : (
-          '—'
-        ),
-    },
-    { k: 'cu', l: 'Curso', filter: 1, get: p => p.curso || 'Curso não informado' },
-    { k: 'sn', l: 'Senioridade', filter: 1, get: p => p.senioridade?.nome || '—' },
-    // Cargo que aparece (32a): o mais alto, "Gerente de Pessoas".
-    { k: 'cg', l: 'Cargo', filter: 1, get: p => rotuloCargo(p.cargoExibido) || 'Sem cargo' },
+    { k: 'cg', l: 'Cargo', filter: 1, soFiltro: true, get: p => rotuloCargo(p.cargoExibido) || 'Sem cargo' },
+    { k: 'cu', l: 'Curso', celular: false, get: p => p.curso || 'Curso não informado' },
+    { k: 'sn', l: 'Senioridade', celular: false, get: p => p.senioridade?.nome || '—' },
     {
       k: 'st',
-      l: 'Status',
+      l: 'Situação',
       filter: 1,
+      todos: 'todas',
+      celular: 'linha',
       get: p => rotuloStatus(p.status),
       render: p => (
         <span className="selos-area">
@@ -298,10 +285,11 @@ export default function Pessoas() {
     {
       k: 'oc',
       l: 'Abertas (semana)',
+      celular: false,
       get: p => contagens[p.codigo]?.abertas ?? -1,
       render: p => <ChipOcupacao contagem={contagens[p.codigo]} />,
     },
-    { k: 'en', l: 'Entrada', get: p => p.dataEntrada || '', render: p => fd(p.dataEntrada) },
+    { k: 'en', l: 'Entrada', celular: false, get: p => p.dataEntrada || '', render: p => fd(p.dataEntrada) },
     {
       l: 'Ações',
       render: p => (

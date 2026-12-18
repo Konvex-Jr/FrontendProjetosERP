@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  areaECargo,
   areasSemOCargo,
+  textoAreasECargos,
   cargosQuePodeDar,
   lerPosicao,
   erroDatas,
@@ -149,4 +151,14 @@ test('ordenarPedidos põe pendentes antes dos recusados e esconde os aprovados',
     ['p2', 'p1', 'r'],
   )
   assert.deepEqual(ordenarPedidos(null), [])
+})
+
+test('areaECargo e textoAreasECargos: área e cargo numa coluna (pacote 7)', () => {
+  const exec = { area: { nome: 'Execução' }, cargo: { nome: 'Assessor' } }
+  const inov = { area: { nome: 'Inovação' }, cargo: null }
+  assert.equal(areaECargo(exec), 'Execução, Assessor')
+  assert.equal(areaECargo(inov), 'Inovação')
+  assert.equal(textoAreasECargos([exec, inov]), 'Execução, Assessor; Inovação')
+  assert.equal(textoAreasECargos([]), '—')
+  assert.equal(textoAreasECargos(undefined), '—')
 })

@@ -36,13 +36,14 @@ export default function Dashboard() {
         <p>{d(D.c.hoje).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       </div>
 
-      <section className="dl" aria-label="Minhas tarefas">
-        <h2>
-          Minhas tarefas <span className="dl-n">{tarefas.length}</span>
-        </h2>
-        <div className="dl-caixa">
-          {tarefas.length ? (
-            tarefas.map(t => {
+      {/* Bloco vazio vira uma linha só (pacote 7), e a agenda sobe. */}
+      {tarefas.length ? (
+        <section className="dl" aria-label="Minhas tarefas">
+          <h2>
+            Minhas tarefas <span className="dl-n">{tarefas.length}</span>
+          </h2>
+          <div className="dl-caixa">
+            {tarefas.map(t => {
               const atrasada = t.status != 'analise' && d(t.fim) < h
               return (
                 <Linha
@@ -56,20 +57,20 @@ export default function Dashboard() {
                   onClick={() => navigate(`/tarefas?tarefa=${t.id}`)}
                 />
               )
-            })
-          ) : (
-            <p className="dl-vazio">Você não tem tarefas abertas.</p>
-          )}
-        </div>
-      </section>
+            })}
+          </div>
+        </section>
+      ) : (
+        <p className="dl-vazia">Minhas tarefas: você não tem tarefas abertas.</p>
+      )}
 
-      <section className="dl" aria-label="Minhas capacitações">
-        <h2>
-          Minhas capacitações <span className="dl-n">{caps.length}</span>
-        </h2>
-        <div className="dl-caixa">
-          {caps.length ? (
-            caps.map(c => (
+      {caps.length ? (
+        <section className="dl" aria-label="Minhas capacitações">
+          <h2>
+            Minhas capacitações <span className="dl-n">{caps.length}</span>
+          </h2>
+          <div className="dl-caixa">
+            {caps.map(c => (
               <Linha
                 key={c.id}
                 titulo={c.titulo}
@@ -79,17 +80,17 @@ export default function Dashboard() {
                 situacao="inscrito"
                 onClick={() => go('capacitacoes', c.id)}
               />
-            ))
-          ) : (
-            <p className="dl-vazio">
-              Você não está inscrito em nenhuma capacitação futura.{' '}
-              <button type="button" className="btn-nome" onClick={() => go('capacitacoes')}>
-                Ver capacitações
-              </button>
-            </p>
-          )}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <p className="dl-vazia">
+          Minhas capacitações: você não está inscrito em nenhuma capacitação futura.{' '}
+          <button type="button" className="link-texto dl-link" onClick={() => go('capacitacoes')}>
+            Ver capacitações
+          </button>
+        </p>
+      )}
 
       {/* A Agenda saiu do menu (25/11) e mora aqui: reuniões, prazos e capacitações do mês. */}
       <section className="dl" aria-label="Agenda" data-ajuda="dashboard-agenda">

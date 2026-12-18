@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { clientesParaApi, clientesParaFormulario, erroDosClientes, temContatos, textoClientes } from '../src/lib/clientesProjeto.js'
+import {
+  clientesParaApi,
+  clientesParaFormulario,
+  erroDosClientes,
+  nomesDosClientesNoCartao,
+  temContatos,
+  textoClientes,
+} from '../src/lib/clientesProjeto.js'
 
 test('clientesParaApi tira linhas em branco e manda vazio como null', () => {
   assert.deepEqual(
@@ -31,4 +38,9 @@ test('textoClientes e temContatos', () => {
   assert.equal(textoClientes([{ nome: 'Ana', empresa: 'Sol' }, { nome: 'Bruno' }]), 'Ana (Sol), Bruno')
   assert.equal(temContatos([{ nome: 'Ana', empresa: 'Sol' }]), false)
   assert.equal(temContatos([{ nome: 'Ana', telefone: '1' }]), true)
+})
+
+test('nomesDosClientesNoCartao: só os nomes, sem a empresa (pacote 7)', () => {
+  assert.equal(nomesDosClientesNoCartao([{ nome: 'Ana', empresa: 'Sol' }, { nome: 'Bruno' }, { empresa: 'X' }]), 'Ana, Bruno')
+  assert.equal(nomesDosClientesNoCartao(undefined), '')
 })

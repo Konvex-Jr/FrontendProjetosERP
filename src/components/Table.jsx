@@ -21,7 +21,20 @@ import { comparar, haLinhaNova, paginar, primeiraDirecao } from '../lib/tabela'
  * `num` (na coluna): número, alinhado à direita com algarismos de largura igual; o cabeçalho pode quebrar em duas linhas.
  * `primeiraFixa`: a primeira coluna fica parada ao rolar para o lado (tabelas largas, como a Contribuição).
  * `porPagina`: liga a paginação só nas listas que crescem (Tarefas, Projetos, Biblioteca); ela só aparece quando a lista passa disso (25/11).
+ * Pacote 7 da revisão visual:
+ * - `soFiltro` (na coluna): a coluna não aparece na tabela, só dá o select de filtro (ex.: Cargo em Pessoas);
+ * - `todos` (na coluna): fim do rótulo do select sem filtro (padrão "todos"; ex.: "Situação: todas");
+ * - `celular` (na coluna): `false` esconde a célula no cartão do celular; `'linha'` ocupa a linha inteira, sem o rótulo;
+ * - `rolar`: a tabela não vira cartão no celular e rola dentro da própria área; o valor é o rótulo da região
+ *   (ela recebe foco pelo Tab, para quem usa o teclado conseguir rolar).
  */
+/** Classe da célula: título e ações do cartão no celular, número, e o que o cartão esconde ou põe numa linha só. */
+function classeDaCelula(c, i) {
+  const base = c.l === 'Ações' ? 'tc-a' : i === 0 ? 'tc-t' : c.num ? 'num' : ''
+  const celular = c.celular === false ? 'tc-x' : c.celular === 'linha' ? 'tc-l' : ''
+  return [base, celular].filter(Boolean).join(' ') || undefined
+}
+
 export default function Table({
   cols,
   rows,
@@ -34,6 +47,7 @@ export default function Table({
   porPagina = Infinity,
   aoMudarVisiveis,
   primeiraFixa = false,
+  rolar,
 }) {
   const [q, setQ] = useState(''),
     [s, setS] = useState({ k: null, dir: 1 }),
@@ -51,6 +65,7 @@ export default function Table({
     vistos.current = new Set(rows.map(r => r.id))
   }, [rows, reiniciarAoIncluir, filtros])
   const val = (r, c) => (c.get ? c.get(r) : r[c.k])
+  const vistas = cols.filter(c => !c.soFiltro)
   let R = rows.filter(
     r =>
       cols.every(c => !f[c.k] || (c.vals ? c.vals(r).includes(f[c.k]) : String(val(r, c)) == f[c.k])) &&
@@ -93,11 +108,13 @@ export default function Table({
                 key={c.k}
                 className="form-select w-auto"
                 style={{ maxWidth: 260 }}
-                aria-label={'Filtrar ' + c.l}
+                aria-label={'Filtrar ' + (c.fl || c.l)}
                 value={f[c.k] || ''}
                 onChange={e => (setF({ ...f, [c.k]: e.target.value }), setPg(1))}
               >
-                <option value="">{c.fl || c.l}: todos</option>
+                <option value="">
+                  {c.fl || c.l}: {c.todos || 'todos'}
+                </option>
                 {[...new Set(rows.flatMap(r => (c.vals ? c.vals(r) : [String(val(r, c))])))].sort().map(v => (
                   <option key={v}>{v}</option>
                 ))}
@@ -106,11 +123,11 @@ export default function Table({
         </div>
       )}
       <div className="tbx">
-        <div className="tw">
-          <table className={'table table-hover align-middle tc' + (primeiraFixa ? ' tb-fixa' : '')}>
+        <div className={rolar ? 'tw tw-rola' : 'tw'} {...(rolar ? { tabIndex: 0, role: 'region', 'aria-label': rolar } : {})}>
+          <table className={'table table-hover align-middle' + (rolar ? '' : ' tc') + (primeiraFixa ? ' tb-fixa' : '')}>
             <thead>
               <tr>
-                {cols.map((c, i) => (
+                {vistas.map((c, i) => (
                   <th
                     key={i}
                     className={(c.k ? (s.k == c.k ? 'on' : '') : 'n') + (c.num ? ' num' : '')}
@@ -131,8 +148,8 @@ export default function Table({
               {/* data-l e as classes permitem virar cartão no celular (ver .tc em components.css). */}
               {pagina.itens.map(r => (
                 <tr key={r.id} className={linhaCls ? linhaCls(r) : undefined}>
-                  {cols.map((c, i) => (
-                    <td key={i} data-l={c.l} className={c.l === 'Ações' ? 'tc-a' : i === 0 ? 'tc-t' : c.num ? 'num' : ''}>
+                  {vistas.map((c, i) => (
+                    <td key={i} data-l={c.l} className={classeDaCelula(c, i)}>
                       {c.render ? c.render(r) : val(r, c)}
                     </td>
                   ))}
@@ -140,7 +157,7 @@ export default function Table({
               ))}
               {!R.length && (
                 <tr className="tc-v">
-                  <td colSpan={cols.length}>
+                  <td colSpan={vistas.length}>
                     <small>{rows.length ? 'Nada encontrado. Ajuste a busca ou os filtros.' : vazio || 'Nada cadastrado ainda.'}</small>
                   </td>
                 </tr>

@@ -18,14 +18,17 @@ import {
   FILTRO_TIPO,
   TIPOS_PROJETO,
   areasDosProjetos,
+  buscarProjetos,
   classesDosProjetos,
   comArea,
   erroDoFormularioProjeto,
   filtrarProjetos,
+  pessoasNoProjeto,
+  separarGerais,
 } from '../lib/projetosInternos'
 import { GRUPOS_PROJETO } from '../lib/indicadores'
 import { CamposClientes } from '../components/ClientesProjeto'
-import { clientesParaFormulario, erroDosClientes, textoClientes } from '../lib/clientesProjeto'
+import { clientesParaFormulario, erroDosClientes, nomesDosClientesNoCartao } from '../lib/clientesProjeto'
 import { configuracoes, pessoas } from '../services/pessoas'
 import { PRIORIDADE_PROJETO, STATUS_PROJETO, projetos, rotuloStatusProjeto } from '../services/projetos'
 
@@ -201,6 +204,45 @@ function CartaoNaLista({ p }) {
   )
 }
 
+/**
+ * Gerais das áreas (pacote 7 da revisão visual): fora da grade de cartões, numa lista curta com nome, pessoas e desde quando.
+ * O geral que a pessoa vê só como cartão não abre (sem botão), como o cartão da grade.
+ */
+function GeraisDasAreas({ gerais, abrir, periodo }) {
+  return (
+    <section className="pj-gerais" aria-labelledby="pj-gerais-t">
+      <h2 id="pj-gerais-t">Gerais das áreas</h2>
+      <ul>
+        {gerais.map(p => {
+          const n = pessoasNoProjeto(p)
+          return (
+            <li
+              key={p.codigo}
+              className={'pj-geral' + (p.cartao ? ' pj-geral-cartao' : '')}
+              onClick={p.cartao ? undefined : () => abrir(p)}
+              aria-label={p.cartao ? 'Projeto ' + p.nome + ' (só o cartão)' : undefined}
+            >
+              <h3>
+                {p.cartao ? (
+                  p.nome
+                ) : (
+                  <button type="button" className="abre">
+                    {p.nome}
+                  </button>
+                )}
+              </h3>
+              <span className="pj-geral-n">
+                {n} {n === 1 ? 'pessoa' : 'pessoas'}
+              </span>
+              <span className="pj-geral-d">{periodo(p)}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 /** RF-020 e RF-021: lista de projetos. Equipe e tarefas ficam dentro de cada projeto. */
 export default function Projetos() {
   const { D, form, go, pode, refresh } = useApp()
@@ -208,7 +250,8 @@ export default function Projetos() {
     [grupo, setGrupo] = useState(() => consumir('projetos') || 'ativos'),
     [tipo, setTipo] = useState(''),
     [areaId, setAreaId] = useState(''),
-    [classe, setClasse] = useState('')
+    [classe, setClasse] = useState(''),
+    [q, setQ] = useState('')
   const gestor = pode('projetos.editar')
   const visoes = pode('gestao.visoes')
   // `?visao=alocacao` (vem da seção "Equipe" do sininho, 32c): abre a Alocação, só para quem tem as visões da gestão.
@@ -334,10 +377,25 @@ export default function Projetos() {
   const linhas = filtrarProjetos(lista, { tipo, areaId, classe })
     .filter(p => !grupo || GRUPOS_PROJETO[grupo].status.includes(p.status))
     .map(p => ({ ...p, id: p.codigo }))
-  const filtrando = grupo || tipo || areaId || classe
+  // A busca (pacote 7) mora na fileira de filtros e vale só na Lista, onde a tabela não tem mais busca própria.
+  const linhasDaLista = buscarProjetos(linhas, q)
+  // Cartões: os gerais das áreas viram a lista curta "Gerais das áreas", abaixo da grade.
+  const { projetos: cartoes, gerais } = separarGerais(linhas)
+  const filtrando = grupo || tipo || areaId || classe || (pv == 'lista' && q.trim())
   const vazio = filtrando ? 'Nenhum projeto com estes filtros.' : gestor ? 'Nenhum projeto cadastrado.' : 'Nenhum projeto cadastrado.'
   const filtroGrupo = (
     <div className="fl d-flex flex-wrap gap-2 mb-3" data-ajuda="filtros-projetos">
+      {pv == 'lista' && (
+        <input
+          type="search"
+          className="form-control w-auto flex-grow-1"
+          style={{ maxWidth: 260 }}
+          placeholder="Buscar projeto"
+          aria-label="Buscar projeto"
+          value={q}
+          onChange={e => setQ(e.target.value)}
+        />
+      )}
       <select
         className="form-select w-auto"
         style={{ maxWidth: 260 }}
@@ -415,52 +473,56 @@ export default function Projetos() {
       ) : visoes && pv == 'campinho' ? (
         <Campinho projetos={linhas} lista={lista} />
       ) : pv == 'grid' ? (
-        <div className="row g-3">
-          {!linhas.length && (
-            <div className="col-12">
-              <div className="card card-body">{vazio}</div>
-            </div>
-          )}
-          {linhas.map(p => (
-            <div className="col-md-6 col-xl-4" key={p.id}>
-              {p.cartao ? (
-                <CartaoNaLista p={p} />
-              ) : (
-                <div className="card card-body pj h-100 hoverable" onClick={() => go('projeto', p.codigo)}>
-                  <div className="d-flex justify-content-between align-items-center gap-2">
-                    <span className="d-flex flex-wrap align-items-center gap-2">
-                      <StatusProjeto s={p.status} />
-                      <SeloTipo p={p} />
+        <>
+          <div className="row g-3">
+            {!linhas.length && (
+              <div className="col-12">
+                <div className="card card-body">{vazio}</div>
+              </div>
+            )}
+            {cartoes.map(p => (
+              <div className="col-md-6 col-xl-4" key={p.id}>
+                {p.cartao ? (
+                  <CartaoNaLista p={p} />
+                ) : (
+                  <div className="card card-body pj h-100 hoverable" onClick={() => go('projeto', p.codigo)}>
+                    <div className="d-flex justify-content-between align-items-center gap-2">
+                      <span className="d-flex flex-wrap align-items-center gap-2">
+                        <StatusProjeto s={p.status} />
+                        <SeloTipo p={p} />
+                      </span>
+                      <Av D={D} ids={membrosAtivos(p)} />
+                    </div>
+                    <h2 className="mt-3">
+                      <button type="button" className="abre">
+                        {p.nome}
+                      </button>
+                    </h2>
+                    <p className="text-mu m-0">{p.descricao}</p>
+                    <div className="pj-prog">
+                      <Prog v={pg(p)} />
+                      <b>{pg(p)}%</b>
+                    </div>
+                    <small className="pj-meta">
+                      <Ic k="capacitacoes" />
+                      {periodo(p)}
+                    </small>
+                    {p.clientes?.length > 0 && <small className="pj-meta pj-clientes">{nomesDosClientesNoCartao(p.clientes)}</small>}
+                    <span className="cm" onClick={e => e.stopPropagation()}>
+                      <Ac p={p} />
                     </span>
-                    <Av D={D} ids={membrosAtivos(p)} />
                   </div>
-                  <h2 className="mt-3">
-                    <button type="button" className="abre">
-                      {p.nome}
-                    </button>
-                  </h2>
-                  <p className="text-mu m-0">{p.descricao}</p>
-                  <div className="pj-prog">
-                    <Prog v={pg(p)} />
-                    <b>{pg(p)}%</b>
-                  </div>
-                  <small className="pj-meta">
-                    <Ic k="capacitacoes" />
-                    {periodo(p)}
-                  </small>
-                  {p.clientes?.length > 0 && <small className="pj-meta">{textoClientes(p.clientes)}</small>}
-                  <span className="cm" onClick={e => e.stopPropagation()}>
-                    <Ac p={p} />
-                  </span>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {gerais.length > 0 && <GeraisDasAreas gerais={gerais} abrir={p => go('projeto', p.codigo)} periodo={periodo} />}
+        </>
       ) : (
         <Table
           cols={cols}
-          rows={linhas}
+          busca={false}
+          rows={linhasDaLista}
           vazio={vazio}
           itens={['projeto', 'projetos']}
           porPagina={20}

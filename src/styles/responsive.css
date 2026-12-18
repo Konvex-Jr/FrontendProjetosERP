@@ -334,6 +334,31 @@
     display: block
   }
 
+  /* Pacote 7: o cartão esconde o que fica no perfil ou na ficha, e põe numa linha só o que não precisa de rótulo. */
+  .tw .tc td.tc-x {
+    display: none
+  }
+
+  .tc td.tc-l {
+    grid-column: 1 / -1
+  }
+
+  .tc td.tc-l::before {
+    display: none
+  }
+
+  .tc .areas-l > span {
+    white-space: normal
+  }
+
+  /* Tabela que não vira cartão (Table com `rolar`): rola para o lado dentro da própria caixa, não a página. */
+  .tw.tw-rola {
+    overflow: auto;
+    background: var(--c);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd)
+  }
+
   /* Janela de anexo: o conteúdo ocupa o resto da tela. */
   .jv .modal-content {
     display: flex;

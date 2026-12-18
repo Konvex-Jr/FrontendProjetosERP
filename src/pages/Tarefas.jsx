@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext'
 import { DAY, ST, fm, hj, iso, nm } from '../lib/utils'
 import Situacao from '../components/Situacao'
 import { consumir } from '../lib/atalho'
-import { guardarFiltros, lerFiltros } from '../lib/filtrosTarefas'
+import { casaBusca, filtrando, filtroPadrao, guardarFiltros, lerFiltros } from '../lib/filtrosTarefas'
 import { PRAZOS, noPrazo } from '../lib/prazo'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
@@ -63,11 +63,7 @@ export default function Tarefas() {
   const gestao = pode('tarefas.gerirTodas')
   // Padrão ← filtros guardados na aba ← atalho de outra tela (o atalho vence).
   const [filtro, setFiltro] = useState(() => ({
-    pessoa: me,
-    origem: '',
-    status: '',
-    prazo: '',
-    arquivadas: false,
+    ...filtroPadrao(me),
     ...lerFiltros(me)?.filtro,
     ...consumir('tarefas'),
   }))
@@ -97,8 +93,8 @@ export default function Tarefas() {
   // ("Tarefa para aprovar", 32a: tarefa de outra pessoa), tudo o que a pessoa vê daquele projeto.
   // Com as arquivadas (32b): o link de uma tarefa concluída há mais de 14 dias também abre.
   const filtroDoAviso = projetoAlvo
-    ? { pessoa: '', origem: 'proj:' + projetoAlvo, status: '', arquivadas: true }
-    : { pessoa: me, origem: '', status: '', arquivadas: true }
+    ? { pessoa: '', origem: 'proj:' + projetoAlvo, status: '', arquivadas: true, busca: '' }
+    : { pessoa: me, origem: '', status: '', arquivadas: true, busca: '' }
   const chavePadrao = dadosDaTela({ me }, filtroDoAviso).chave
   useEffect(() => {
     if (!alvo) return
@@ -137,7 +133,8 @@ export default function Tarefas() {
   }, [alvo, dados, conferido, setBusca])
 
   const porCodigo = useMemo(() => new Map((dados?.projetos || []).map(p => [p.codigo, p])), [dados])
-  const T = (dados?.tarefas || []).filter(t => noPrazo(t, filtro.prazo, hj(D)))
+  // Prazo e busca (pacote 7) filtram aqui; pessoa, projeto, situação e arquivadas vão para a API.
+  const T = (dados?.tarefas || []).filter(t => noPrazo(t, filtro.prazo, hj(D)) && casaBusca(t, filtro.busca))
   const papelDe = t => papelNaTarefa({ me, gestao, projeto: porCodigo.get(t.projetoId) })
 
   const salvarTarefa = async (chamada, ok) => {
@@ -233,7 +230,7 @@ export default function Tarefas() {
         </button>
       ),
     },
-    { k: 'origem', l: 'Projeto', fl: 'Projeto', get: origemTarefa, filter: true },
+    { k: 'origem', l: 'Projeto', get: origemTarefa },
     { k: 'resp', l: 'Responsáveis', get: t => nm(D, t.responsaveis) },
     { k: 'fim', l: 'Prazo', render: t => fm(t.fim) },
     {
@@ -242,14 +239,15 @@ export default function Tarefas() {
       get: t => t.coluna?.nome || '',
       render: t => <SeloEtapa coluna={t.coluna} />,
     },
-    { k: 'situacao', l: 'Situação', get: t => ST[t.status], filter: true, render: t => <Situacao s={t.status}>{ST[t.status]}</Situacao> },
+    { k: 'situacao', l: 'Situação', get: t => ST[t.status], render: t => <Situacao s={t.status}>{ST[t.status]}</Situacao> },
   ]
 
   const aberta = tk && (dados?.tarefas || []).find(x => x.id == tk)
   const projetoAberto = aberta ? porCodigo.get(aberta.projetoId) : null
   return (
     <>
-      <PageBar title="Tarefas" sub={carregando && !dados ? '' : `${T.length} ${T.length == 1 ? 'tarefa' : 'tarefas'}`}>
+      {/* Sem "N tarefas" abaixo do título (pacote 7): o rodapé da lista já conta. */}
+      <PageBar title="Tarefas">
         <div data-ajuda="visoes-tarefas">
           <Seg junto rotulo="Visão" items={VISOES} value={visao} onChange={setVisao} />
         </div>
@@ -261,6 +259,15 @@ export default function Tarefas() {
         )}
       </PageBar>
       <div className="fl d-flex flex-wrap gap-2 mb-3" data-ajuda="filtros-tarefas">
+        <input
+          type="search"
+          className="form-control w-auto flex-grow-1"
+          style={{ maxWidth: 260 }}
+          placeholder="Buscar tarefa"
+          aria-label="Buscar tarefa"
+          value={filtro.busca || ''}
+          onChange={e => set('busca', e.target.value)}
+        />
         {gestao ? (
           sel('Pessoa', 'pessoa', pessoas)
         ) : (
@@ -288,25 +295,37 @@ export default function Tarefas() {
           <span className="form-check-label">Mostrar arquivadas</span>
         </label>
       </div>
+      {/* Um aviso de vazio só (pacote 7): a lista não desenha a tabela vazia por baixo. */}
       {!carregando && !T.length && (
-        <div className="card card-body mb-3">
-          <small>
-            {filtro.status || filtro.origem || filtro.prazo || filtro.pessoa != me
-              ? 'Nenhuma tarefa com estes filtros. Mude os filtros acima.'
-              : 'Você não tem tarefas.' +
+        <div className="card card-body mb-3 vazio-filtros">
+          {filtrando(filtro, me) ? (
+            <>
+              <span>Nenhuma tarefa com esses filtros.</span>
+              <button
+                type="button"
+                className="btn btn-g btn-sm"
+                onClick={() => setFiltro(f => ({ ...filtroPadrao(me), arquivadas: f.arquivadas }))}
+              >
+                Limpar filtros
+              </button>
+            </>
+          ) : (
+            <span>
+              {'Você não tem tarefas.' +
                 (podeCriar ? ' Use “Nova tarefa” para criar uma.' : ' Quando alguém atribuir uma a você, ela aparece aqui.')}
-          </small>
+            </span>
+          )}
         </div>
       )}
       {carregando && !dados ? (
         <Esqueleto />
       ) : visao == 'kanban' ? (
         <KanbanTarefas D={D} T={T} papelDe={papelDe} acoes={acoes} abrir={setTk} adicionar={podeCriar ? nova : null} origem />
-      ) : (
+      ) : T.length ? (
         <div className="card card-body">
-          <Table cols={colunas} rows={T} vazio="Nenhuma tarefa para mostrar." itens={['tarefa', 'tarefas']} porPagina={20} />
+          <Table cols={colunas} rows={T} busca={false} itens={['tarefa', 'tarefas']} porPagina={20} />
         </div>
-      )}
+      ) : null}
       {criando && (
         <TaskModal
           D={D}
@@ -324,7 +343,7 @@ export default function Tarefas() {
               },
               // A tarefa criada pode estar fora dos filtros: limpa para a janela achá-la.
               abrir: codigo => {
-                setFiltro(f => ({ ...f, pessoa: '', origem: '', status: '', prazo: '' }))
+                setFiltro(f => ({ ...f, pessoa: '', origem: '', status: '', prazo: '', busca: '' }))
                 setTk(codigo)
               },
             })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { apagarMemorias, definirPessoa } from '../src/lib/memoriasDaAba.js'
-import { esquecerFiltros, guardarFiltros, lerFiltros } from '../src/lib/filtrosTarefas.js'
+import { casaBusca, esquecerFiltros, filtrando, filtroPadrao, guardarFiltros, lerFiltros } from '../src/lib/filtrosTarefas.js'
 
 beforeEach(() => {
   apagarMemorias()
@@ -37,4 +37,23 @@ test('apagarMemorias apaga os filtros', () => {
   guardarFiltros('A', { filtro: {}, visao: 'kanban' })
   apagarMemorias()
   assert.equal(lerFiltros('A'), undefined)
+})
+
+test('casaBusca: título ou projeto, sem acento e sem maiúscula', () => {
+  const t = { titulo: 'Revisar os textos', projetoNome: 'Site institucional' }
+  assert.equal(casaBusca(t, ''), true)
+  assert.equal(casaBusca(t, '  '), true)
+  assert.equal(casaBusca(t, 'REVISAR'), true)
+  assert.equal(casaBusca(t, 'institucional'), true)
+  assert.equal(casaBusca({ titulo: 'Reunião de início' }, 'reuniao'), true)
+  assert.equal(casaBusca(t, 'rodapé'), false)
+})
+
+test('filtroPadrao e filtrando: só o padrão não conta como filtro', () => {
+  assert.equal(filtrando(filtroPadrao('A'), 'A'), false)
+  assert.equal(filtrando({ ...filtroPadrao('A'), arquivadas: true }, 'A'), false)
+  assert.equal(filtrando({ ...filtroPadrao('A'), busca: 'x' }, 'A'), true)
+  assert.equal(filtrando({ ...filtroPadrao('A'), pessoa: '' }, 'A'), true)
+  assert.equal(filtrando({ ...filtroPadrao('A'), status: 'pendente' }, 'A'), true)
+  assert.equal(filtrando({ ...filtroPadrao('A'), prazo: 'atrasadas' }, 'A'), true)
 })

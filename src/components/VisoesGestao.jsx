@@ -84,6 +84,7 @@ export function Alocacao({ lista, gente }) {
       <Table
         cols={cols}
         rows={linhas}
+        rolar="Alocação das pessoas"
         linhaCls={l => (l.contagem?.atrasadas > 0 ? 'linha-acima' : undefined)}
         vazio={soAtrasadas ? 'Ninguém com tarefa atrasada.' : 'Ninguém na EJ.'}
       />
@@ -125,10 +126,25 @@ export function Campinho({ projetos, lista }) {
   const campos = projetos.filter(contaNaAlocacao)
   return (
     <>
-      <p className="text-mu small mb-3">
-        Projetos ativos, sem os gerais das áreas. C = líder; o número no botão = em quantos projetos ativos a pessoa está; borda vermelha =
-        tem tarefa atrasada.
-      </p>
+      {/* Legenda em chave (pacote 7): os três sinais do botão, desenhados como no campo. */}
+      <ul className="campo-chave" aria-label="Legenda do campinho">
+        <li>
+          <span className="botao-c" aria-hidden="true">
+            C
+          </span>
+          Líder
+        </li>
+        <li>
+          <span className="botao-n" aria-hidden="true">
+            2
+          </span>
+          Em quantos projetos ativos está
+        </li>
+        <li>
+          <span className="campo-chave-borda" aria-hidden="true" />
+          Tem tarefa atrasada
+        </li>
+      </ul>
       <div className="row g-3">
         {!campos.length && (
           <div className="col-12">

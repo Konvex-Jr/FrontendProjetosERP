@@ -19,3 +19,22 @@ export function esquecerFiltros() {
 }
 
 aoTrocarPessoa(esquecerFiltros)
+
+const semAcento = texto =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** Filtro com que a tela abre (e que "Limpar filtros" devolve): "Minhas tarefas", sem projeto, situação, prazo nem busca. */
+export const filtroPadrao = me => ({ pessoa: me, origem: '', status: '', prazo: '', arquivadas: false, busca: '' })
+
+/** Algum filtro estreita a lista além do padrão? (decide entre "Nenhuma tarefa com esses filtros." e "Você não tem tarefas.") */
+export const filtrando = (filtro, me) =>
+  Boolean(filtro.busca?.trim() || filtro.origem || filtro.status || filtro.prazo || filtro.pessoa !== me)
+
+/** Busca do topo (pacote 7): título ou projeto da tarefa, sem ligar para acento e maiúscula. Busca vazia aceita todas. */
+export function casaBusca(tarefa, busca) {
+  const q = semAcento(busca).trim()
+  return !q || [tarefa.titulo, tarefa.projetoNome].some(x => semAcento(x).includes(q))
+}
