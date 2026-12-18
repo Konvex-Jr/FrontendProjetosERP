@@ -9,15 +9,18 @@ import Avatar from './Avatar'
 import Avisos from './Avisos'
 import { destinoPorPendencia, situacaoDaSecao } from '../lib/rotas'
 import TelaAviso from './TelaAviso'
-import FormModal from './FormModal'
 import Esqueleto from './Esqueleto'
 import { PAGINAS } from '../paginas'
+import carregarPagina from '../lib/carregarPagina'
 import { anteciparDados, precarregarPaginas } from '../lib/antecipar'
 
 // Tela de parabéns (34a): carregada à parte para não pesar no pacote de entrada.
 const Parabens = lazy(() => import('./Parabens'))
 // Ajuda do Dash (29b): fora do pacote de entrada.
 const Ajuda = lazy(() => import('./ajuda/Ajuda'))
+// Janela de formulário global: fora do pacote de entrada (campos, datas e anexos vêm junto). Baixa no tempo
+// ocioso com as telas do menu; carregarPagina recarrega uma vez se o arquivo sumiu numa publicação nova.
+const FormModal = carregarPagina(() => import('./FormModal'))
 
 /** Barra do topo: data de hoje, troca de tema, avisos, pessoa logada (abre o perfil), Configurações (engrenagem) e Sair. */
 function Header() {
@@ -120,7 +123,7 @@ function SideNav() {
   // A dependência é o texto dos caminhos: o `nav` é um array novo a cada render do contexto.
   const caminhos = navTodo.map(([, , caminho]) => caminho).join(' ')
   useEffect(() => {
-    precarregarPaginas(caminhos.split(' '), PAGINAS)
+    precarregarPaginas([...caminhos.split(' '), 'formulario'], { ...PAGINAS, formulario: FormModal })
   }, [caminhos])
   // Mouse em cima, foco ou toque num item: busca os dados da tela antes do clique (só itens do menu).
   const antecipar = caminho => {
@@ -251,7 +254,7 @@ export default function Layout() {
           </div>
         </Suspense>
       </main>
-      {md && <FormModal {...md} close={() => setMd(null)} />}
+      <Suspense fallback={null}>{md && <FormModal {...md} close={() => setMd(null)} />}</Suspense>
       <Suspense fallback={null}>
         <Parabens me={me} aoMudar={setParabensOcupado} />
       </Suspense>
