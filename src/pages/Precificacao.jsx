@@ -302,7 +302,8 @@ export default function Precificacao() {
         </div>
 
         <div className="col-lg-4 d-flex flex-column gap-3">
-          <div className="card card-body">
+          {/* Pacote 8: a memória acompanha a rolagem no computador. */}
+          <div className="card card-body prec-resumo">
             <h2>Memória de cálculo</h2>
             {/* T5: o preço final abre a memória, em 30 px; a conta vem abaixo. */}
             <div className="pv">

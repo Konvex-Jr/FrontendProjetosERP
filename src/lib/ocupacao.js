@@ -34,3 +34,40 @@ export function resumoOcupacao(lista) {
     comAtrasadas: itens.filter(x => x.atrasadas > 0).sort((a, b) => b.atrasadas - a.atrasadas || nomeDe(a).localeCompare(nomeDe(b))),
   }
 }
+
+/** Prazo curto do perfil (pacote 8): 'AAAA-MM-DD' ou data com horário → 'dd/mm'; sem data, ''. */
+export const prazoCurto = s => (s ? `${String(s).slice(8, 10)}/${String(s).slice(5, 7)}` : '')
+
+/**
+ * Linhas de "Esta semana" no perfil (pacote 8), a partir dos `itens` da ocupação: tarefas vencidas primeiro, depois
+ * as outras, cada grupo pelo prazo; projeto sem tarefa visível e "Outras tarefas" no fim. Cada linha:
+ * `{ chave, titulo, projeto, prazo, atrasada, destino }`; `destino` (só tarefa) abre a ficha na tela Tarefas, com o
+ * projeto, para achar também a tarefa de outra pessoa.
+ */
+export function linhasDaSemana(itens) {
+  const lista = Array.isArray(itens) ? itens : []
+  const dia = t => String(t.dataFim || '').slice(0, 10)
+  const tarefas = lista
+    .filter(i => i.tipo === 'tarefa')
+    .sort((a, b) => Number(b.atrasada) - Number(a.atrasada) || dia(a).localeCompare(dia(b)))
+    .map(t => ({
+      chave: `t-${t.codigo}`,
+      titulo: t.titulo,
+      projeto: t.projeto?.nome || 'Projeto restrito',
+      prazo: prazoCurto(t.dataFim),
+      atrasada: Boolean(t.atrasada),
+      destino: `/tarefas?tarefa=${t.codigo}${t.projeto?.codigo ? `&projeto=${t.projeto.codigo}` : ''}`,
+    }))
+  const resto = lista
+    .filter(i => i.tipo !== 'tarefa')
+    .sort((a, b) => Number(a.tipo !== 'projeto') - Number(b.tipo !== 'projeto'))
+    .map((i, n) => ({
+      chave: `${i.tipo}-${i.projeto?.codigo ?? n}`,
+      titulo: i.tipo === 'projeto' ? i.projeto?.nome || 'Projeto restrito' : 'Outras tarefas',
+      projeto: plural(i.quantidade || 0, 'tarefa', 'tarefas'),
+      prazo: '',
+      atrasada: false,
+      destino: null,
+    }))
+  return [...tarefas, ...resto]
+}

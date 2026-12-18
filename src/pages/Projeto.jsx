@@ -373,47 +373,66 @@ export default function Projeto() {
       { largo: podeClientes },
     )
 
-  const info = [
-    ['Status', <StatusProjeto key="status" s={projeto.status} />],
-    ['Referência', projeto.referencia || '—'],
-    ...(projeto.tipo === 'interno' ? [] : [['Clientes', <ListaClientes key="clientes" clientes={projeto.clientes} />]]),
-    ...(ehGeral ? [] : [['Classe', projeto.classe?.nome || '—']]),
-    ['Tipo', <SeloTipo key="tipo" p={projeto} />],
-    ...(ehGeral ? [] : [['Período', fm(dia(projeto.dataInicio)) + ' a ' + fm(dia(projeto.dataFim))]]),
-    ['Prioridade', rotuloPrioridade(projeto.prioridade)],
-    ...(ehGeral ? [] : [['Líder', projeto.lider?.nome || '—']]),
-    ['Área', projeto.area?.nome || '—'],
-    ['Equipe', <Av key="equipe" D={D} ids={p.membros} />],
+  // Pacote 8 (T12): campos em grupos, separados por linha fina, e "Editar projeto" no topo.
+  const grupos = [
+    [
+      'Situação',
+      [
+        ['Status', <StatusProjeto key="status" s={projeto.status} />],
+        ['Tipo', <SeloTipo key="tipo" p={projeto} />],
+        ...(ehGeral ? [] : [['Classe', projeto.classe?.nome || '—']]),
+        ['Prioridade', rotuloPrioridade(projeto.prioridade)],
+        ['Referência', projeto.referencia || '—'],
+      ],
+    ],
+    [
+      'Prazo e pessoas',
+      [
+        ...(ehGeral ? [] : [['Período', fm(dia(projeto.dataInicio)) + ' a ' + fm(dia(projeto.dataFim))]]),
+        ['Área', projeto.area?.nome || '—'],
+        ...(ehGeral ? [] : [['Líder', projeto.lider?.nome || '—']]),
+        ['Equipe', <Av key="equipe" D={D} ids={p.membros} />],
+      ],
+    ],
+    ...(projeto.tipo === 'interno' ? [] : [['Clientes', [['Clientes', <ListaClientes key="clientes" clientes={projeto.clientes} />]]]]),
   ]
   const geral = () => (
-    <div className="card card-body">
-      <div className="row g-3">
-        {info.map(([l, v]) => (
-          <div className="col-sm-6 col-lg-3" key={l}>
-            <small className="d-block">{l}</small>
-            <div className="fw-semibold">{v}</div>
-          </div>
-        ))}
-      </div>
-      <h2 className="h6 fw-bold mt-4">Descrição</h2>
-      <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
-        {projeto.descricao}
-      </p>
-      {projeto.objetivo && (
-        <>
-          <h2 className="h6 fw-bold mt-3">Objetivo</h2>
-          <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
-            {projeto.objetivo}
-          </p>
-        </>
-      )}
-      {gestor && !ehGeral && (
-        <div className="mt-3">
+    <div className="card card-body visao-geral">
+      <div className="d-flex align-items-center justify-content-between gap-2">
+        <h2 className="m-0">Visão geral</h2>
+        {gestor && !ehGeral && (
           <button className="btn btn-g" onClick={editarProjeto}>
             <Ic k="edit" />
             Editar projeto
           </button>
-        </div>
+        )}
+      </div>
+      {grupos.map(([titulo, campos]) => (
+        <section className="vg-grupo" key={titulo}>
+          <h3>{titulo}</h3>
+          <div className={'row g-3' + (campos.length > 1 ? ' row-cols-1 row-cols-sm-2 row-cols-lg-5' : '')}>
+            {campos.map(([l, v]) => (
+              <div className="col" key={l}>
+                <small className="d-block">{l}</small>
+                <div className="fw-semibold">{v}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <section className="vg-grupo">
+        <h3>Descrição</h3>
+        <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
+          {projeto.descricao}
+        </p>
+      </section>
+      {projeto.objetivo && (
+        <section className="vg-grupo">
+          <h3>Objetivo</h3>
+          <p className="m-0" style={{ whiteSpace: 'pre-wrap' }}>
+            {projeto.objetivo}
+          </p>
+        </section>
       )}
     </div>
   )

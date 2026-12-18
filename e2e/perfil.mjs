@@ -7,7 +7,7 @@
  *   c. Bia preenche LinkedIn e GitHub e vê os dois cartões com logo
  *   d. troca de conta na mesma aba: Caio entra e o topo mostra as iniciais dele, sem a foto de Bia
  *   e. Bia volta e remove a foto: topo e perfil voltam às iniciais
- *   f. celular (375 px): cartões dos links um por linha, sem rolagem lateral
+ *   f. celular (375 px): os dois links à vista, sem rolagem lateral
  *   g. navegador sem WebP no canvas (como Safari e iPhone): a foto sai em JPEG e o servidor converte
  *
  * Ao final devolve os links de Bia e tira a foto: pode rodar de novo.
@@ -188,7 +188,8 @@ try {
     exigir((await cartoes.first().getAttribute('href')) === LINKS.linkedinUrl, 'link do LinkedIn errado')
     exigir((await cartoes.first().getAttribute('target')) === '_blank', 'o cartão não abre em nova aba')
     exigir((await cartoes.first().getAttribute('rel')) === 'noreferrer', 'o cartão não tem rel=noreferrer')
-    exigir((await cartoes.first().locator('small').textContent()) === 'linkedin.com/in/bia-e2e', 'texto do LinkedIn não foi encurtado')
+    // Pacote 8: na faixa do topo, só o logo e o nome; o endereço fica no title.
+    exigir((await cartoes.first().getAttribute('title')) === LINKS.linkedinUrl, 'o link do LinkedIn não mostra o endereço no title')
     await page.screenshot({ path: `${PRINTS}perfil-c.png` })
   })
 
@@ -217,14 +218,13 @@ try {
     exigir(!(await page.getByRole('button', { name: 'Remover foto' }).count()), '"Remover foto" segue na tela sem foto')
   })
 
-  await passo('f. celular (375 px): um cartão por linha, sem rolagem lateral', async () => {
+  await passo('f. celular (375 px): os dois links à vista, sem rolagem lateral', async () => {
     const m = await nova({ viewport: { width: 375, height: 800 }, isMobile: true, hasTouch: true })
     await entrar(m, A, SENHA)
     await m.goto(`${APP}/#/perfil`)
     const cartoes = m.locator('.links-perfil .link-perfil')
     await cartoes.nth(1).waitFor({ timeout: 15000 })
-    const caixas = await cartoes.evaluateAll(l => l.map(e => e.getBoundingClientRect().top))
-    exigir(new Set(caixas).size === 2, 'os cartões não ficam um por linha')
+    exigir((await cartoes.nth(0).isVisible()) && (await cartoes.nth(1).isVisible()), 'algum link não aparece no celular')
     const sobra = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     exigir(sobra <= 0, `a página rola na horizontal (${sobra} px)`)
     await m.screenshot({ path: `${PRINTS}perfil-f.png` })

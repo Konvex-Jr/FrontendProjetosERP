@@ -8,7 +8,7 @@
  *   3. troca de conta na mesma aba (Caio -> Bia): Bia aprova; a concluída não tem "Excluir tarefa"
  *   4. Bia exclui outra tarefa pela ficha; "Lixeira (1)" aparece; restaura e o cartão volta; exclui de novo e esvazia
  *   5. troca de conta (Gabi -> Caio): período do perfil e "Mostrar arquivadas" da Gabi não aparecem para Caio
- *   6. 375 px, tema escuro: perfil do Caio com "Tarefas da semana" e os números
+ *   6. 375 px, tema escuro: perfil do Caio com "Esta semana" e os números
  *   7. link ?tarefa= de uma concluída há 30 dias (arquivada) abre a ficha
  *
  * Pré-requisitos: dados fictícios (npm run dados:ficticios no backend), banco de dev no container konvex-dev-db-1
@@ -301,12 +301,12 @@ try {
     exigir(!(await page.getByLabel('Mostrar arquivadas').isChecked()), 'Caio herdou "Mostrar arquivadas" da Gabi')
   })
 
-  await passo('6. 375 px escuro: perfil com "Tarefas da semana" e os números', async () => {
+  await passo('6. 375 px escuro: perfil com "Esta semana" e os números', async () => {
     const m = await nova({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
     await m.addInitScript(() => localStorage.setItem('tema', 'dark'))
     await entrar(m, 'caio@dev.konvex', SENHA)
     await m.goto(`${APP}/#/perfil`)
-    await m.waitForSelector('text=Tarefas da semana', { timeout: 15000 })
+    await m.getByRole('heading', { name: 'Esta semana' }).waitFor({ timeout: 15000 })
     exigir((await m.locator('html').getAttribute('data-theme')) === 'dark', 'tema escuro não ligou')
     const numeros = await m.locator('.numeros-ocupacao').innerText()
     exigir(/Abertas/.test(numeros) && /Atrasadas/.test(numeros), `números: ${numeros}`)

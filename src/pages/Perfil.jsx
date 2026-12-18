@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { ajuda } from '../services/ajuda'
 import { EVENTO_AJUDA_LIMPA } from '../lib/ajudaContexto'
@@ -28,31 +28,22 @@ import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } 
 import { mesDiaDe, textoAniversario } from '../lib/aniversario'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
 import { ocupacao } from '../services/ocupacao'
+import { linhasDaSemana } from '../lib/ocupacao'
 import SeletorPeriodo, { usePeriodo } from '../components/SeletorPeriodo'
 import { tituloDoPeriodo } from '../lib/periodo'
 
-/** Links do perfil como cartões com logo; abrem em nova aba. */
+/** Links do perfil na faixa do topo (pacote 8): logo e nome, link direto em nova aba (o endereço vai no title). */
 function CartoesDeLinks({ cartoes }) {
   return (
     <div className="links-perfil">
       {cartoes.map(c => (
         <a key={c.tipo} className="link-perfil" href={c.url} target="_blank" rel="noreferrer" title={c.url}>
           <LogoMarca tipo={c.tipo} />
-          <span>
-            <b>{c.rotulo}</b>
-            <small>{c.texto}</small>
-          </span>
+          <b>{c.rotulo}</b>
         </a>
       ))}
     </div>
   )
-}
-
-/** Uma linha do detalhe da ocupação: tarefa, projeto inteiro (sem tarefa visível) ou "outras". */
-function linhaOcupacao(i) {
-  if (i.tipo === 'tarefa') return `${i.titulo} (${i.projeto?.nome || 'projeto restrito'})`
-  if (i.tipo === 'projeto') return `${i.projeto?.nome || 'Projeto restrito'} (${i.quantidade})`
-  return `Outras tarefas (${i.quantidade})`
 }
 
 const NUMEROS = [
@@ -125,7 +116,7 @@ function CartaoOcupacao({ codigo, inicial }) {
   const o = usaInicial ? inicial : outro
 
   return (
-    <div className="card card-body h-100">
+    <section className="pf-sec">
       <h2>{tituloDoPeriodo(periodo.tipo)}</h2>
       <div className="mb-2">
         <SeletorPeriodo id="periodo-perfil" valor={periodo} onChange={setPeriodo} />
@@ -134,41 +125,56 @@ function CartaoOcupacao({ codigo, inicial }) {
         <small>{carregando ? 'Carregando…' : 'Não foi possível carregar este período.'}</small>
       ) : (
         <>
-          <div className="d-flex flex-wrap gap-2 mb-2 numeros-ocupacao">
+          <div className="pf-contagem numeros-ocupacao">
             {NUMEROS.map(([k, rotulo]) => (
-              <span key={k} className={chip(k === 'atrasadas' && o.contagem[k] > 0 ? 'er' : '')}>
+              <span key={k} className={k === 'atrasadas' && o.contagem[k] > 0 ? 'al' : undefined}>
                 {rotulo}: <b>{o.contagem[k]}</b>
               </span>
             ))}
           </div>
-          <div className="mt-2">
-            {o.itens.length ? (
-              o.itens.map((i, n) => (
-                <div key={`${i.tipo}-${i.codigo ?? i.projeto?.codigo ?? ''}-${n}`} className="d-flex justify-content-between gap-2">
-                  <small>{linhaOcupacao(i)}</small>
-                  {i.tipo === 'tarefa' && (
-                    <small className={'text-nowrap' + (i.atrasada ? ' text-danger' : '')}>
-                      {i.atrasada ? `Venceu em ${fd(i.dataFim)}` : `Prazo ${fd(i.dataFim)}`}
-                    </small>
-                  )}
-                </div>
-              ))
-            ) : (
-              <small>Sem tarefas abertas neste período.</small>
-            )}
-          </div>
+          <LinhasDaSemana itens={o.itens} />
         </>
       )}
-    </div>
+    </section>
   )
 }
 
-function Lista({ titulo, itens, vazio, linha }) {
+/**
+ * "Esta semana" em lista (decisão do usuário, 18/12): linhas de 68 px com divisor, título e projeto abaixo, prazo
+ * curto à direita; vencidas primeiro, com o selo vermelho do quadro. A linha da tarefa abre a ficha na tela Tarefas.
+ */
+function LinhasDaSemana({ itens }) {
+  const navigate = useNavigate()
+  const linhas = linhasDaSemana(itens)
+  if (!linhas.length) return <small className="d-block mt-3">Sem tarefas abertas neste período.</small>
   return (
-    <div className="card card-body h-100">
+    <ul className="pf-semana">
+      {linhas.map(l => (
+        <li key={l.chave} className={l.destino ? 'pf-abre' : undefined} onClick={l.destino ? () => navigate(l.destino) : undefined}>
+          <div>
+            {l.destino ? (
+              <button type="button" className="abre">
+                {l.titulo}
+              </button>
+            ) : (
+              <b>{l.titulo}</b>
+            )}
+            <small>{l.projeto}</small>
+          </div>
+          {l.atrasada ? <span className="selo-atraso">Venceu em {l.prazo}</span> : l.prazo && <span className="pf-prazo">{l.prazo}</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Lista({ titulo, itens, vazio, linha, children }) {
+  return (
+    <section className="pf-sec">
       <h2>{titulo}</h2>
-      {itens.length ? itens.map(linha) : <small>{vazio}</small>}
-    </div>
+      {itens.length ? itens.map(linha) : !children && <small>{vazio}</small>}
+      {children}
+    </section>
   )
 }
 
@@ -374,11 +380,15 @@ export default function Perfil() {
     if (await copiarTexto(texto)) alerts.toastSuccess('Copiado')
     else alerts.error('Não foi possível copiar', 'Selecione o texto e copie à mão.')
   }
-  // [rótulo, valor, texto a copiar e rótulo do botão (opcionais)]
+  const telefone = u.telefone && telefoneParaMostrar(u.telefone)
+  const botaoCopiar = (texto, rotulo) => (
+    <button className="btn btn-g btn-sm" title={`Copiar ${rotulo}`} aria-label={`Copiar ${rotulo}`} onClick={() => copiar(texto)}>
+      <Ic k="copy" />
+    </button>
+  )
+  // Bloco "Dados" (pacote 8): o e-mail de login e o telefone ficam na faixa do topo. [rótulo, valor, copiar?]
   const info = [
-    ['E-mail', u.email],
-    ['E-mail pessoal', u.emailPessoal, u.emailPessoal, 'e-mail pessoal'],
-    ['Telefone', u.telefone && telefoneParaMostrar(u.telefone), u.telefone && telefoneParaMostrar(u.telefone), 'telefone'],
+    ['E-mail pessoal', u.emailPessoal, 'e-mail pessoal'],
     ['Curso', u.curso || 'Curso não informado'],
     ['Ingresso', u.ingresso],
     ['Aniversário', textoAniversario(u.aniversario || mesDiaDe(u.nascimento))],
@@ -454,93 +464,154 @@ export default function Perfil() {
   // Sem repetir a área do cargo, que já aparece na linha de cima (29/11).
   const outrasAreas = areasSemOCargo(u.areas, u.cargoExibido)
 
+  const anteriores = projetosAnteriores.map(p =>
+    p.restrito ? (
+      <span key={p.codigo + p.dataEntrada}>{p.nome}</span>
+    ) : (
+      <button type="button" className="btn-nome" key={p.codigo + p.dataEntrada} onClick={() => go('projeto', p.codigo)}>
+        {p.nome}
+      </button>
+    ),
+  )
+
   return (
     <>
-      <PageBar title={meu ? 'Meu perfil' : u.nome}>
-        {!meu && (
-          <button className="btn btn-g" onClick={() => history.back()}>
-            <Ic k="back" />
-            Voltar
-          </button>
-        )}
-        {meu && (
+      {meu ? (
+        <PageBar title="Meu perfil">
           <button className="btn btn-g" onClick={trocarSenha}>
             <Ic k="key" />
             Trocar senha
           </button>
-        )}
-        {meu && (
           <button className="btn btn-primary" data-ajuda="perfil-editar" onClick={editarDados}>
             <Ic k="edit" />
             Editar meus dados
           </button>
-        )}
-      </PageBar>
+        </PageBar>
+      ) : (
+        // "Voltar" sempre à esquerda do título, como na ficha do projeto (pacote 8).
+        <div className="cab d-flex align-items-center gap-2 mb-3">
+          <button className="btn btn-g" onClick={() => history.back()}>
+            <Ic k="back" />
+            Voltar
+          </button>
+          <h1>{u.nome}</h1>
+        </div>
+      )}
 
-      <div className="row g-3">
-        <div className="col-md-6">
-          <div className="card card-body h-100">
-            <div className="d-flex align-items-center gap-3 mb-3">
-              {meu ? (
-                <Avatar
-                  pessoa={u}
-                  tamanho="grande"
-                  className="av-troca"
-                  role="button"
-                  tabIndex={0}
-                  title="Trocar foto"
-                  onClick={() => setTrocandoFoto(true)}
-                  onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setTrocandoFoto(true))}
-                />
+      {/* Faixa do topo (pacote 8): quem é e como falar com a pessoa. */}
+      <section className="card pf-topo">
+        <div className="pf-quem">
+          {meu ? (
+            <Avatar
+              pessoa={u}
+              tamanho="grande"
+              className="av-troca"
+              role="button"
+              tabIndex={0}
+              title="Trocar foto"
+              onClick={() => setTrocandoFoto(true)}
+              onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setTrocandoFoto(true))}
+            />
+          ) : (
+            <Avatar pessoa={u} tamanho="grande" />
+          )}
+          <div className="pf-nome">
+            <h2>{u.nomeExibicao || u.nome}</h2>
+            {rotuloCargo(u.cargoExibido) && <small className="fw-semibold">{rotuloCargo(u.cargoExibido)}</small>}
+            {outrasAreas.length > 0 && <small>{outrasAreas.join(', ')}</small>}
+            {!u.cargoExibido && !outrasAreas.length && <small>Sem área no momento</small>}
+            {u.senioridade?.nome && <small>{u.senioridade.nome}</small>}
+          </div>
+          <Situacao s={u.status}>{rotuloStatus(u.status)}</Situacao>
+        </div>
+        <div className="pf-contato">
+          <span className="pf-info-v">{u.email}</span>
+          {telefone && (
+            <span className="pf-info-v d-inline-flex align-items-center gap-1">
+              {telefone}
+              {botaoCopiar(telefone, 'telefone')}
+            </span>
+          )}
+          {cartoes.length > 0 ? <CartoesDeLinks cartoes={cartoes} /> : meu && <small>Adicione seus links em Editar meus dados.</small>}
+        </div>
+      </section>
+
+      <div className="pf-blocos">
+        {/* Esquerda: o que a pessoa está fazendo. */}
+        <div className="card card-body pf-bloco">
+          <CartaoOcupacao key={codigo} codigo={codigo} inicial={ocupacaoAtual} />
+          <Lista titulo="Projetos" itens={projetosAtuais} vazio="Nenhum projeto no momento." linha={projeto}>
+            <small className="d-block pf-anteriores">
+              {anteriores.length ? (
+                <>
+                  Anteriores:{' '}
+                  {anteriores.map((x, n) => (
+                    <span key={n}>
+                      {n > 0 && ', '}
+                      {x}
+                    </span>
+                  ))}
+                </>
               ) : (
-                <Avatar pessoa={u} tamanho="grande" />
+                'Nenhum projeto anterior.'
               )}
-              <div>
-                <h2 className="mb-0">{u.nomeExibicao || u.nome}</h2>
-                {rotuloCargo(u.cargoExibido) && <small className="d-block fw-semibold">{rotuloCargo(u.cargoExibido)}</small>}
-                {outrasAreas.length > 0 && <small className="d-block">{outrasAreas.join(', ')}</small>}
-                {!u.cargoExibido && !outrasAreas.length && <small className="d-block">Sem área no momento</small>}
-                {u.senioridade?.nome && <small className="d-block">{u.senioridade.nome}</small>}
-              </div>
-              <Situacao s={u.status} className="ms-auto">
-                {rotuloStatus(u.status)}
-              </Situacao>
-            </div>
-            {info.map(([k, v, c, rotuloCopiar]) => (
-              <div key={k} className="d-flex justify-content-between align-items-center gap-3 mb-1">
-                <small>{k}</small>
-                <span className="text-end d-inline-flex align-items-center gap-1 pf-info-v">
-                  {v}
-                  {c && (
-                    <button
-                      className="btn btn-g btn-sm"
-                      title={`Copiar ${rotuloCopiar}`}
-                      aria-label={`Copiar ${rotuloCopiar}`}
-                      onClick={() => copiar(c)}
-                    >
-                      <Ic k="copy" />
-                    </button>
-                  )}
-                </span>
-              </div>
-            ))}
-            {cartoes.length > 0 ? (
-              <CartoesDeLinks cartoes={cartoes} />
-            ) : (
-              meu && <small className="d-block mt-3">Adicione seus links em Editar meus dados.</small>
-            )}
+            </small>
+          </Lista>
+          <Lista
+            titulo={`Capacitações (${horas(capacitacoes.horasCumpridas || 0)} cumpridas)`}
+            itens={[...capacitacoes.proximas, ...capacitacoes.realizadas]}
+            vazio="Nenhuma capacitação registrada."
+            linha={capacitacao}
+          />
+          {itensBib ? (
+            <Lista titulo="Biblioteca" itens={itensBib} vazio="Nenhum item na Biblioteca." linha={itemBiblioteca} />
+          ) : (
+            carregandoItens && (
+              <section className="pf-sec">
+                <h2>Biblioteca</h2>
+                <Esqueleto />
+              </section>
+            )
+          )}
+        </div>
+
+        {/* Direita: dados, áreas e preferências. */}
+        <div className="card card-body pf-bloco">
+          <section className="pf-sec">
+            <h2>Dados</h2>
+            <dl className="pf-dados">
+              {info.map(([k, v, rotuloCopiar]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd className="pf-info-v">
+                    {v}
+                    {rotuloCopiar && botaoCopiar(v, rotuloCopiar)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
-            {meu && (
+          </section>
+          <section className="pf-sec" data-ajuda="perfil-areas">
+            <AreasPessoa
+              periodos={periodos}
+              trainee={periodoTrainee(u)}
+              podeGerir={podeGerir}
+              meu={meu}
+              podePedir={meu && podePedirPeriodo}
+              codigoPessoa={u.codigo}
+              onMudou={aoMudarPeriodos}
+            />
+          </section>
+          {meu && (
+            <section className="pf-sec">
+              <h2>Preferências</h2>
               <div data-ajuda="perfil-google">
                 <CartaoGoogle />
               </div>
-            )}
-            {meu && (
               <div data-ajuda="perfil-email">
                 <InterruptorEmail key={codigo} inicial={u.avisosEmail} aoGravar={() => recarregar().catch(() => {})} />
               </div>
-            )}
-            {meu && (
               <div className="d-flex flex-wrap gap-2 mt-3">
                 <button className="btn btn-g btn-sm" onClick={() => setTrocandoFoto(true)}>
                   <Ic k="edit" />
@@ -555,50 +626,8 @@ export default function Perfil() {
                   Rever as boas-vindas e os passeios
                 </button>
               </div>
-            )}
-          </div>
-        </div>
-
-        <div className="col-md-6">
-          <CartaoOcupacao key={codigo} codigo={codigo} inicial={ocupacaoAtual} />
-        </div>
-
-        <div className="col-md-6">
-          <Lista titulo="Projetos atuais" itens={projetosAtuais} vazio="Nenhum projeto no momento." linha={projeto} />
-        </div>
-        <div className="col-md-6">
-          <Lista titulo="Projetos anteriores" itens={projetosAnteriores} vazio="Nenhum projeto encerrado." linha={projeto} />
-        </div>
-        <div className="col-md-6">
-          <Lista
-            titulo={`Capacitações (${horas(capacitacoes.horasCumpridas || 0)} cumpridas)`}
-            itens={[...capacitacoes.proximas, ...capacitacoes.realizadas]}
-            vazio="Nenhuma capacitação registrada."
-            linha={capacitacao}
-          />
-        </div>
-        <div className="col-md-6">
-          {itensBib ? (
-            <Lista titulo="Itens na Biblioteca" itens={itensBib} vazio="Nenhum item na Biblioteca." linha={itemBiblioteca} />
-          ) : (
-            carregandoItens && (
-              <div className="card card-body h-100">
-                <h2>Itens na Biblioteca</h2>
-                <Esqueleto />
-              </div>
-            )
+            </section>
           )}
-        </div>
-        <div className="col-md-6" data-ajuda="perfil-areas">
-          <AreasPessoa
-            periodos={periodos}
-            trainee={periodoTrainee(u)}
-            podeGerir={podeGerir}
-            meu={meu}
-            podePedir={meu && podePedirPeriodo}
-            codigoPessoa={u.codigo}
-            onMudou={aoMudarPeriodos}
-          />
         </div>
       </div>
       {trocandoFoto && <FotoModal aoFechar={() => setTrocandoFoto(false)} aoSalvo={aoMudarFoto} />}

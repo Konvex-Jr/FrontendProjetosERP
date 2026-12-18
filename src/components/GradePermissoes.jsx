@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import alerts from '../lib/alerts'
-import { alternar, colunasAlteradas, linhasPorGrupo, textoBotaoSalvar } from '../lib/permissoes'
+import { alternar, colunasAlteradas, linhasPorGrupo, quantasAlteracoes, textoAlteracoes, textoBotaoSalvar } from '../lib/permissoes'
 
 /**
  * Grade de permissões (sessão 31a): cargos nas colunas (presidente primeiro) e mais "Sem cargo" e "Trainee";
  * permissões nas linhas, agrupadas. A API diz em `podeAlterar` quais colunas a pessoa altera (só abaixo do
- * cargo dela). Um só "Salvar alterações" grava todos os cargos mudados (29/11; antes cada coluna tinha o seu).
+ * cargo dela). Um só "Salvar alterações", na barra fixa embaixo, grava todos os cargos mudados (29/11).
  * No celular, um seletor de coluna e a lista dela. Quem usa passa uma `key` que muda com os dados gravados: o
  * rascunho recomeça a cada leitura da API. `aoSalvar(chave, permissoes)` grava um cargo (lança se falhar);
  * `aoTerminar(houveFalha)` recarrega a tela (sem recarregar quando algum falhou, para não perder o rascunho dele).
@@ -66,20 +66,13 @@ export default function GradePermissoes({ dados, aoSalvar, aoTerminar }) {
     />
   )
 
-  const botaoSalvar = (
-    <button className="btn btn-primary" disabled={!alteradas.length || salvando} onClick={salvar}>
-      {textoBotaoSalvar(alteradas.length, salvando)}
-    </button>
-  )
+  const quantas = quantasAlteracoes(alteradas, original)
 
   const celular = dados.colunas.find(c => c.chave === colunaCelular) || dados.colunas[0]
 
   return (
     <div className="grade-perm">
-      <div className="grade-perm-topo d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-        <p className="text-muted small m-0">Você altera só cargos abaixo do seu e permissões que você tem.</p>
-        {botaoSalvar}
-      </div>
+      <p className="text-muted small mb-2">Você altera só cargos abaixo do seu e permissões que você tem.</p>
 
       <div className="grade-perm-tabela tbx">
         <div className="tw">
@@ -154,6 +147,14 @@ export default function GradePermissoes({ dados, aoSalvar, aoTerminar }) {
           ))}
         </div>
       )}
+
+      {/* Pacote 8: barra fixa embaixo com a contagem e o único "Salvar alterações" (o do topo saiu). */}
+      <div className="grade-perm-barra">
+        <span aria-live="polite">{textoAlteracoes(quantas)}</span>
+        <button className="btn btn-primary" disabled={!alteradas.length || salvando} onClick={salvar}>
+          {textoBotaoSalvar(salvando)}
+        </button>
+      </div>
     </div>
   )
 }

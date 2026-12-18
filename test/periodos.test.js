@@ -81,6 +81,9 @@ test('rotuloCargo: "Gerente de Pessoas"; sem cargo, vazio', () => {
   assert.equal(rotuloCargo({ nome: 'Gerente', area: 'Pessoas' }), 'Gerente de Pessoas')
   assert.equal(rotuloCargo({ nome: 'Assessor', area: null }), 'Assessor')
   assert.equal(rotuloCargo(null), '')
+  // Nome que já diz a área não repete (pacote 8).
+  assert.equal(rotuloCargo({ nome: 'Presidente', area: 'Presidência' }), 'Presidente')
+  assert.equal(rotuloCargo({ nome: 'Diretor', area: 'Diretoria' }), 'Diretor')
 })
 
 test('erroTroca: cargo diferente e data entre o dia seguinte ao início e hoje', () => {

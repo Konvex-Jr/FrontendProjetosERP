@@ -2292,49 +2292,260 @@ button.kc-tag {
     pointer-events: none
 }
 
-/* Links do perfil (LinkedIn, GitHub, calendário) como cartões com logo */
-.links-perfil {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 8px;
-    margin-top: 16px
+/* Perfil (pacote 8): faixa do topo e dois blocos (o que a pessoa faz; dados e preferências). */
+.pf-topo {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e4) var(--e5);
+    padding: var(--e5);
+    margin-bottom: var(--e4)
 }
 
-.link-perfil {
+.pf-quem {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--ln);
-    border-radius: var(--rd);
-    background: var(--c);
-    color: var(--tx);
-    text-decoration: none;
-    min-width: 0;
-    transition: border-color .15s var(--ez)
-}
-
-.link-perfil:hover,
-.link-perfil:focus-visible {
-    border-color: var(--act);
-    color: var(--tx)
-}
-
-.link-perfil>span:last-child {
+    gap: var(--e4);
     min-width: 0
 }
 
-.link-perfil b {
-    display: block;
-    font-size: .9rem
+.pf-quem .sit {
+    align-self: center
 }
 
-.link-perfil small {
+.pf-nome {
+    min-width: 0
+}
+
+.pf-nome h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: var(--lh-4)
+}
+
+.pf-nome small {
     display: block;
+    font-size: var(--fs-1);
+    line-height: var(--lh-1)
+}
+
+.pf-contato {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2) var(--e5);
+    font-size: var(--fs-2);
+    min-width: 0
+}
+
+.links-perfil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e5)
+}
+
+.link-perfil {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    min-height: 32px;
+    border-radius: var(--rd-p);
+    color: var(--tx);
+    text-decoration: none
+}
+
+.link-perfil b {
+    font-weight: 600
+}
+
+.link-perfil:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--ac);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px
+}
+
+.pf-blocos {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--e4);
+    align-items: start
+}
+
+.pf-bloco {
+    padding: var(--e5)
+}
+
+/* Seções separadas por linha fina, sem cartão dentro de cartão. */
+.pf-sec + .pf-sec {
+    margin-top: var(--e5);
+    padding-top: var(--e5);
+    border-top: 1px solid var(--ln)
+}
+
+.pf-sec h2,
+.pf-sub {
+    margin: 0 0 var(--e3);
+    font-size: 17px;
+    line-height: var(--lh-3);
+    font-weight: 700;
+    color: var(--tx)
+}
+
+.pf-sub {
+    margin-top: var(--e4)
+}
+
+/* Contagem do período: uma caixa com divisores de 1 px. */
+.pf-contagem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    overflow: hidden;
+    margin-top: var(--e2);
+    background: var(--ln);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd)
+}
+
+.pf-contagem span {
+    flex: 1 1 110px;
+    padding: var(--e3) var(--e4);
+    background: var(--c);
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    color: var(--mu)
+}
+
+.pf-contagem b {
+    color: var(--tx)
+}
+
+.pf-contagem .al b {
+    color: var(--er)
+}
+
+/* "Esta semana" em lista: linhas de 68 px com divisor; título 14 px e projeto 4 px abaixo em 12 px. */
+.pf-semana {
+    margin: var(--e4) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ln)
+}
+
+.pf-semana li {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    min-height: 68px;
+    padding: var(--e2);
+    border-bottom: 1px solid var(--ln)
+}
+
+.pf-semana li.pf-abre {
+    cursor: pointer
+}
+
+.pf-semana li.pf-abre:hover {
+    background: var(--col)
+}
+
+.pf-semana li > div {
+    flex: 1;
+    min-width: 0
+}
+
+.pf-semana .abre,
+.pf-semana b {
+    display: block;
+    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: var(--fs-2);
+    line-height: var(--lh-2);
+    font-weight: 600
+}
+
+.pf-semana small {
+    display: block;
+    margin-top: var(--e1);
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
     color: var(--mu)
+}
+
+.pf-semana .selo-atraso,
+.pf-prazo {
+    flex: none;
+    white-space: nowrap
+}
+
+.pf-prazo {
+    font-size: var(--fs-1);
+    font-weight: 600;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums
+}
+
+.pf-anteriores {
+    margin-top: var(--e3);
+    color: var(--mu)
+}
+
+/* Áreas e cargos no bloco estreito: as ações da gestão descem para a linha de baixo. */
+.pf-bloco .ag.periodo {
+    flex-wrap: wrap
+}
+
+.pf-bloco .ag.periodo > div:first-child {
+    flex: 1 1 60%
+}
+
+.pf-bloco .ag > .periodo-acoes {
+    flex: 1 1 100%;
+    flex-wrap: wrap
+}
+
+.pf-sec h2 {
+    white-space: nowrap
+}
+
+/* Dados: rótulo à esquerda, valor à direita, divisor entre as linhas. */
+.pf-dados {
+    margin: 0
+}
+
+.pf-dados > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    min-height: 52px;
+    padding: var(--e2) 0;
+    border-bottom: 1px solid var(--ln)
+}
+
+.pf-dados > div:last-child {
+    border-bottom: 0
+}
+
+.pf-dados dt {
+    font-size: var(--fs-2);
+    font-weight: 400;
+    color: var(--mu)
+}
+
+.pf-dados dd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e1);
+    margin: 0;
+    font-size: var(--fs-2);
+    font-weight: 600;
+    text-align: right
 }
 
 .logo-marca {
@@ -2661,6 +2872,13 @@ tr.linha-acima td {
 }
 
 /* Precificação (sessão 29): memória de cálculo, alerta de margem e documento preliminar impresso. */
+/* Memória de cálculo (pacote 8): acompanha a rolagem abaixo do topo. */
+.prec-resumo {
+    flex: none;
+    position: sticky;
+    top: calc(64px + var(--e4))
+}
+
 .prec-memoria .pl {
     gap: 12px
 }
@@ -3646,13 +3864,23 @@ tr.linha-acima td {
     border-bottom: 1px solid var(--ln)
 }
 
-/* Grade de permissões (29/11): o "Salvar alterações" fica à vista ao rolar a grade. */
-.grade-perm-topo {
+/* Grade de permissões (pacote 8): barra fixa embaixo com a contagem e o "Salvar alterações". */
+.grade-perm-barra {
     position: sticky;
-    top: 0;
-    z-index: 3;
-    padding: 8px 0;
-    background: var(--bg)
+    bottom: var(--e4);
+    z-index: var(--z-fixo);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    margin-top: var(--e3);
+    padding: var(--e2) var(--e3);
+    background: var(--c);
+    border: 1px solid var(--ln);
+    border-radius: var(--rd);
+    box-shadow: 0 4px 16px var(--sh);
+    font-size: var(--fs-1);
+    color: var(--mu)
 }
 
 /* Cronograma do projeto (33a): resumo, grade por semana e linha rápida. Cores das fases = paleta das colunas (.kc-<cor>). */
@@ -4716,4 +4944,19 @@ button.campo-data-btn[aria-expanded=true] {
     background: none;
     font: inherit;
     font-weight: 600
+}
+
+/* Projeto > Visão geral (pacote 8): grupos separados por linha fina, título do grupo pequeno. */
+.visao-geral .vg-grupo {
+    margin-top: var(--e4);
+    padding-top: var(--e4);
+    border-top: 1px solid var(--ln)
+}
+
+.visao-geral .vg-grupo h3 {
+    margin: 0 0 var(--e3);
+    font-size: var(--fs-1);
+    line-height: var(--lh-1);
+    font-weight: 600;
+    color: var(--mu)
 }

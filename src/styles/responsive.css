@@ -143,8 +143,6 @@
   .cal { display: none }
   .cal-ag { display: block }
 
-  /* Perfil: um cartão de link por linha. */
-  .links-perfil { grid-template-columns: 1fr }
 
 
   /* Barra inferior: até 4 itens + "Mais" (a gaveta lista todos com o nome). */
@@ -483,6 +481,13 @@
   }
 }
 
+/* Precificação: no celular a memória fica no fluxo, sem acompanhar a rolagem. */
+@media (max-width: 991.98px) {
+  .prec-resumo {
+    position: static;
+  }
+}
+
 /* Precificação (29): a tabela de horas rola de lado só nela; no celular, só senioridade, horas e valor-hora. */
 .tw.prec-horas {
   overflow-x: auto
@@ -502,6 +507,12 @@
 /* Grade de permissões (sessão 31a): tabela no computador; seletor de cargo e lista no celular. */
 .grade-perm-celular {
   display: none;
+}
+@media (max-width: 991.98px) {
+  /* A barra de salvar fica acima da barra do menu. */
+  .grade-perm-barra {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 767.98px) {
   .grade-perm-tabela {
@@ -662,5 +673,21 @@
   .tf-lado {
     border-left: 0;
     padding-left: calc(var(--bs-gutter-x) * .5)
+  }
+}
+
+/* Perfil (pacote 8): no celular, a mesma ordem numa coluna; faixa do topo com o contato abaixo do nome. */
+@media (max-width: 991.98px) {
+  .pf-blocos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 575.98px) {
+  .pf-topo,
+  .pf-bloco {
+    padding: var(--e4);
+  }
+  .pf-contato {
+    gap: var(--e2) var(--e4);
   }
 }
