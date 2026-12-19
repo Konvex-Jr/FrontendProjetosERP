@@ -110,6 +110,11 @@ await page.waitForTimeout(400)
 await foto('biblioteca', 'form.modal-content')
 await fechar()
 
+// Perfil (sessão 37): área e cargo abaixo do nome, só leitura.
+await ir('/perfil')
+await page.waitForSelector('[data-ajuda="perfil-cabecalho"]')
+await foto('perfil', '[data-ajuda="perfil-cabecalho"]')
+
 await browser.close()
 rmSync(TEMP, { recursive: true, force: true })
 

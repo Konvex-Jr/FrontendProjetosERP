@@ -94,6 +94,11 @@ export const PASSEIOS = {
   ],
   perfil: [
     {
+      alvo: 'perfil-cabecalho',
+      titulo: 'Área e cargo',
+      texto: 'Sua área e seu cargo ficam abaixo do nome. Quem muda é a gestão, em Pessoas.',
+    },
+    {
       alvo: 'perfil-editar',
       titulo: 'Seus dados',
       texto: 'Mantenha telefone, curso, links e apresentação em dia. A equipe usa para te encontrar.',
@@ -306,7 +311,7 @@ export const TUTORIAIS = [
     duracao: '1 min',
     passos: [
       { texto: 'Em "Trocar foto", envie uma foto JPEG, PNG ou WebP de até 5 MB.' },
-      { texto: 'Sua área e seu cargo aparecem abaixo do nome. Quem muda é a gestão, em Pessoas.' },
+      { texto: 'Sua área e seu cargo aparecem abaixo do nome. Quem muda é a gestão, em Pessoas.', imagem: 'perfil.webp' },
       { texto: 'Conecte o Google Agenda para ver seus compromissos no sistema e levar as reuniões para o Google.' },
       { texto: 'O interruptor de avisos por e-mail decide se os avisos do sininho também chegam no seu e-mail.' },
     ],
