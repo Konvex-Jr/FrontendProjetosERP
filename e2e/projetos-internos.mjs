@@ -7,19 +7,20 @@
  *   3. Caio abre Tarefas, vê a tarefa, comenta e conclui: no geral só quem tem `tarefas.aprovar` conclui direto,
  *      então vira pedido de aprovação (32a, "Em análise")
  *   4. Bia (fora de Inovação) não vê a tarefa e vê o geral só como cartão (sessão 27a)
- *   5. Inês abre o próprio perfil: os períodos não têm botões
+ *   5. Inês abre o próprio perfil: vê "Gerente de Inovação" sob o nome, sem lista de períodos (sessão 37)
  *   6. celular (375 px), tema escuro: o filtro de projetos com grupos cabe na tela
  *   7. Gabi (Gerente em Projetos, que lidera Execução por ser a área de cima), na mesma aba: cria tarefa no geral
  *      de Execução para a Bia, muda a etapa e abre "Editar colunas" (salva sem mudar). Até a 32a era a Lia, com o
  *      cargo "Coordenador", que a 032 deixou inativo
  *
- * Pré-requisitos como no `areas.mjs` (dados fictícios com Robô, Inês e Caio em Inovação, Bia fora):
+ * Pré-requisitos como no `areas.mjs` (dados fictícios com Robô, Inês em Inovação, Bia fora). O Caio passa a Assessor
+ * em Inovação pelo cadastro na preparação e volta a Execução no fim (sessão 37: uma área por pessoa):
  *   API_URL=http://localhost:5002 APP_URL=http://localhost:5173 node e2e/projetos-internos.mjs
  */
 import { createRequire } from 'node:module'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
-import { parabensJaVisto } from './parabens.mjs'
+import { parabensJaVisto, sql } from './parabens.mjs'
 
 const APP = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 const API = (process.env.API_URL || 'http://localhost:5001').replace(/\/$/, '')
@@ -120,14 +121,34 @@ if (!caio || !inovacao) throw new Error('Rode antes: npm run dados:ficticios (no
 const gerais = (await api('GET', '/projetos?tipo=interno')).filter(p => p.geralDaArea && p.area?.codigo === inovacao.codigo)
 if (gerais.length !== 1) throw new Error(`Esperava 1 projeto geral em Inovação, achei ${gerais.length}`)
 const [geral] = gerais
+// Sessão 37: cada pessoa tem uma área só, e nos dados fictícios o Caio é Assessor em Execução. Para ser da equipe
+// do geral de Inovação ele passa a Assessor em Inovação pelo cadastro (como a gestão faz em Pessoas); no fim os
+// períodos dele voltam como estavam, pelo banco.
+const DO_CAIO = `usuario_codigo = '${caio.codigo}'`
+const periodosDoCaio = () =>
+  sql(
+    `SELECT codigo || '|' || coalesce(cargo_codigo::text, '') || '|' || coalesce(fim::text, '') FROM periodos_area WHERE ${DO_CAIO} ORDER BY inicio`,
+  )
+const periodosCaioAntes = periodosDoCaio()
+function restaurarCaio() {
+  const antes = periodosCaioAntes.split('\n').map(l => l.split('|'))
+  sql(`DELETE FROM periodos_area WHERE ${DO_CAIO} AND codigo NOT IN (${antes.map(([c]) => `'${c}'`).join(', ')})`)
+  for (const [codigo, cargo, fim] of antes)
+    sql(
+      `UPDATE periodos_area SET cargo_codigo = ${cargo ? `'${cargo}'` : 'NULL'}, fim = ${fim ? `'${fim}'` : 'NULL'} WHERE codigo = '${codigo}'`,
+    )
+  return periodosDoCaio() === periodosCaioAntes
+}
+const assessor = (await api('GET', '/cargos')).find(c => c.nome === 'Assessor')
+if (!assessor) throw new Error('Rode antes: npm run dados:ficticios (no backend): falta o cargo Assessor')
 for (const [email, esperado] of [
   ['ines@dev.konvex', true],
-  ['caio@dev.konvex', true],
   ['bia@dev.konvex', false],
 ]) {
   const p = pessoas.find(x => x.email === email)
-  const emInovacao = (await api('GET', `/usuarios/${p.codigo}/periodos`)).some(x => !x.fim && x.area.codigo === inovacao.codigo)
-  if (emInovacao !== esperado) throw new Error(`${email}: período em Inovação deveria ser ${esperado} (dados fictícios)`)
+  // Sessão 37: cada pessoa tem uma área atual (`areaAtual` da lista de Pessoas).
+  const emInovacao = p.areaAtual?.codigo === inovacao.codigo
+  if (emInovacao !== esperado) throw new Error(`${email}: área atual Inovação deveria ser ${esperado} (dados fictícios)`)
 }
 
 const bia = pessoas.find(p => p.email === 'bia@dev.konvex')
@@ -141,6 +162,12 @@ const [geralExecucao] = geraisExecucao
 const gabi = pessoas.find(p => p.email === 'gabi@dev.konvex')
 if (!gabi || !(geralExecucao.lideresDaArea || []).includes(gabi.codigo))
   throw new Error('Rode antes: npm run dados:ficticios (no backend): a Gabi deveria liderar Execução (Gerente em Projetos)')
+
+// Por último na preparação: daqui em diante o `finally` devolve os períodos do Caio.
+if (caio.areaAtual?.codigo !== inovacao.codigo) {
+  await api('PUT', `/usuarios/${caio.codigo}`, { codigoArea: inovacao.codigo, codigoCargo: assessor.codigo })
+  caio.areaAtual = inovacao
+}
 
 let browser
 const errosConsole = []
@@ -292,16 +319,16 @@ try {
     await sair(page)
   })
 
-  await passo('5. Inês abre o próprio perfil: períodos sem botões', async () => {
+  await passo('5. Inês abre o próprio perfil: "Gerente de Inovação" sob o nome, sem lista de períodos', async () => {
     await entrar(page, 'ines@dev.konvex', SENHA)
     await page.goto(`${APP}/#/perfil`)
-    const secao = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Áreas e cargos' }) })
-    // Cargo genérico "Gerente" (32a) aparece como "Gerente de Inovação", sem "·".
-    await secao.locator('.ag.periodo').filter({ hasText: 'Gerente de Inovação' }).waitFor({ timeout: 15000 })
+    // Cargo genérico "Gerente" (32a) aparece como "Gerente de Inovação", sem "·". Desde a 37 a área e o cargo
+    // mudam só pelo cadastro em Pessoas: o perfil não tem mais a seção "Áreas e cargos" nem botões de período.
+    await page.locator('.pf-nome').getByText('Gerente de Inovação', { exact: true }).waitFor({ timeout: 15000 })
     await page.waitForLoadState('networkidle')
-    exigir(!(await secao.getByRole('button', { name: 'Adicionar período' }).count()), 'Inês vê "Adicionar período"')
-    exigir(!(await secao.getByRole('button', { name: 'Encerrar' }).count()), 'Inês vê "Encerrar"')
-    exigir(!(await secao.locator('.periodo-acoes').count()), 'Inês vê as ações dos períodos')
+    exigir(!(await page.getByRole('heading', { name: 'Áreas e cargos' }).count()), 'o perfil ainda tem "Áreas e cargos"')
+    exigir(!(await page.getByRole('button', { name: 'Adicionar período' }).count()), 'Inês vê "Adicionar período"')
+    exigir(!(await page.getByRole('button', { name: 'Encerrar' }).count()), 'Inês vê "Encerrar"')
     await sair(page)
   })
 
@@ -385,8 +412,9 @@ try {
       (await api('GET', `/tarefas?codigoProjeto=${geral.codigo}`)).some(x => x.titulo === TITULO) ||
       (await api('GET', `/tarefas?codigoProjeto=${geralExecucao.codigo}`)).some(x => x.titulo === TITULO_GABI) ||
       (await api('GET', '/projetos?tipo=interno')).some(x => x.nome === NOME_PROJETO)
-    console.log(`limpeza: ${sobrou ? 'SOBROU dado do teste' : 'tudo como antes'}`)
-    if (sobrou) falhou = true
+    const caioIgual = restaurarCaio()
+    console.log(`limpeza: ${sobrou ? 'SOBROU dado do teste' : caioIgual ? 'tudo como antes' : 'períodos do Caio DIFERENTES do início'}`)
+    if (sobrou || !caioIgual) falhou = true
   } catch (e) {
     falhou = true
     console.log('FALHA na limpeza:', e.message)
