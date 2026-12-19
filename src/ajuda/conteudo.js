@@ -98,7 +98,6 @@ export const PASSEIOS = {
       titulo: 'Seus dados',
       texto: 'Mantenha telefone, curso, links e apresentação em dia. A equipe usa para te encontrar.',
     },
-    { alvo: 'perfil-areas', titulo: 'Áreas e cargos', texto: 'Sua história na Konvex: em que áreas você esteve e com qual cargo.' },
     {
       alvo: 'perfil-google',
       titulo: 'Google Agenda',
@@ -307,7 +306,7 @@ export const TUTORIAIS = [
     duracao: '1 min',
     passos: [
       { texto: 'Em "Trocar foto", envie uma foto JPEG, PNG ou WebP de até 5 MB.' },
-      { texto: 'Falta um período antigo nas suas áreas? Use "Pedir inclusão de período": a gestão aprova pelo sininho.' },
+      { texto: 'Sua área e seu cargo aparecem abaixo do nome. Quem muda é a gestão, em Pessoas.' },
       { texto: 'Conecte o Google Agenda para ver seus compromissos no sistema e levar as reuniões para o Google.' },
       { texto: 'O interruptor de avisos por e-mail decide se os avisos do sininho também chegam no seu e-mail.' },
     ],
