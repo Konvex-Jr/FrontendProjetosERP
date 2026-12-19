@@ -14,7 +14,9 @@ test('periodoTrainee', () => {
 
 test('rotuloMotivo', () => {
   assert.equal(rotuloMotivo({ status: 'inativo', motivoSaida: 'Mudou de cidade' }), 'Mudou de cidade')
-  assert.equal(rotuloMotivo({ status: 'inativo' }), 'Não informado')
+  assert.equal(rotuloMotivo({ status: 'inativo', motivoSaida: null }), 'Não informado')
+  // A API só manda o motivo a quem cuida do cadastro de pessoas; sem o campo, a linha não aparece.
+  assert.equal(rotuloMotivo({ status: 'inativo' }), null)
   assert.equal(rotuloMotivo({ status: 'ativo', motivoSaida: 'x' }), null)
 })
 

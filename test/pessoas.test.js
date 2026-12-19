@@ -55,3 +55,71 @@ test('rótulos de status', () => {
   assert.equal(rotuloStatus('trainee'), 'Trainee')
   assert.equal(rotuloStatus(undefined), '—')
 })
+
+test('trocar a senha guarda a sessão nova que a API devolve', async () => {
+  sessao.salvar({ token: 'velho', refreshToken: 'rt-velho' })
+  const geracao = sessao.geracao
+  const original = globalThis.fetch
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify({ message: 'Senha alterada.', token: 'novo', refreshToken: 'rt-novo' }),
+  })
+  try {
+    const r = await minhaConta.trocarSenha('Atual@123', 'Nova@1234')
+    assert.equal(r.message, 'Senha alterada.')
+  } finally {
+    globalThis.fetch = original
+  }
+  assert.equal(sessao.token, 'novo')
+  assert.equal(sessao.refreshToken, 'rt-novo')
+  // Mesma pessoa: as respostas em andamento seguem valendo.
+  assert.equal(sessao.geracao, geracao)
+  sessao.limpar()
+})
+
+test('trocar a senha numa API antiga (sem sessão na resposta) mantém a sessão atual', async () => {
+  sessao.salvar({ token: 'tk', refreshToken: 'rt' })
+  const original = globalThis.fetch
+  globalThis.fetch = async () => ({ ok: true, status: 200, text: async () => '{"message":"Senha alterada."}' })
+  try {
+    await minhaConta.trocarSenha('Atual@123', 'Nova@1234')
+  } finally {
+    globalThis.fetch = original
+  }
+  assert.equal(sessao.token, 'tk')
+  assert.equal(sessao.refreshToken, 'rt')
+  sessao.limpar()
+})
+
+test('trocar a senha não religa a sessão se a aba saiu enquanto a API respondia', async () => {
+  sessao.salvar({ token: 'tk', refreshToken: 'rt' })
+  const original = globalThis.fetch
+  const chamadas = []
+  globalThis.fetch = async (url, init) => {
+    chamadas.push({ url: String(url), body: init.body ? JSON.parse(init.body) : undefined, credentials: init.credentials })
+    if (String(url).endsWith('/auth/senha')) {
+      // A sessão expira (ou a pessoa sai) antes de a resposta chegar.
+      sessao.limpar()
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ message: 'Senha alterada.', token: 'novo', refreshToken: 'rt-novo' }),
+      }
+    }
+    return { ok: true, status: 200, text: async () => '{}' }
+  }
+  try {
+    await minhaConta.trocarSenha('Atual@123', 'Nova@1234')
+    await new Promise(r => setTimeout(r, 0))
+  } finally {
+    globalThis.fetch = original
+  }
+  assert.equal(sessao.ativa, false)
+  // A sessão que sobrou sem dono é revogada, sem mandar o cookie de lembrete.
+  const saida = chamadas.find(c => c.url.endsWith('/auth/logout'))
+  assert.deepEqual(saida?.body, { refreshToken: 'rt-novo' })
+  assert.equal(saida?.credentials, 'omit')
+  // A troca de senha leva o cookie (a API refaz o lembrete deste navegador).
+  assert.equal(chamadas.find(c => c.url.endsWith('/auth/senha')).credentials, 'include')
+})
