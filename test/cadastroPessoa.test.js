@@ -192,3 +192,67 @@ test('nascimento só vai na edição quando mudou, e não pode ser apagado pela 
   assert.equal(erroApagarObrigatorio({ nascimento: '' }, u).titulo, 'Data de nascimento obrigatório')
   assert.equal(erroApagarObrigatorio({ nascimento: '2001-03-15' }, u), null)
 })
+
+test('sessão 37: área e cargo só vão na edição quando mudaram', async () => {
+  const { corpoEdicaoPessoa } = await import('../src/lib/cadastroPessoa.js')
+  const p = { areaAtual: { codigo: 'a1', nome: 'Projetos' }, cargoAtual: { codigo: 'c4', nome: 'Assessor', posicao: 4 } }
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', codigoArea: 'a1', codigoCargo: 'c4' }, p), { nome: 'A' })
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', codigoArea: 'a2', codigoCargo: 'c4' }, p), { nome: 'A', codigoArea: 'a2' })
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', codigoArea: 'a1', codigoCargo: 'c3' }, p), { nome: 'A', codigoCargo: 'c3' })
+  // Quem está sem área (fora da EJ) e o campo vazio: nada vai.
+  assert.deepEqual(corpoEdicaoPessoa({ nome: 'A', codigoArea: '', codigoCargo: '' }, {}), { nome: 'A' })
+})
+
+test('sessão 37: padraoAreaECargo começa na área obrigatória e no Assessor', async () => {
+  const { padraoAreaECargo } = await import('../src/lib/cadastroPessoa.js')
+  const areas = [
+    { codigo: 'a2', nome: 'Inovação', ativa: true },
+    { codigo: 'a1', nome: 'Projetos', ativa: true, obrigatoria: true },
+  ]
+  const cargos = [
+    { codigo: 'c3', nome: 'Gerente', posicao: 3, ativo: true },
+    { codigo: 'c4', nome: 'Assessor', posicao: 4, ativo: true },
+  ]
+  assert.deepEqual(padraoAreaECargo(areas, cargos), { codigoArea: 'a1', codigoCargo: 'c4' })
+  assert.deepEqual(padraoAreaECargo([{ codigo: 'a2', ativa: true }], []), { codigoArea: '', codigoCargo: '' })
+  // Assessor inativo não serve.
+  assert.deepEqual(padraoAreaECargo(areas, [{ codigo: 'c4', nome: 'Assessor', posicao: 4, ativo: false }]), {
+    codigoArea: 'a1',
+    codigoCargo: '',
+  })
+})
+
+test('sessão 37: opcoesArea e opcoesCargo mostram ativas e mantêm a atual', async () => {
+  const { opcoesArea, opcoesCargo } = await import('../src/lib/cadastroPessoa.js')
+  const areas = [
+    { codigo: 'a1', nome: 'Projetos', ativa: true },
+    { codigo: 'a9', nome: 'Antiga', ativa: false },
+  ]
+  assert.deepEqual(opcoesArea(areas, null), [
+    ['', 'Selecione a área'],
+    ['a1', 'Projetos'],
+  ])
+  assert.deepEqual(opcoesArea(areas, 'a9'), [
+    ['a1', 'Projetos'],
+    ['a9', 'Antiga'],
+  ])
+  const cargos = [
+    { codigo: 'c1', nome: 'Presidente', posicao: 1, ativo: true },
+    { codigo: 'c3', nome: 'Gerente', posicao: 3, ativo: true },
+    { codigo: 'c4', nome: 'Assessor', posicao: 4, ativo: true },
+    { codigo: 'c5', nome: 'Velho', posicao: 4, ativo: false },
+  ]
+  // Gerente dá só abaixo do seu; a atual fica.
+  assert.deepEqual(opcoesCargo(cargos, { posicao: 3 }, null), [
+    ['', 'Selecione o cargo'],
+    ['c4', 'Assessor'],
+  ])
+  assert.deepEqual(opcoesCargo(cargos, { posicao: 3 }, 'c5'), [
+    ['c4', 'Assessor'],
+    ['c5', 'Velho'],
+  ])
+  assert.deepEqual(
+    opcoesCargo(cargos, { posicao: 1 }, 'c3').map(([c]) => c),
+    ['c1', 'c3', 'c4'],
+  )
+})

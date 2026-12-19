@@ -335,10 +335,6 @@
     display: none
   }
 
-  .tc .areas-l > span {
-    white-space: normal
-  }
-
   /* Tabela que não vira cartão (Table com `rolar`): rola para o lado dentro da própria caixa, não a página. */
   .tw.tw-rola {
     overflow: auto;

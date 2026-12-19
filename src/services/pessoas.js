@@ -23,11 +23,14 @@ export const pessoas = {
   perfil: codigo => get(`/usuarios/${codigo}/perfil`),
   criar: dados => send('POST', '/usuarios', vazioComoNull(dados)),
   editar: (codigo, dados) => send('PUT', `/usuarios/${codigo}`, vazioComoNull(dados)),
-  alterarStatus: (codigo, status, dataSaida, motivoSaida) =>
+  /** `areaECargo` ({ codigoArea, codigoCargo }) só na volta à EJ (sessão 37); sem ela, a API usa Assessor na área obrigatória. */
+  alterarStatus: (codigo, status, dataSaida, motivoSaida, areaECargo) =>
     send('PATCH', `/usuarios/${codigo}/status`, {
       status,
       ...(dataSaida ? { dataSaida } : {}),
       ...(motivoSaida ? { motivoSaida } : {}),
+      ...(areaECargo?.codigoArea ? { codigoArea: areaECargo.codigoArea } : {}),
+      ...(areaECargo?.codigoCargo ? { codigoCargo: areaECargo.codigoCargo } : {}),
     }),
   /** Reenvia o convite (quem ainda não criou senha) ou manda link de redefinição: `{ enviado, tipo: 'convite' | 'redefinir' }`. */
   enviarLinkSenha: codigo => send('POST', `/usuarios/${codigo}/link-senha`),

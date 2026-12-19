@@ -1,5 +1,6 @@
 import { CURSOS, STATUS_PESSOA } from '../services/pessoas.js'
 import { erroNascimento } from './aniversario.js'
+import { cargosQuePodeDar } from './periodos.js'
 import { ingressoValido, telefoneValido } from './pessoaContato.js'
 
 /**
@@ -42,16 +43,53 @@ export function erroCadastro(v, pessoa) {
   return null
 }
 
-/** Corpo do PUT /usuarios/:codigo: curso, telefone, e-mail pessoal, fim do trainee e nascimento só vão se mudaram. */
+/**
+ * Corpo do PUT /usuarios/:codigo: curso, telefone, e-mail pessoal, fim do trainee, nascimento, área e cargo só vão se
+ * mudaram (sessão 37: mudar área ou cargo fecha o período atual hoje e abre outro, então mandar igual não faz nada).
+ */
 export function corpoEdicaoPessoa(v, pessoa) {
-  const { status: _status, perfil: _perfil, dataEntrada, curso, telefone, emailPessoal, fimTrainee, nascimento, ...resto } = v
+  const {
+    status: _status,
+    perfil: _perfil,
+    dataEntrada,
+    curso,
+    telefone,
+    emailPessoal,
+    fimTrainee,
+    nascimento,
+    codigoArea,
+    codigoCargo,
+    ...resto
+  } = v
   const corpo = { ...resto, ...(dataEntrada ? { dataEntrada } : {}) }
+  if (codigoArea && codigoArea !== pessoa.areaAtual?.codigo) corpo.codigoArea = codigoArea
+  if (codigoCargo && codigoCargo !== pessoa.cargoAtual?.codigo) corpo.codigoCargo = codigoCargo
   if (curso !== undefined && curso !== (pessoa.curso ?? '')) corpo.curso = curso
   if (telefone !== undefined && !igual(telefone, pessoa.telefone)) corpo.telefone = telefone
   if (emailPessoal !== undefined && !igual(emailPessoal, pessoa.emailPessoal)) corpo.emailPessoal = emailPessoal
   if (fimTrainee && fimTrainee !== (pessoa.fimTrainee ?? '').slice(0, 10)) corpo.fimTrainee = fimTrainee
   if (nascimento && nascimento !== (pessoa.nascimento ?? '').slice(0, 10)) corpo.nascimento = nascimento
   return corpo
+}
+
+/** Área e cargo do convite (sessão 37): a área obrigatória (Projetos) e o Assessor, se existirem e estiverem ativos. */
+export function padraoAreaECargo(areas, cargos) {
+  const area = (areas || []).find(a => a.obrigatoria && a.ativa !== false)
+  const cargo = (cargos || []).find(c => c.ativo !== false && c.nome?.trim().toLowerCase() === 'assessor')
+  return { codigoArea: area?.codigo ?? '', codigoCargo: cargo?.codigo ?? '' }
+}
+
+/** Opções do select de área: as ativas; a atual fica mesmo inativa. Sem atual, começa pedindo a escolha. */
+export function opcoesArea(areas, atual) {
+  const lista = (areas || []).filter(a => a.ativa !== false || a.codigo === atual).map(a => [a.codigo, a.nome])
+  return atual ? lista : [['', 'Selecione a área'], ...lista]
+}
+
+/** Opções do select de cargo: os ativos que quem edita pode dar (abaixo do seu); o atual fica. */
+export function opcoesCargo(cargos, meuCargo, atual) {
+  const ativos = (cargos || []).filter(c => c.ativo !== false || c.codigo === atual)
+  const lista = cargosQuePodeDar(ativos, meuCargo, atual).map(c => [c.codigo, c.nome])
+  return atual ? lista : [['', 'Selecione o cargo'], ...lista]
 }
 
 /** Motivo da saída: pedido só ao mudar para Inativo (quem já é inativo só corrige a data). */

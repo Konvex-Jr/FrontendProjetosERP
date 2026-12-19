@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext'
 import { consumir } from '../lib/atalho'
 import { fd, iso } from '../lib/utils'
 import Situacao from '../components/Situacao'
-import { areaECargo, rotuloCargo, textoAreasECargos } from '../lib/periodos'
+import { areaECargo, rotuloCargo } from '../lib/periodos'
 import Ic from '../components/Icon'
 import Table from '../components/Table'
 import ActionMenu from '../components/ActionMenu'
@@ -17,8 +17,11 @@ import {
   corpoEdicaoPessoa,
   corpoNovaPessoa,
   erroCadastro,
+  opcoesArea,
+  opcoesCargo,
   opcoesCurso,
   opcoesMudarStatus,
+  padraoAreaECargo,
   pedeMotivoSaida,
   podeRedefinirSenha,
 } from '../lib/cadastroPessoa'
@@ -35,19 +38,22 @@ export function dadosDaTela() {
     chave: 'pessoas',
     carregar: async () => {
       // Contagem da semana atual (32b) é complemento: se falhar, a coluna mostra "—" e a tela abre igual.
-      const [lista, senioridades, ocupacoes] = await Promise.all([
+      // Áreas e cargos (sessão 37): o cadastro escolhe a área e o cargo atuais da pessoa.
+      const [lista, senioridades, ocupacoes, areas, cargos] = await Promise.all([
         pessoas.listar(),
         configuracoes.senioridades(),
         ocupacao.todas().catch(() => null),
+        configuracoes.areas(),
+        configuracoes.cargos(),
       ])
-      return { lista, senioridades, ocupacoes }
+      return { lista, senioridades, ocupacoes, areas, cargos }
     },
   }
 }
 
 /** RF-010 a RF-016: cadastro e acompanhamento de pessoas (gestores). */
 export default function Pessoas() {
-  const { form, go, me, pode, refresh } = useApp()
+  const { form, go, me, pode, refresh, cargo: meuCargo } = useApp()
   const [filtros] = useState(() => consumir('usuarios'))
   const enviandoLink = useRef(false)
   const tela = dadosDaTela()
@@ -61,7 +67,7 @@ export default function Pessoas() {
       </>
     )
 
-  const { lista, senioridades, ocupacoes } = dados
+  const { lista, senioridades, ocupacoes, areas = [], cargos = [] } = dados
   const contagens = contagemPorPessoa(ocupacoes)
   // Sessão 31a: a API diz por pessoa se quem olha pode geri-la (pessoas.gerir e cargo abaixo do seu).
   const podeMexer = p => p.podeGerir === true
@@ -80,6 +86,13 @@ export default function Pessoas() {
     }
   }
 
+  // Sessão 37: área e cargo atuais no cadastro. Cargo só abaixo do seu (a API confere); quem está fora da EJ não tem.
+  const camposAreaECargo = (atualArea, atualCargo, mostrar = () => true) => [
+    { k: 'codigoArea', l: 'Área', o: opcoesArea(areas, atualArea), s: mostrar },
+    { k: 'codigoCargo', l: 'Cargo', o: opcoesCargo(cargos, meuCargo, atualCargo), s: mostrar },
+  ]
+  const naEj = p => !SAIDA.includes(p.status)
+
   const editar = p =>
     form(
       p ? 'Editar pessoa' : 'Nova pessoa',
@@ -92,6 +105,7 @@ export default function Pessoas() {
           o: STATUS_PESSOA.slice(0, 2),
           s: () => !p,
         },
+        ...camposAreaECargo(p?.areaAtual?.codigo ?? null, p?.cargoAtual?.codigo ?? null, () => !p || naEj(p)),
         { k: 'codigoSenioridade', l: 'Senioridade', o: senioridades.map(s => [s.codigo, s.nome]) },
         { k: 'dataEntrada', l: 'Data de entrada na EJ', t: 'date', opt: true },
         // Fim do período de trainee: só a gestão edita, e só de quem já foi trainee (quem é trainee ainda não terminou).
@@ -130,6 +144,8 @@ export default function Pessoas() {
         ? {
             nome: p.nome,
             email: p.email,
+            codigoArea: p.areaAtual?.codigo ?? '',
+            codigoCargo: p.cargoAtual?.codigo ?? '',
             codigoSenioridade: p.senioridade?.codigo || senioridades[0]?.codigo,
             dataEntrada: p.dataEntrada?.slice(0, 10) || '',
             fimTrainee: p.fimTrainee?.slice(0, 10) || '',
@@ -140,6 +156,7 @@ export default function Pessoas() {
           }
         : {
             status: 'ativo',
+            ...padraoAreaECargo(areas, cargos),
             codigoSenioridade: senioridades[0]?.codigo,
             dataEntrada: '',
             curso: '',
@@ -186,8 +203,10 @@ export default function Pessoas() {
           maxLength: 500,
           s: v => pedeMotivoSaida(p.status, v.status),
         },
+        // Quem volta à EJ (sessão 37) recebe área e cargo; o padrão é Assessor na área obrigatória.
+        ...camposAreaECargo(null, null, v => !naEj(p) && !SAIDA.includes(v.status)),
       ],
-      { status: p.status, dataSaida: '', motivoSaida: '' },
+      { status: p.status, dataSaida: '', motivoSaida: '', ...padraoAreaECargo(areas, cargos) },
       async v => {
         if (v.status === p.status) return
         if (
@@ -202,7 +221,13 @@ export default function Pessoas() {
           return false
         return executar(
           () =>
-            pessoas.alterarStatus(p.codigo, v.status, v.dataSaida, pedeMotivoSaida(p.status, v.status) ? v.motivoSaida.trim() : undefined),
+            pessoas.alterarStatus(
+              p.codigo,
+              v.status,
+              v.dataSaida,
+              pedeMotivoSaida(p.status, v.status) ? v.motivoSaida.trim() : undefined,
+              !naEj(p) && !SAIDA.includes(v.status) ? { codigoArea: v.codigoArea, codigoCargo: v.codigoCargo } : undefined,
+            ),
           'Status atualizado',
         )
       },
@@ -244,7 +269,7 @@ export default function Pessoas() {
       ),
     },
     { k: 'email', l: 'E-mail', celular: false },
-    // Pacote 7 da revisão visual: área e cargo numa coluna só ("Execução, Assessor"), uma área por linha.
+    // Pacote 7 da revisão visual: área e cargo numa coluna só ("Execução, Assessor"). Sessão 37: uma área e um cargo.
     // O filtro de Área olha só a própria área (não as de baixo); o de Cargo, o cargo que aparece (32a).
     {
       k: 'ar',
@@ -252,18 +277,8 @@ export default function Pessoas() {
       fl: 'Área',
       filter: 1,
       celular: 'linha',
-      get: p => textoAreasECargos(p.areas),
-      vals: p => (p.areas?.length ? p.areas.map(a => a.area.nome) : ['—']),
-      render: p =>
-        p.areas?.length ? (
-          <span className="areas-l">
-            {p.areas.map(a => (
-              <span key={a.codigoPeriodo}>{areaECargo(a)}</span>
-            ))}
-          </span>
-        ) : (
-          '—'
-        ),
+      get: p => (p.areaAtual ? areaECargo({ area: p.areaAtual, cargo: p.cargoAtual }) : '—'),
+      vals: p => [p.areaAtual?.nome ?? '—'],
     },
     { k: 'cg', l: 'Cargo', filter: 1, soFiltro: true, get: p => rotuloCargo(p.cargoExibido) || 'Sem cargo' },
     { k: 'cu', l: 'Curso', celular: false, get: p => p.curso || 'Curso não informado' },
