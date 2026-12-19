@@ -104,7 +104,8 @@ export const sessao = {
 
 // Rotas que leem ou trocam o cookie de lembrete do "manter conectado" (HttpOnly, só em /auth).
 // Só elas vão com `credentials: 'include'`; quem já define `credentials` (ex.: 'omit') decide sozinho.
-const ROTAS_COM_COOKIE = ['/auth/login', '/auth/retomar', '/auth/logout']
+// A troca de senha refaz o lembrete deste navegador, por isso também leva o cookie.
+const ROTAS_COM_COOKIE = ['/auth/login', '/auth/retomar', '/auth/logout', '/auth/senha']
 function levaCookie(path, method = 'GET') {
   if (ROTAS_COM_COOKIE.includes(path)) return true
   return method.toUpperCase() === 'POST' && path.startsWith('/auth/link-senha/')
@@ -135,6 +136,20 @@ async function lerCorpo(response) {
   }
 }
 
+/**
+ * Revoga na API um refresh token que chegou para uma sessão que já não é a desta aba (a pessoa saiu ou outra
+ * entrou enquanto a resposta vinha). Sem esperar e sem o cookie: o lembrete do navegador pode ser de quem entrou.
+ */
+export function descartarRefresh(refreshToken) {
+  if (!refreshToken) return
+  chamar('/auth/logout', {
+    method: 'POST',
+    credentials: 'omit',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken }),
+  }).catch(() => {})
+}
+
 /** Renova o token de acesso. Chamadas simultâneas compartilham a mesma renovação. */
 export function renovarSessao() {
   if (!sessao.refreshToken) return Promise.resolve(false)
@@ -158,14 +173,7 @@ export function renovarSessao() {
           // antiga nesta aba (o F5 entraria de novo como ela) ou trocaria a sessão de quem entrou.
           // A API já trocou o refresh token: o novo fica sem dono e é revogado, sem esperar.
           // Sem o cookie: o lembrete do navegador pode ser de quem entrou agora e não pode ser revogado.
-          if (data.refreshToken) {
-            chamar('/auth/logout', {
-              method: 'POST',
-              credentials: 'omit',
-              headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-              body: JSON.stringify({ refreshToken: data.refreshToken }),
-            }).catch(() => {})
-          }
+          descartarRefresh(data.refreshToken)
           return false
         }
         sessao.salvar({ token: data.token, refreshToken: data.refreshToken }, { renovacao: true })

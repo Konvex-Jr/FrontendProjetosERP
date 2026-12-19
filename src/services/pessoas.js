@@ -1,4 +1,4 @@
-import { request } from './api.js'
+import { descartarRefresh, request, sessao } from './api.js'
 
 /**
  * Chamadas diretas dos módulos Pessoas e Configurações.
@@ -38,7 +38,20 @@ export const pessoas = {
 
 export const minhaConta = {
   editarPerfil: dados => send('PUT', '/auth/perfil', vazioComoNull(dados)),
-  trocarSenha: (senhaAtual, novaSenha) => send('PUT', '/auth/senha', { senhaAtual, novaSenha }),
+  /**
+   * A troca encerra todas as sessões da pessoa na hora, inclusive o token desta aba; a resposta traz a sessão
+   * nova, que entra no lugar (mesma pessoa, por isso `renovacao`). Se a aba mudou de sessão enquanto a API
+   * respondia (expirou, a pessoa saiu ou outra entrou), a sessão nova não é gravada: religaria a conta numa aba que
+   * já está no login. Ela é revogada, e a senha fica trocada.
+   */
+  trocarSenha: async (senhaAtual, novaSenha) => {
+    const geracao = sessao.geracao
+    const r = await send('PUT', '/auth/senha', { senhaAtual, novaSenha })
+    if (!r?.token) return r
+    if (sessao.geracao === geracao && sessao.ativa) sessao.salvar({ token: r.token, refreshToken: r.refreshToken }, { renovacao: true })
+    else descartarRefresh(r.refreshToken)
+    return r
+  },
   /** Foto já recortada (Blob image/webp): vai como bytes no corpo, pelo mesmo caminho dos anexos. */
   enviarFoto: blob => request('/auth/foto', { method: 'PUT', auth: true, body: blob }),
   removerFoto: () => send('DELETE', '/auth/foto'),

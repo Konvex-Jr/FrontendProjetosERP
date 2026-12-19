@@ -238,7 +238,8 @@ try {
     paginaAtual = dir
   })
 
-  await passo('4. Tito vira Ativo: cartão de períodos mostra "Trainee" até hoje', async () => {
+  // Sessão 37: o perfil não tem mais a lista de períodos; o trainee é uma linha dos Dados.
+  await passo('4. Tito vira Ativo: os Dados do perfil mostram "Trainee" até hoje', async () => {
     await irParaPessoas(dir, EMAIL_TITO)
     await abrirAcao(dir, linhaDe(dir, EMAIL_TITO), 'Mudar status')
     await campo(dir, 'Status').selectOption({ label: 'Ativo' })
@@ -248,7 +249,7 @@ try {
     exigir(t.status === 'ativo' && String(t.fimTrainee).slice(0, 10) === HOJE, `fimTrainee = ${t.fimTrainee} (hoje ${HOJE})`)
     await linhaDe(dir, EMAIL_TITO).getByRole('button', { name: 'Ações' }).click()
     await dir.getByRole('menuitem', { name: 'Ver perfil', exact: true }).click()
-    const linha = dir.locator('.periodo').filter({ hasText: 'Trainee' })
+    const linha = dir.locator('.pf-dados > div').filter({ has: dir.locator('dt', { hasText: /^Trainee$/ }) })
     await linha.waitFor({ timeout: 15000 })
     const texto = (await linha.innerText()).replace(/\s+/g, ' ')
     exigir(texto.includes(`${fdBr(ENTRADA)} a ${fdBr(HOJE)}`), `linha do trainee: "${texto}"`)

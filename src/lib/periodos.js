@@ -31,8 +31,11 @@ export function periodoTrainee(u) {
 /** Período de trainee numa linha, para os dados do perfil (sessão 37); sem período, null. */
 export const textoTrainee = t => (t ? `${fd(t.inicio)} a ${t.fim ? fd(t.fim) : 'hoje'}` : null)
 
-/** Motivo da saída; inativo sem motivo = "Não informado". */
-export const rotuloMotivo = u => (u?.status === 'inativo' ? u.motivoSaida || 'Não informado' : null)
+/**
+ * Motivo da saída; inativo sem motivo = "Não informado". A API só manda o campo a quem cuida do cadastro de
+ * pessoas: sem ele, null (a linha não aparece).
+ */
+export const rotuloMotivo = u => (u?.status === 'inativo' && u.motivoSaida !== undefined ? u.motivoSaida || 'Não informado' : null)
 
 /**
  * Cargos que quem está logado pode dar no cadastro da pessoa (31a, regra da API em hierarquia.ts): o
