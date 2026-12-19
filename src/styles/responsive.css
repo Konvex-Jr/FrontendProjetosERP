@@ -116,16 +116,6 @@
 }
 
 @media (max-width: 575.98px) {
-    /* Perfil, Áreas e cargos: as ações descem para baixo do nome do período. */
-    .ag.periodo {
-        flex-wrap: wrap
-    }
-
-    .ag.periodo>.periodo-acoes {
-        flex-basis: 100%;
-        justify-content: flex-end
-    }
-
   /* Checklist da tarefa: o responsável é só um círculo e cabe na mesma linha (27c). */
   .ck-resp .av.av-ck { width: 30px; height: 30px; font-size: 11px }
 
@@ -333,10 +323,6 @@
 
   .tc td.tc-l::before {
     display: none
-  }
-
-  .tc .areas-l > span {
-    white-space: normal
   }
 
   /* Tabela que não vira cartão (Table com `rolar`): rola para o lado dentro da própria caixa, não a página. */

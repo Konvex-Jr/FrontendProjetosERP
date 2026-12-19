@@ -994,17 +994,6 @@ svg.i {
     border: 0
 }
 
-/* Áreas e cargos (perfil, sessão 23a): linha sem clique, com ações da gestão. */
-.ag.periodo {
-    cursor: default
-}
-
-.ag>.periodo-acoes {
-    display: flex;
-    gap: var(--e2);
-    flex: 0 0 auto
-}
-
 .selos-area {
     display: inline-flex;
     flex-wrap: wrap;
@@ -2300,20 +2289,6 @@ button.kc-tag {
 .pf-anteriores {
     margin-top: var(--e3);
     color: var(--mu)
-}
-
-/* Áreas e cargos no bloco estreito: as ações da gestão descem para a linha de baixo. */
-.pf-bloco .ag.periodo {
-    flex-wrap: wrap
-}
-
-.pf-bloco .ag.periodo > div:first-child {
-    flex: 1 1 60%
-}
-
-.pf-bloco .ag > .periodo-acoes {
-    flex: 1 1 100%;
-    flex-wrap: wrap
 }
 
 .pf-sec h2 {
@@ -4360,30 +4335,6 @@ button.campo-data-btn[aria-expanded=true] {
     .parabens {
         animation: none
     }
-}
-
-/* Pedidos de inclusão de período (34a), dentro do cartão "Áreas e cargos". */
-.ag.pedido {
-    flex-wrap: wrap
-}
-
-.ag.pedido>div:first-child {
-    flex: 1 1 180px;
-    min-width: 0
-}
-
-.ag.pedido .pedido-motivo {
-    display: block;
-    color: var(--er);
-    overflow-wrap: anywhere
-}
-
-.pedidos-periodo>div:first-child {
-    flex-wrap: wrap
-}
-
-.pedidos-periodo>div:first-child .btn {
-    white-space: nowrap
 }
 
 .cartao-google {

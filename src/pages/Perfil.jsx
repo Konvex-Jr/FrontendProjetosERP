@@ -22,8 +22,7 @@ import { horas } from '../services/capacitacoes'
 import { itensDoAutor } from '../services/biblioteca'
 import Clipe from '../components/Clipe'
 import { SeloTipo, StatusProjeto } from '../components/SeloProjeto'
-import AreasPessoa from '../components/AreasPessoa'
-import { areasSemOCargo, periodoTrainee, rotuloCargo, rotuloMotivo } from '../lib/periodos'
+import { periodoTrainee, rotuloCargo, rotuloMotivo, textoTrainee } from '../lib/periodos'
 import { copiarTexto, mascararIngresso, mascararTelefone, telefoneParaMostrar } from '../lib/pessoaContato'
 import { mesDiaDe, textoAniversario } from '../lib/aniversario'
 import { corpoEdicaoPerfil, erroApagarObrigatorio, erroCadastro, opcoesCurso } from '../lib/cadastroPessoa'
@@ -213,16 +212,7 @@ export default function Perfil() {
       </>
     )
 
-  const {
-    usuario: u,
-    projetosAtuais,
-    projetosAnteriores,
-    periodos,
-    podeGerir,
-    podePedirPeriodo,
-    capacitacoes,
-    ocupacao: ocupacaoAtual,
-  } = perfil
+  const { usuario: u, projetosAtuais, projetosAnteriores, capacitacoes, ocupacao: ocupacaoAtual } = perfil
 
   const editarDados = () =>
     form(
@@ -393,6 +383,7 @@ export default function Perfil() {
     ['Ingresso', u.ingresso],
     ['Aniversário', textoAniversario(u.aniversario || mesDiaDe(u.nascimento))],
     ['Na EJ desde', u.dataEntrada && fd(u.dataEntrada)],
+    ['Trainee', textoTrainee(periodoTrainee(u))],
     ['Saída', u.dataSaida && fd(u.dataSaida)],
     ['Motivo da saída', rotuloMotivo(u)],
   ].filter(([, v]) => v)
@@ -456,13 +447,6 @@ export default function Perfil() {
       <span className={chip()}>{fd(x.atualizadoEm)}</span>
     </div>
   )
-  // Mudou um período: recarrega o perfil e os dados compartilhados (a lista de Pessoas mostra as áreas).
-  const aoMudarPeriodos = async () => {
-    await recarregar()
-    refresh().catch(() => {})
-  }
-  // Sem repetir a área do cargo, que já aparece na linha de cima (29/11).
-  const outrasAreas = areasSemOCargo(u.areas, u.cargoExibido)
 
   const anteriores = projetosAnteriores.map(p =>
     p.restrito ? (
@@ -518,8 +502,8 @@ export default function Perfil() {
           <div className="pf-nome">
             <h2>{u.nomeExibicao || u.nome}</h2>
             {rotuloCargo(u.cargoExibido) && <small className="fw-semibold">{rotuloCargo(u.cargoExibido)}</small>}
-            {outrasAreas.length > 0 && <small>{outrasAreas.join(', ')}</small>}
-            {!u.cargoExibido && !outrasAreas.length && <small>Sem área no momento</small>}
+            {/* Sessão 37: área e cargo só o atual, mudados pela gestão em Pessoas; aqui só leitura. */}
+            {!u.cargoExibido && <small>{u.areaAtual?.nome || 'Sem área no momento'}</small>}
             {u.senioridade?.nome && <small>{u.senioridade.nome}</small>}
           </div>
           <Situacao s={u.status}>{rotuloStatus(u.status)}</Situacao>
@@ -575,7 +559,7 @@ export default function Perfil() {
           )}
         </div>
 
-        {/* Direita: dados, áreas e preferências. */}
+        {/* Direita: dados e preferências. */}
         <div className="card card-body pf-bloco">
           <section className="pf-sec">
             <h2>Dados</h2>
@@ -591,17 +575,6 @@ export default function Perfil() {
               ))}
             </dl>
             {u.bio && <p className="mt-3 mb-0">{u.bio}</p>}
-          </section>
-          <section className="pf-sec" data-ajuda="perfil-areas">
-            <AreasPessoa
-              periodos={periodos}
-              trainee={periodoTrainee(u)}
-              podeGerir={podeGerir}
-              meu={meu}
-              podePedir={meu && podePedirPeriodo}
-              codigoPessoa={u.codigo}
-              onMudou={aoMudarPeriodos}
-            />
           </section>
           {meu && (
             <section className="pf-sec">

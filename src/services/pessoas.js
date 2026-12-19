@@ -23,27 +23,17 @@ export const pessoas = {
   perfil: codigo => get(`/usuarios/${codigo}/perfil`),
   criar: dados => send('POST', '/usuarios', vazioComoNull(dados)),
   editar: (codigo, dados) => send('PUT', `/usuarios/${codigo}`, vazioComoNull(dados)),
-  alterarStatus: (codigo, status, dataSaida, motivoSaida) =>
+  /** `areaECargo` ({ codigoArea, codigoCargo }) só na volta à EJ (sessão 37); sem ela, a API usa Assessor na área obrigatória. */
+  alterarStatus: (codigo, status, dataSaida, motivoSaida, areaECargo) =>
     send('PATCH', `/usuarios/${codigo}/status`, {
       status,
       ...(dataSaida ? { dataSaida } : {}),
       ...(motivoSaida ? { motivoSaida } : {}),
+      ...(areaECargo?.codigoArea ? { codigoArea: areaECargo.codigoArea } : {}),
+      ...(areaECargo?.codigoCargo ? { codigoCargo: areaECargo.codigoCargo } : {}),
     }),
   /** Reenvia o convite (quem ainda não criou senha) ou manda link de redefinição: `{ enviado, tipo: 'convite' | 'redefinir' }`. */
   enviarLinkSenha: codigo => send('POST', `/usuarios/${codigo}/link-senha`),
-  /** Pedidos de período (34a): a própria pessoa pede um período passado; quem gere o cadastro aprova ou recusa. */
-  pedidosPeriodo: codigo => get(`/usuarios/${codigo}/pedidos-periodo`),
-  pedirPeriodo: (codigo, dados) => send('POST', `/usuarios/${codigo}/pedidos-periodo`, vazioComoNull(dados)),
-  cancelarPedido: (codigo, pedido) => send('DELETE', `/usuarios/${codigo}/pedidos-periodo/${pedido}`),
-  aprovarPedido: (codigo, pedido) => send('POST', `/usuarios/${codigo}/pedidos-periodo/${pedido}/aprovar`, {}),
-  recusarPedido: (codigo, pedido, motivo) => send('POST', `/usuarios/${codigo}/pedidos-periodo/${pedido}/recusar`, { motivo }),
-  /** Períodos nas áreas (sessão 23a): { codigoArea, codigoCargo, inicio, fim }. */
-  periodos: codigo => get(`/usuarios/${codigo}/periodos`),
-  criarPeriodo: (codigo, dados) => send('POST', `/usuarios/${codigo}/periodos`, vazioComoNull(dados)),
-  editarPeriodo: (codigo, codigoPeriodo, dados) => send('PUT', `/usuarios/${codigo}/periodos/${codigoPeriodo}`, vazioComoNull(dados)),
-  excluirPeriodo: (codigo, codigoPeriodo) => send('DELETE', `/usuarios/${codigo}/periodos/${codigoPeriodo}`),
-  // Promoção (32a): encerra o período em `data` e abre outro na mesma área com o cargo novo.
-  trocarCargo: (codigo, codigoPeriodo, dados) => send('POST', `/usuarios/${codigo}/periodos/${codigoPeriodo}/troca`, vazioComoNull(dados)),
 }
 
 export const minhaConta = {
