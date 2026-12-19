@@ -483,7 +483,7 @@ export default function Perfil() {
       )}
 
       {/* Faixa do topo (pacote 8): quem é e como falar com a pessoa. */}
-      <section className="card pf-topo">
+      <section className="card pf-topo" data-ajuda="perfil-cabecalho">
         <div className="pf-quem">
           {meu ? (
             <Avatar
